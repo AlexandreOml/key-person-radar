@@ -293,18 +293,53 @@ KER,,,manual,,2022: add every release of this year
 KER,,,manual,,2023: add every release of this year
 KER,,,manual,,2024: add every release of this year
 KER,,,manual,,2025: add every release of this year
-MC,,,manual,,2014: add every release of this year
-MC,,,manual,,2015: add every release of this year
-MC,,,manual,,2016: add every release of this year
-MC,,,manual,,2017: add every release of this year
-MC,,,manual,,2018: add every release of this year
-MC,,,manual,,2019: add every release of this year
-MC,,,manual,,2020: add every release of this year
-MC,,,manual,,2021: add every release of this year
-MC,,,manual,,2022: add every release of this year
-MC,,,manual,,2023: add every release of this year
-MC,,,manual,,2024: add every release of this year
-MC,,,manual,,2025: add every release of this year
+MC,2014-04-09,Q1,company_calendar,claude-data,Q1; source: https://www.lvmh.com/en/financial-calendar/2014-q1-revenue
+MC,2014-07-24,Q2,company_calendar,claude-data,Q2; source: https://www.lvmh.com/en/financial-calendar/2014-first-half-results
+MC,2014-10-14,Q3,company_calendar,claude-data,Q3; source: https://www.lvmh.com/en/financial-calendar/2014-q3-revenue
+MC,2015-02-03,Q4,company_calendar,claude-data,Q4; source: https://www.lvmh.com/en/financial-calendar/2014-full-year-results
+MC,2015-04-13,Q1,company_calendar,claude-data,Q1; source: https://www.lvmh.com/en/financial-calendar/2015-q1-revenue
+MC,2015-07-28,Q2,company_calendar,claude-data,Q2; source: https://www.lvmh.com/en/financial-calendar/2015-first-half-results
+MC,2015-10-13,Q3,company_calendar,claude-data,Q3; source: https://www.lvmh.com/en/financial-calendar/2015-q3-revenue
+MC,2016-02-02,Q4,company_calendar,claude-data,Q4; source: https://www.lvmh.com/en/financial-calendar/2015-full-year-results
+MC,2016-04-11,Q1,company_calendar,claude-data,Q1; source: https://www.lvmh.com/en/financial-calendar/2016-q1-revenue
+MC,2016-07-26,Q2,company_calendar,claude-data,Q2; source: https://www.lvmh.com/en/financial-calendar/2016-first-half-results
+MC,2016-10-10,Q3,company_calendar,claude-data,Q3; source: https://www.lvmh.com/en/financial-calendar/2016-q3-revenue
+MC,2017-01-26,Q4,company_calendar,claude-data,Q4; source: https://www.lvmh.com/en/financial-calendar/2016-full-year-results
+MC,2017-04-10,Q1,company_calendar,claude-data,Q1; source: https://www.lvmh.com/en/financial-calendar/2017-q1-revenue
+MC,2017-07-26,Q2,company_calendar,claude-data,Q2; source: https://www.lvmh.com/en/financial-calendar/2017-first-half-results
+MC,2017-10-09,Q3,company_calendar,claude-data,Q3; source: https://www.lvmh.com/en/financial-calendar/2017-q3-revenue
+MC,2018-01-25,Q4,company_calendar,claude-data,Q4; source: https://www.lvmh.com/en/financial-calendar/2017-full-year-results
+MC,2018-04-09,Q1,company_calendar,claude-data,Q1; source: https://www.lvmh.com/en/financial-calendar/2018-q1-revenue
+MC,2018-07-24,Q2,company_calendar,claude-data,Q2; source: https://www.lvmh.com/en/financial-calendar/2018-first-half-results
+MC,2018-10-09,Q3,company_calendar,claude-data,Q3; source: https://www.lvmh.com/en/financial-calendar/2018-q3-revenue
+MC,2019-01-29,Q4,company_calendar,claude-data,Q4; source: https://www.lvmh.com/en/financial-calendar/2018-full-year-results
+MC,2019-04-10,Q1,company_calendar,claude-data,Q1; source: https://www.lvmh.com/en/financial-calendar/2019-q1-revenue
+MC,2019-07-24,Q2,company_calendar,claude-data,Q2; source: https://www.lvmh.com/en/financial-calendar/2019-first-half-results
+MC,2019-10-09,Q3,company_calendar,claude-data,Q3; source: https://www.lvmh.com/en/financial-calendar/2019-q3-revenue
+MC,2020-01-28,Q4,company_calendar,claude-data,Q4; source: https://www.lvmh.com/en/financial-calendar/2019-full-year-results
+MC,2020-04-16,Q1,company_calendar,claude-data,Q1; source: https://www.lvmh.com/en/financial-calendar/2020-q1-revenue
+MC,2020-07-27,Q2,company_calendar,claude-data,Q2; source: https://www.lvmh.com/en/financial-calendar/2020-first-half-results
+MC,2020-10-15,Q3,company_calendar,claude-data,Q3; source: https://www.lvmh.com/en/financial-calendar/2020-q3-revenue
+MC,2021-01-26,Q4,company_calendar,claude-data,Q4; source: https://www.lvmh.com/en/financial-calendar/2020-full-year-results
+MC,2021-07-26,Q2,company_calendar,claude-data,Q2; source: https://www.lvmh.com/en/financial-calendar/2021-first-half-results
+MC,2021-10-12,Q3,company_calendar,claude-data,Q3; source: https://www.lvmh.com/en/financial-calendar/2021-q3-revenue
+MC,2022-01-27,Q4,company_calendar,claude-data,Q4; source: https://www.lvmh.com/en/financial-calendar/2021-full-year-results
+MC,2022-04-12,Q1,company_calendar,claude-data,Q1; source: https://www.lvmh.com/en/financial-calendar/2022-q1-revenue
+MC,2022-07-26,Q2,company_calendar,claude-data,Q2; source: https://www.lvmh.com/en/financial-calendar/2022-first-half-results
+MC,2022-10-11,Q3,company_calendar,claude-data,Q3; source: https://www.lvmh.com/en/financial-calendar/2022-q3-revenue
+MC,2023-01-26,Q4,company_calendar,claude-data,Q4; source: https://www.lvmh.com/en/financial-calendar/2022-full-year-results
+MC,2023-04-12,Q1,company_calendar,claude-data,Q1; source: https://www.lvmh.com/en/financial-calendar/2023-q1-revenue
+MC,2023-07-25,Q2,company_calendar,claude-data,Q2; source: https://www.lvmh.com/en/financial-calendar/2023-first-half-results
+MC,2023-10-10,Q3,company_calendar,claude-data,Q3; source: https://www.lvmh.com/en/financial-calendar/2023-q3-revenue
+MC,2024-01-25,Q4,company_calendar,claude-data,Q4; source: https://www.lvmh.com/en/financial-calendar/2023-full-year-results
+MC,2024-04-16,Q1,company_calendar,claude-data,Q1; source: https://www.lvmh.com/en/financial-calendar/2024-q1-revenue
+MC,2024-07-23,Q2,company_calendar,claude-data,Q2; source: https://www.lvmh.com/en/financial-calendar/2024-first-half-results
+MC,2024-10-15,Q3,company_calendar,claude-data,Q3; source: https://web.archive.org/web/20241231232827/https://www.lvmh.com/en/financial-calendar/2024-q3-revenue
+MC,2025-01-28,Q4,company_calendar,claude-data,Q4; source: https://www.lvmh.com/en/financial-calendar/2024-full-year-results
+MC,2025-04-14,Q1,company_calendar,claude-data,Q1; source: https://www.lvmh.com/en/financial-calendar/2025-q1-revenue
+MC,2025-07-24,Q2,company_calendar,claude-data,Q2; source: https://www.lvmh.com/en/financial-calendar/2025-first-half-results
+MC,2025-10-14,Q3,company_calendar,claude-data,Q3; source: https://www.lvmh.com/en/financial-calendar/2025-q3-revenue
+MC,2026-01-27,Q4,company_calendar,claude-data,Q4; source: https://www.lvmh.com/en/financial-calendar/2025-full-year-results
 NESN,,,manual,,2014: add every release of this year
 NESN,,,manual,,2015: add every release of this year
 NESN,,,manual,,2016: add every release of this year
@@ -660,17 +695,41 @@ SPOT,2025-04-29,Q1,yfinance,,"pre-filled from yfinance, to confirm"
 SPOT,2025-07-29,Q2,yfinance,,"pre-filled from yfinance, to confirm"
 SPOT,2025-11-04,Q3,yfinance,,"pre-filled from yfinance, to confirm"
 STLAM,,,manual,,2014: add every release of this year
-STLAM,,,manual,,2015: add every release of this year
-STLAM,,,manual,,2016: add every release of this year
-STLAM,,,manual,,2017: add every release of this year
+STLAM,2015-04-29,Q1,company_calendar,claude-data,FCA Q1 results (date in the title); source: https://web.archive.org/web/2020/https://www.fcagroup.com/en-US/media_center/fca_press_release/FiatDocuments/2015/april/FCA_to_announce_First_Quarter_2015_financial_results_on_April_29.pdf
+STLAM,2016-04-26,Q1,company_calendar,claude-data,FCA Q1 results (date in the title); source: https://web.archive.org/web/2020/https://www.fcagroup.com/en-US/media_center/fca_press_release/FiatDocuments/2016/april/FCA_to_announce_First_Quarter_2016_financial_results_on_April_26.pdf
+STLAM,2016-07-27,Q2,company_calendar,claude-data,FCA Q2 results (date in the title); source: https://web.archive.org/web/2020/https://www.fcagroup.com/en-US/media_center/fca_press_release/FiatDocuments/2016/july/FCA_to_Announce_Second_Quarter_2016_Financial_Results_on_July_27.pdf
+STLAM,2016-10-25,Q3,company_calendar,claude-data,FCA Q3 results (date in the title); source: https://web.archive.org/web/2020/https://www.fcagroup.com/en-US/media_center/fca_press_release/FiatDocuments/2016/october/FCA_to_Announce_Third_Quarter_2016_Financial_Results_on_October_25.pdf
+STLAM,2017-04-26,Q1,company_calendar,claude-data,FCA Q1 results (date in the title); source: https://web.archive.org/web/2020/https://www.fcagroup.com/en-US/media_center/fca_press_release/FiatDocuments/2017/april/FCA_to_announce_2017_First_Quarter_Results_on_April_26.pdf
 STLAM,,,manual,,2018: add every release of this year
-STLAM,,,manual,,2019: add every release of this year
-STLAM,,,manual,,2020: add every release of this year
-STLAM,,,manual,,2021: add every release of this year
-STLAM,,,manual,,2022: add every release of this year
-STLAM,,,manual,,2023: add every release of this year
-STLAM,,,manual,,2024: add every release of this year
-STLAM,,,manual,,2025: add every release of this year
+STLAM,2019-10-31,Q3,company_calendar,claude-data,FCA Q3 results (date in the title); source: https://web.archive.org/web/2020/https://www.fcagroup.com/en-US/media_center/fca_press_release/FiatDocuments/2019/october/FCA_to_announce_Third_Quarter_2019_financial_results_on_October_31.pdf
+STLAM,2020-02-06,Q4,company_calendar,claude-data,FCA Q4 results (date in the title); source: https://web.archive.org/web/2020/https://www.fcagroup.com/en-US/media_center/fca_press_release/FiatDocuments/2020/january/FCA_to_announce_2019_Full_Year_and_Fourth_Quarter_Results_on_February_6.pdf
+STLAM,2020-07-31,Q2,company_calendar,claude-data,FCA Q2 results (date in the title); source: https://web.archive.org/web/2020/https://www.fcagroup.com/en-US/media_center/fca_press_release/FiatDocuments/2020/july/FCA_to_announce_Second_Quarter_2020_financial_results_on_July_31.pdf
+STLAM,2020-10-28,Q3,company_calendar,claude-data,FCA Q3 results (date in the title); source: https://web.archive.org/web/2020/https://www.fcagroup.com/en-US/media_center/fca_press_release/FiatDocuments/2020/october/FCA_to_announce_Third_Quarter_2020_financial_results_on_October_28.pdf
+STLAM,2021-03-03,Q4,company_calendar,claude-data,Full Year 2020 Results for FCA and Groupe PSA (release listed); source: https://www.stellantis.com/en/news/press-releases
+STLAM,2021-05-05,Q1,company_calendar,claude-data,First Quarter 2021 Shipments and Revenues (release listed); source: https://www.stellantis.com/en/news/press-releases
+STLAM,2021-08-03,Q2,company_calendar,claude-data,First Half 2021 Results (date stated in the media advisory of 2021-07-19); source: https://www.stellantis.com/en/news/press-releases
+STLAM,2021-10-28,Q3,company_calendar,claude-data,Third Quarter 2021 Shipments and Revenues (release listed); source: https://www.stellantis.com/en/news/press-releases
+STLAM,2022-02-23,Q4,company_calendar,claude-data,Full Year 2021 Results (date stated in the media advisory of 2022-02-07); source: https://www.stellantis.com/en/news/press-releases
+STLAM,2022-05-05,Q1,company_calendar,claude-data,First Quarter 2022 Shipments and Revenues (release listed); source: https://www.stellantis.com/en/news/press-releases
+STLAM,2022-07-28,Q2,company_calendar,claude-data,First Half 2022 Results (date stated in the media advisory of 2022-07-05); source: https://www.stellantis.com/en/news/press-releases
+STLAM,2022-11-03,Q3,company_calendar,claude-data,Third Quarter 2022 Shipments and Revenues (release listed); source: https://www.stellantis.com/en/news/press-releases
+STLAM,2023-02-22,Q4,company_calendar,claude-data,Full Year 2022 Results (date stated in the media advisory of 2023-02-03); source: https://www.stellantis.com/en/news/press-releases
+STLAM,2023-05-03,Q1,company_calendar,claude-data,First Quarter 2023 Shipments and Revenues (release listed); source: https://www.stellantis.com/en/news/press-releases
+STLAM,2023-07-26,Q2,company_calendar,claude-data,First Half 2023 Results (date stated in the media advisory of 2023-07-06); source: https://www.stellantis.com/en/news/press-releases
+STLAM,2023-10-31,Q3,company_calendar,claude-data,Third Quarter 2023 Shipments and Revenues (release listed); source: https://www.stellantis.com/en/news/press-releases
+STLAM,2024-02-15,Q4,company_calendar,claude-data,Full Year 2023 Results (date stated in the media advisory of 2024-01-18); source: https://www.stellantis.com/en/news/press-releases
+STLAM,2024-04-30,Q1,company_calendar,claude-data,First Quarter 2024 Shipments and Revenues (release listed); source: https://www.stellantis.com/en/news/press-releases
+STLAM,2024-07-25,Q2,company_calendar,claude-data,First Half 2024 Results (date stated in the media advisory of 2024-07-01); source: https://www.stellantis.com/en/news/press-releases
+STLAM,2024-10-31,Q3,company_calendar,claude-data,Third Quarter 2024 Shipments and Revenues (release listed); source: https://www.stellantis.com/en/news/press-releases
+STLAM,2025-02-26,Q4,company_calendar,claude-data,Full Year 2024 Results (date stated in the media advisory of 2025-02-05); source: https://www.stellantis.com/en/news/press-releases
+STLAM,2025-04-30,Q1,company_calendar,claude-data,First Quarter 2025 Shipments and Revenues (release listed); source: https://www.stellantis.com/en/news/press-releases
+STLAM,2025-07-21,Q2,company_calendar,claude-data,Stellantis Publishes Preliminary and Unaudited Key Figures f (release listed); source: https://www.stellantis.com/en/news/press-releases
+STLAM,2025-07-29,Q2,company_calendar,claude-data,First Half 2025 Results (date stated in the media advisory of 2025-07-02); source: https://www.stellantis.com/en/news/press-releases
+STLAM,2025-10-30,Q3,company_calendar,claude-data,Stellantis Reports 13% Year-Over-Year Increase in Q3 2025 Sh (release listed); source: https://www.stellantis.com/en/news/press-releases
+STLAM,2026-02-26,Q4,company_calendar,claude-data,Full Year 2025 Results (date stated in the media advisory of 2026-02-26); source: https://www.stellantis.com/en/news/press-releases
+STLAM,2026-04-30,Q1,company_calendar,claude-data,First Quarter 2026 Financial Results (release listed); source: https://www.stellantis.com/en/news/press-releases
+STLAM,2026-07-30,Q2,company_calendar,claude-data,Second Quarter 2026 Financial Results (release listed); source: https://www.stellantis.com/en/news/press-releases
+STLAM,2026-10-28,Q3,company_calendar,claude-data,Third Quarter 2026 Financial Results (release listed); source: https://www.stellantis.com/en/news/press-releases
 SU,2014-02-20,Q4,yfinance,,"pre-filled from yfinance, to confirm"
 SU,,,manual,,2015: add every release of this year
 SU,,,manual,,2016: add every release of this year
