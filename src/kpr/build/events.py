@@ -144,6 +144,7 @@ class Company:
     company_id: str
     exchange: str | None = None
     market_index: str | None = None
+    region: str | None = None  # US | EU (Fama-French factors of the FF3 robustness variant)
 
 
 def load_universe(path: Path | None = None) -> dict[str, Company]:
@@ -152,7 +153,8 @@ def load_universe(path: Path | None = None) -> dict[str, Company]:
     with open(path, encoding="utf-8") as f:
         universe = yaml.safe_load(f) or {}
     return {
-        c["company_id"]: Company(c["company_id"], c.get("exchange"), c.get("market_index"))
+        c["company_id"]: Company(c["company_id"], c.get("exchange"), c.get("market_index"),
+                                 c.get("region"))
         for c in universe.get("companies") or []
     }
 
@@ -202,6 +204,13 @@ class Markets:
                         company_id, guess)
             self._guessed[company_id] = guess
         return self._guessed[company_id]
+
+    def region_of(self, company_id: str) -> str | None:
+        """US / EU from universe.yaml, else from the market index (synthetic fixtures)."""
+        info = self.universe.get(company_id)
+        if info and info.region:
+            return info.region
+        return R.INDEX_REGION.get(self.index_of(company_id))
 
     def index_ret(self, index_id: str | None) -> pd.Series:
         return self._index_ret.get(index_id, pd.Series(dtype=float))
@@ -273,6 +282,7 @@ def build_events(
     universe: Mapping[str, Company] | None = None,
     params: Mapping | None = None,
     factors_for=None,
+    ff_factors: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """Detected shocks with sign, J0, CARs and exclusion flags (dossier §7.1-7.5).
 
@@ -282,7 +292,8 @@ def build_events(
 
     Robustness knobs (§11.4) read from `params["returns"]`: `car_window` (window of the
     car_0_2 column, default [0, 2]) and the optional `model` ("market", "market_adjusted" or
-    "ff3"; "ff3" needs `factors_for(company_id)`, see ``returns.compute_cars``).
+    "ff3"). "ff3" needs the frozen `ff_factors` table (each company gets the factors of its
+    region, see ``Markets.region_of``) or an explicit `factors_for(company_id)`.
     """
     params = params or load_params()
     flt = params["filters"]
@@ -301,6 +312,8 @@ def build_events(
         [markets.j0(c, d) for c, d in zip(ev["company_id"], ev["date_utc"], strict=True)],
         index=ev.index, dtype="datetime64[ns]"))
 
+    if factors_for is None and ff_factors is not None:
+        factors_for = R.ff3_factors_for(ff_factors, markets.region_of)
     has_j0 = ev["j0"].notna()
     mapping = {c: markets.index_of(c) for c in ev["company_id"].unique()}
     ret_params = params["returns"]
