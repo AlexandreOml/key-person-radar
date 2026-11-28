@@ -169,7 +169,7 @@ def build_daily(raw: pd.DataFrame, person_ids: list[str], start: str, end: str,
 # ---- GDELT DOC 2.0 API (no BigQuery): daily article counts and tone, 2017 onward ----------
 
 DOC_API = "https://api.gdeltproject.org/api/v2/doc/doc"
-DOC_PAUSE = 7.0  # the API asks for at most one request every 5 seconds
+DOC_PAUSE = 12.0  # the API asks for one request every 5 s; 429s come faster than that
 
 
 def doc_query(aliases: list[str], max_terms: int = 3) -> str:
@@ -228,6 +228,20 @@ def collect_doc(persons: list[dict], years: list[int]) -> pd.DataFrame:
     return pd.concat(frames, ignore_index=True)
 
 
+def needed_persons(persons: list[dict], first_year: int, params: dict) -> list[dict]:
+    """Mandates of persons in office from `first_year` on who pass the views filter."""
+    from kpr.build.panel import mandate_spans, select_persons
+    from kpr.utils.io import read_table
+
+    period = params["period"]
+    spans = mandate_spans(persons, period["start"], period["end"])
+    sel = select_persons(spans, read_table("wiki_views"), None,
+                         params["selection"]["min_median_daily_views"], 1.0)
+    active = set(spans.loc[spans["end"] >= f"{first_year}-01-01", "person_id"])
+    keep = set(sel.loc[sel["selected"], "person_id"]) & active
+    return [p for p in persons if p["person_id"] in keep]
+
+
 def combine_sources(fnspid: pd.DataFrame | None, doc: pd.DataFrame | None,
                     doc_start: str) -> pd.DataFrame:
     """FNSPID counts before `doc_start`, DOC API counts and tone from `doc_start` on."""
@@ -255,6 +269,9 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--print-sql", metavar="YYYY-MM", help="print the query of one month")
     g.add_argument("--doc-api", type=int, nargs="+", metavar="YEAR",
                    help="collect daily counts and tone from the GDELT DOC API (no BigQuery)")
+    parser.add_argument("--only-needed", action="store_true",
+                        help="with --doc-api: only persons in office during those years who "
+                             "pass the views filter of the panel (dossier §4.4 step 3)")
     args = parser.parse_args(argv)
 
     params = load_params()
@@ -293,7 +310,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.doc_api:
-        doc = collect_doc(persons, args.doc_api)
+        targets = persons
+        if args.only_needed:
+            targets = needed_persons(persons, min(args.doc_api), params)
+            log.info("DOC API limited to %d persons", len({p["person_id"] for p in targets}))
+        doc = collect_doc(targets, args.doc_api)
         out = raw_dir("gdelt_doc") / "daily.parquet"
         doc.to_parquet(out, index=False)
         append_collection_log("gdelt_doc", years=args.doc_api, rows=len(doc),
