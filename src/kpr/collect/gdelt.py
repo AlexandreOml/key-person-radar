@@ -40,7 +40,6 @@ import pandas as pd
 from kpr.collect.common import (
     append_collection_log,
     cache_key,
-    cached_get_json,
     load_params,
     load_persons,
 )
@@ -169,7 +168,9 @@ def build_daily(raw: pd.DataFrame, person_ids: list[str], start: str, end: str,
 # ---- GDELT DOC 2.0 API (no BigQuery): daily article counts and tone, 2017 onward ----------
 
 DOC_API = "https://api.gdeltproject.org/api/v2/doc/doc"
-DOC_PAUSE = 12.0  # the API asks for one request every 5 s; 429s come faster than that
+DOC_PAUSE = 15.0  # the API asks for one request every 5 s; bursts are penalised
+DOC_WAIT_429 = 60
+DOC_RETRIES = 8
 
 
 def doc_query(aliases: list[str], max_terms: int = 3) -> str:
@@ -188,12 +189,35 @@ def doc_query(aliases: list[str], max_terms: int = 3) -> str:
 
 
 def fetch_doc_year(session, person_id: str, query: str, mode: str, year: int) -> pd.Series:
-    """One year of a DOC timeline (daily resolution), cached in raw/gdelt_doc/."""
-    params = {"query": query, "mode": mode, "format": "json",
-              "startdatetime": f"{year}0101000000", "enddatetime": f"{year}1231235959"}
-    _s, payload = cached_get_json(session, "gdelt_doc",
-                                  f"{person_id}_{mode}_{year}_{cache_key(query)}", DOC_API,
-                                  params, pause=DOC_PAUSE, retries=6)
+    """One year of a DOC timeline (daily resolution), cached in raw/gdelt_doc/.
+
+    The API penalises bursts: after a 429 it is better to wait a full minute than to retry
+    after a few seconds, so this uses its own pacing instead of the generic back-off.
+    """
+    import json
+    import os
+
+    path = raw_dir("gdelt_doc") / f"{person_id}_{mode}_{year}_{cache_key(query)}.json"
+    if path.exists():
+        payload = json.loads(path.read_text(encoding="utf-8"))["payload"]
+    else:
+        params = {"query": query, "mode": mode, "format": "json",
+                  "startdatetime": f"{year}0101000000", "enddatetime": f"{year}1231235959"}
+        for attempt in range(DOC_RETRIES):
+            time.sleep(DOC_PAUSE)
+            resp = session.get(DOC_API, params=params, timeout=90)
+            if resp.status_code == 200:
+                payload = resp.json() if resp.text.strip() else {}
+                tmp = path.with_suffix(".tmp")
+                tmp.write_text(json.dumps({"status": 200, "url": resp.url,
+                                           "payload": payload}), encoding="utf-8")
+                os.replace(tmp, path)
+                break
+            log.warning("DOC API %s for %s %s %d (attempt %d), waiting %d s",
+                        resp.status_code, person_id, mode, year, attempt + 1, DOC_WAIT_429)
+            time.sleep(DOC_WAIT_429)
+        else:
+            raise RuntimeError(f"DOC API kept refusing {person_id} {mode} {year}")
     timeline = (payload or {}).get("timeline") or [{"data": []}]
     data = timeline[0].get("data", [])
     if not data:
