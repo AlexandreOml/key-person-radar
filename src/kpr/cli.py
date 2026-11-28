@@ -21,6 +21,7 @@ COMMANDS: dict[tuple[str, str], tuple[str, str, str]] = {
     ("collect", "fnspid"): ("kpr.collect.fnspid", "data", "D8"),
     ("collect", "earnings"): ("kpr.collect.earnings", "data", "D9"),
     ("collect", "headlines"): ("kpr.collect.headlines", "data", "D12"),
+    ("collect", "ff-factors"): ("kpr.collect.ff_factors", "data", "D14"),
     ("build", "clean"): ("kpr.build.clean", "data", "D10"),
     ("build", "panel"): ("kpr.build.panel", "data", "D11"),
     ("build", "returns"): ("kpr.build.returns", "quant", "Q2"),

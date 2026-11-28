@@ -189,6 +189,7 @@ Column lists follow dossier §6.3, §7.7 and §10.6. Keys in bold.
 | earnings | data | **company_id, date**, quarter, source |
 | mandates | data | **person_id, company_id, role, start**, end, founder, birth_date |
 | headlines | data | **person_id, date, headline_id**, title, source |
+| ff_factors | data | **region, date**, mkt_rf, smb, hml, rf (decimals; region US or EU) |
 | panel | data | **person_id, date**, company_id, views, z_wiki, n_articles, z_news, tone_rel, ret, earnings_window, vix |
 | events | quant | **event_id**, person_id, company_id, date_utc, j0, z_wiki, z_news, n_articles, tone_rel, tone_neg_share, sign, car_0_2, car_m5_m1, car_0_1, car_0_5, excluded, exclusion_reason, is_natural_experiment, split |
 | headlines_tone | ml | **person_id, date**, finbert_pos, finbert_neg, finbert_net, n_headlines |
@@ -226,6 +227,7 @@ Each task is one branch and one PR. "Real data" steps wait until the upstream PR
 | D10 | S2 | `clean.py` and automatic quality checks | §6.4, §6.7 | D8 |
 | D11 | S2 | `panel.py`, written to `processed/panel/` | §6.6 | D10, Q1 merged |
 | D12 | S3 | `headlines` table for shock days and their neighbours | §8.3 | Q5 merged |
+| D14 | S3 | `collect/ff_factors.py`: Fama-French daily 3 factors, US and Developed Europe, from the Kenneth French library, written to `ff_factors` (requested by quant for the Q9 robustness run) | §7.5, §11.4 | contract PR `ff_factors` merged |
 | D13 | S4 | Fill `docs/final/01_data_collection_and_sorting.md` and write `scripts/data_final_numbers.py` → `docs/final/numbers/data.json`. Keep a selection log and a cleaning log from D10–D11 so the counts exist | §4, §5, §6 | D11 |
 
 ### 7.2 Session quant
