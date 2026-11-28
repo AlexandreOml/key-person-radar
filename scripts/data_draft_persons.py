@@ -48,12 +48,12 @@ TOLERANCE_DAYS = 31
 SEED = """
 elon_musk|Elon_Musk|TSLA|CEO|2008-10-01||1|0|
 elon_musk|Elon_Musk|TSLA|chair|2004-04-01|2018-11-12|1|0|SEC settlement: left the chair in Nov 2018
-jensen_huang|Jensen_Huang|NVDA|CEO|1993-04-05||1|0|
+jensen_huang|Jensen_Huang|NVDA|CEO|1993-04-05||1|0|brief resignation and reinstatement in 2026 (after the study period; Wikidata end 2026-11-12)
 mark_zuckerberg|Mark_Zuckerberg|META|CEO|2004-02-04||1|0|
 jeff_bezos|Jeff_Bezos|AMZN|CEO|1994-07-05|2021-07-04|1|0|
 jeff_bezos|Jeff_Bezos|AMZN|chair|2021-07-05||1|0|executive chair
 andy_jassy|Andy_Jassy|AMZN|CEO|2021-07-05||0|0|
-tim_cook|Tim_Cook|AAPL|CEO|2011-08-24||0|0|
+tim_cook|Tim_Cook|AAPL|CEO|2011-08-24|2026-08-31|0|0|executive chair from September 2026 (after the study period)
 steve_ballmer|Steve_Ballmer|MSFT|CEO|2000-01-13|2014-02-03|0|0|
 satya_nadella|Satya_Nadella|MSFT|CEO|2014-02-04||0|0|
 larry_page|Larry_Page|GOOGL|CEO|2011-04-04|2019-12-02|1|0|Google CEO, then Alphabet CEO from 2015-10-02
@@ -84,7 +84,7 @@ rory_read|Rory_Read|AMD|CEO|2011-08-25|2014-10-07|0|0|
 marc_benioff|Marc_Benioff|CRM|CEO|1999-03-08||1|1|co-CEO periods with Keith Block and Bret Taylor
 bob_iger|Bob_Iger|DIS|CEO|2005-10-01|2020-02-24|0|0|
 bob_iger|Bob_Iger|DIS|other|2020-02-25|2021-12-31|0|0|executive chair
-bob_iger|Bob_Iger|DIS|CEO|2022-11-20||0|0|return as CEO
+bob_iger|Bob_Iger|DIS|CEO|2022-11-20|2026-03-17|0|0|return as CEO; succeeded by Josh D'Amaro on 2026-03-18
 bob_chapek|Bob_Chapek|DIS|CEO|2020-02-25|2022-11-19|0|0|ousted
 dennis_muilenburg|Dennis_Muilenburg|BA|CEO|2015-07-01|2019-12-22|0|0|ousted after the 737 MAX crashes
 dave_calhoun|Dave_Calhoun|BA|CEO|2020-01-13|2024-08-07|0|0|
@@ -101,7 +101,7 @@ paul_raines||GME|CEO|2010-06-01|2019-04-14|0|0|no English page
 matt_furlong||GME|CEO|2021-06-21|2023-06-07|0|0|no English page
 jack_dorsey|Jack_Dorsey|XYZ|CEO|2009-02-01||1|0|
 tobi_lutke|Tobias_Lütke|SHOP|CEO|2008-01-01||1|0|
-brian_chesky|Brian_Chesky|ABNB|CEO|2008-08-01||1|0|
+brian_chesky|Brian_Chesky|ABNB|CEO|2010-10-01||1|0|CEO title from fall 2010 (day approximate, before the study period)
 evan_spiegel|Evan_Spiegel|SNAP|CEO|2012-01-01||1|0|
 brian_krzanich|Brian_Krzanich|INTC|CEO|2013-05-16|2018-06-20|0|0|resigned
 bob_swan|Bob_Swan|INTC|CEO|2018-06-21|2021-02-14|0|0|interim until 2019-01-31
@@ -113,7 +113,7 @@ lloyd_blankfein|Lloyd_Blankfein|GS|CEO|2006-06-01|2018-09-30|0|0|
 david_solomon|David_M._Solomon|GS|CEO|2018-10-01||0|0|homonym DJ (dossier §4.5)
 vlad_tenev|Vlad_Tenev|HOOD|CEO|2013-04-01||1|0|
 bernard_arnault|Bernard_Arnault|MC|CEO|1989-01-13||0|0|controlling shareholder
-christophe_de_margerie|Christophe_de_Margerie|TTE|CEO|2010-02-12|2014-10-20|0|0|died in a plane crash
+christophe_de_margerie|Christophe_de_Margerie|TTE|CEO|2007-02-14|2014-10-20|0|0|died in a plane crash
 patrick_pouyanne|Patrick_Pouyanné|TTE|CEO|2014-10-22||0|0|
 francois_henri_pinault|François-Henri_Pinault|KER|CEO|2005-03-01|2025-09-14|0|0|controlling family
 luca_de_meo|Luca_de_Meo|KER|CEO|2025-09-15||0|0|
@@ -140,7 +140,8 @@ lars_fruergaard_jorgensen|Lars_Fruergaard_Jørgensen|NOVO|CEO|2017-01-01|2025-08
 mike_doustdar|Mike_Doustdar|NOVO|CEO|2025-08-07||0|0|
 bob_dudley|Bob_Dudley|BP|CEO|2010-10-01|2020-02-04|0|0|
 bernard_looney|Bernard_Looney|BP|CEO|2020-02-05|2023-09-11|0|0|resigned
-murray_auchincloss|Murray_Auchincloss|BP|CEO|2023-09-12|2025-12-01|0|0|interim until 2024-01-17
+murray_auchincloss|Murray_Auchincloss|BP|CEO|2023-09-12|2025-12-17|0|0|interim until 2024-01-17; dismissed in December 2025
+carol_howle||BP|CEO|2025-12-18|2026-03-31|0|0|interim CEO before Meg O'Neill (dates from Wikidata)|Q142101590
 daniel_ek|Daniel_Ek|SPOT|CEO|2006-04-23|2025-12-31|1|0|executive chair from 2026
 bill_mcdermott|Bill_McDermott|SAP|CEO|2010-02-07|2019-10-10|0|1|co-CEO with Snabe until 2014-05-21
 jennifer_morgan|Jennifer_Morgan|SAP|CEO|2019-10-11|2020-04-20|0|1|co-CEO
@@ -176,8 +177,8 @@ indra_nooyi|Indra_Nooyi|PEP|CEO|2006-10-01|2018-10-02|0|0|
 ramon_laguarta|Ramon_Laguarta|PEP|CEO|2018-10-03||0|0|
 paul_bulcke|Paul_Bulcke|NESN|CEO|2008-04-10|2016-12-31|0|0|
 ulf_mark_schneider|Ulf_Mark_Schneider|NESN|CEO|2017-01-01|2024-08-31|0|0|ousted
-laurent_freixe|Laurent_Freixe|NESN|CEO|2024-09-01|2025-09-01|0|0|dismissed
-philipp_navratil|Philipp_Navratil|NESN|CEO|2025-09-02||0|0|
+laurent_freixe|Laurent_Freixe|NESN|CEO|2024-09-01|2025-08-31|0|0|dismissed
+philipp_navratil|Philipp_Navratil|NESN|CEO|2025-09-01||0|0|
 paul_polman|Paul_Polman|ULVR|CEO|2009-01-01|2018-12-31|0|0|
 alan_jope|Alan_Jope|ULVR|CEO|2019-01-01|2023-06-30|0|0|
 hein_schumacher|Hein_Schumacher|ULVR|CEO|2023-07-01|2025-02-28|0|0|replaced abruptly
@@ -194,6 +195,106 @@ olivier_brandicourt|Olivier_Brandicourt|SAN|CEO|2015-04-02|2019-08-31|0|0|
 paul_hudson|Paul_Hudson_(businessman)|SAN|CEO|2019-09-01||0|0|
 michael_diekmann|Michael_Diekmann|ALV|CEO|2003-04-29|2015-05-06|0|0|
 oliver_bate|Oliver_Bäte|ALV|CEO|2015-05-07||0|0|
+"""
+
+# Manual check of 2026-11-28 (data session, from the persons' English Wikipedia pages and,
+# for US companies, the nearest SEC 8-K item 5.02 filing): person_id | company_id | role |
+# start | confidence | sources. Matching mandates get source_check "manual-claude (<conf>)"
+# and a `source` field, so that the team can spot-check them.
+CHECKS = """
+jensen_huang|NVDA|CEO|1993-04-05|high|https://en.wikipedia.org/wiki/Jensen_Huang
+jeff_bezos|AMZN|CEO|1994-07-05|high|https://en.wikipedia.org/wiki/Jeff_Bezos ; https://www.sec.gov/Archives/edgar/data/1018724/000101872421000016/ (8-K 5.02 filed 2021-07-02)
+jeff_bezos|AMZN|chair|2021-07-05|high|https://en.wikipedia.org/wiki/Jeff_Bezos ; https://www.sec.gov/Archives/edgar/data/1018724/000101872421000016/ (8-K 5.02 filed 2021-07-02)
+tim_cook|AAPL|CEO|2011-08-24|high|https://en.wikipedia.org/wiki/Tim_Cook
+larry_page|GOOGL|CEO|2011-04-04|high|https://en.wikipedia.org/wiki/Larry_Page ; https://www.sec.gov/Archives/edgar/data/1652044/000119312519305505/ (8-K 5.02 filed 2019-12-04)
+larry_page|GOOGL|other|2019-12-03|high|https://en.wikipedia.org/wiki/Larry_Page ; https://www.sec.gov/Archives/edgar/data/1652044/000119312519305505/ (8-K 5.02 filed 2019-12-04)
+sergey_brin|GOOGL|other|1998-09-04|high|https://en.wikipedia.org/wiki/Sergey_Brin
+sundar_pichai|GOOGL|other|2015-10-02|high|https://en.wikipedia.org/wiki/Sundar_Pichai ; https://www.sec.gov/Archives/edgar/data/1288776/000119312515336550/ (8-K 5.02 filed 2015-10-02) ; https://www.sec.gov/Archives/edgar/data/1652044/000119312519305505/ (8-K 5.02 filed 2019-12-04)
+reed_hastings|NFLX|CEO|1998-01-01|high|https://en.wikipedia.org/wiki/Reed_Hastings ; https://www.sec.gov/Archives/edgar/data/1065280/000106528023000034/ (8-K 5.02 filed 2023-01-19)
+reed_hastings|NFLX|chair|2023-01-19|high|https://en.wikipedia.org/wiki/Reed_Hastings ; https://www.sec.gov/Archives/edgar/data/1065280/000106528023000034/ (8-K 5.02 filed 2023-01-19)
+ted_sarandos|NFLX|CEO|2020-07-16|high|https://en.wikipedia.org/wiki/Ted_Sarandos ; https://www.sec.gov/Archives/edgar/data/1065280/000106528020000306/ (8-K 5.02 filed 2020-07-16)
+greg_peters|NFLX|CEO|2023-01-19|high|https://en.wikipedia.org/wiki/Greg_Peters_(businessman) ; https://www.sec.gov/Archives/edgar/data/1065280/000106528023000034/ (8-K 5.02 filed 2023-01-19)
+warren_buffett|BRK|CEO|1970-05-10|high|https://en.wikipedia.org/wiki/Warren_Buffett ; https://www.sec.gov/Archives/edgar/data/1067983/000119312525314935/ (8-K 5.02 filed 2025-12-11)
+greg_abel|BRK|other|2018-01-10|high|https://en.wikipedia.org/wiki/Greg_Abel ; https://www.sec.gov/Archives/edgar/data/1067983/000119312518008311/ (8-K 5.02 filed 2018-01-10) ; https://www.sec.gov/Archives/edgar/data/1067983/000119312525314935/ (8-K 5.02 filed 2025-12-11)
+jamie_dimon|JPM|CEO|2005-12-31|high|https://en.wikipedia.org/wiki/Jamie_Dimon
+larry_ellison|ORCL|CEO|1977-06-16|high|https://en.wikipedia.org/wiki/Larry_Ellison ; https://www.sec.gov/Archives/edgar/data/1341439/000119312514350215/ (8-K 5.02 filed 2014-09-23)
+larry_ellison|ORCL|chair|2014-09-18|high|https://en.wikipedia.org/wiki/Larry_Ellison ; https://www.sec.gov/Archives/edgar/data/1341439/000119312514350215/ (8-K 5.02 filed 2014-09-23)
+safra_catz|ORCL|CEO|2014-09-18|high|https://en.wikipedia.org/wiki/Safra_Catz ; https://www.sec.gov/Archives/edgar/data/1341439/000119312514350215/ (8-K 5.02 filed 2014-09-23) ; https://www.sec.gov/Archives/edgar/data/1341439/000119312525210089/ (8-K 5.02 filed 2025-09-22)
+mark_hurd|ORCL|CEO|2014-09-18|high|https://en.wikipedia.org/wiki/Mark_Hurd ; https://www.sec.gov/Archives/edgar/data/1341439/000119312514350215/ (8-K 5.02 filed 2014-09-23) ; https://www.sec.gov/Archives/edgar/data/1341439/000156459019034522/ (8-K 5.02 filed 2019-09-11)
+alex_karp|PLTR|CEO|2004-01-01|high|https://en.wikipedia.org/wiki/Alex_Karp
+peter_thiel|PLTR|chair|2003-05-01|high|https://en.wikipedia.org/wiki/Peter_Thiel
+brian_armstrong|COIN|CEO|2012-06-01|high|https://en.wikipedia.org/wiki/Brian_Armstrong_(businessman)
+michael_saylor|MSTR|CEO|1989-11-17|high|https://en.wikipedia.org/wiki/Michael_J._Saylor
+michael_saylor|MSTR|chair|2022-08-08|high|https://en.wikipedia.org/wiki/Michael_J._Saylor
+phong_le|MSTR|CEO|2022-08-08|low|no source found
+rory_read|AMD|CEO|2011-08-25|high|https://en.wikipedia.org/wiki/Rory_Read ; https://www.sec.gov/Archives/edgar/data/2488/000119312514366751/ (8-K 5.02 filed 2014-10-08)
+bob_iger|DIS|CEO|2005-10-01|high|https://en.wikipedia.org/wiki/Bob_Iger ; https://www.sec.gov/Archives/edgar/data/1744489/000174448920000054/ (8-K 5.02 filed 2020-02-25)
+bob_iger|DIS|other|2020-02-25|high|https://en.wikipedia.org/wiki/Bob_Iger ; https://www.sec.gov/Archives/edgar/data/1744489/000174448920000054/ (8-K 5.02 filed 2020-02-25) ; https://www.sec.gov/Archives/edgar/data/1744489/000174448921000271/ (8-K 5.02 filed 2021-12-21)
+bob_iger|DIS|CEO|2022-11-20|high|https://en.wikipedia.org/wiki/Bob_Iger ; https://www.sec.gov/Archives/edgar/data/1744489/000174448922000200/ (8-K 5.02 filed 2022-11-21)
+bob_chapek|DIS|CEO|2020-02-25|high|https://en.wikipedia.org/wiki/Bob_Chapek ; https://www.sec.gov/Archives/edgar/data/1744489/000174448920000054/ (8-K 5.02 filed 2020-02-25) ; https://www.sec.gov/Archives/edgar/data/1744489/000174448922000200/ (8-K 5.02 filed 2022-11-21)
+howard_schultz|SBUX|CEO|2008-01-07|high|https://en.wikipedia.org/wiki/Howard_Schultz
+kevin_johnson|SBUX|CEO|2017-04-03|high|https://en.wikipedia.org/wiki/Kevin_Johnson_(American_businessman) ; https://www.sec.gov/Archives/edgar/data/829224/000119312522096269/ (8-K 5.02 filed 2022-04-05)
+howard_schultz|SBUX|CEO|2022-04-04|high|https://en.wikipedia.org/wiki/Howard_Schultz ; https://www.sec.gov/Archives/edgar/data/829224/000119312522096269/ (8-K 5.02 filed 2022-04-05) ; https://www.sec.gov/Archives/edgar/data/829224/000082922423000022/ (8-K 5.02 filed 2023-03-21)
+ryan_cohen|GME|chair|2021-06-09|high|https://en.wikipedia.org/wiki/Ryan_Cohen ; https://www.sec.gov/Archives/edgar/data/1326380/000119312521186732/ (8-K 5.02 filed 2021-06-09)
+ryan_cohen|GME|CEO|2023-09-28|high|https://en.wikipedia.org/wiki/Ryan_Cohen ; https://www.sec.gov/Archives/edgar/data/1326380/000132638023000056/ (8-K 5.02 filed 2023-09-28)
+george_sherman|GME|CEO|2019-04-15|medium|https://www.sec.gov/Archives/edgar/data/1326380/000132638019000065/ (8-K 5.02 filed 2019-04-24) ; https://www.sec.gov/Archives/edgar/data/1326380/000162828021012519/ (8-K 5.02 filed 2021-06-21)
+paul_raines|GME|CEO|2010-06-01|medium|https://www.sec.gov/Archives/edgar/data/1326380/000132638019000065/ (8-K 5.02 filed 2019-04-24)
+matt_furlong|GME|CEO|2021-06-21|medium|https://www.sec.gov/Archives/edgar/data/1326380/000162828021012519/ (8-K 5.02 filed 2021-06-21) ; https://www.sec.gov/Archives/edgar/data/1326380/000119312523162572/ (8-K 5.02 filed 2023-06-07)
+tobi_lutke|SHOP|CEO|2008-01-01|high|https://en.wikipedia.org/wiki/Tobias_Lütke
+brian_chesky|ABNB|CEO|2010-10-01|high|https://en.wikipedia.org/wiki/Brian_Chesky
+evan_spiegel|SNAP|CEO|2012-01-01|high|https://en.wikipedia.org/wiki/Evan_Spiegel
+michelle_johnston_holthaus|INTC|CEO|2024-12-01|medium|https://www.sec.gov/Archives/edgar/data/50863/000005086324000173/ (8-K 5.02 filed 2024-12-03) ; https://www.sec.gov/Archives/edgar/data/50863/000005086325000036/ (8-K 5.02 filed 2025-03-14)
+lip_bu_tan|INTC|CEO|2025-03-18|high|https://en.wikipedia.org/wiki/Lip-Bu_Tan ; https://www.sec.gov/Archives/edgar/data/50863/000005086325000036/ (8-K 5.02 filed 2025-03-14)
+vlad_tenev|HOOD|CEO|2013-04-01|high|https://en.wikipedia.org/wiki/Vlad_Tenev
+bernard_arnault|MC|CEO|1989-01-13|high|https://en.wikipedia.org/wiki/Bernard_Arnault
+christophe_de_margerie|TTE|CEO|2007-02-14|high|https://en.wikipedia.org/wiki/Christophe_de_Margerie
+francois_henri_pinault|KER|CEO|2005-03-01|high|https://en.wikipedia.org/wiki/François-Henri_Pinault
+carlos_ghosn|RNO|CEO|2005-04-29|high|https://en.wikipedia.org/wiki/Carlos_Ghosn
+thierry_bollore|RNO|CEO|2019-01-24|high|https://en.wikipedia.org/wiki/Thierry_Bolloré
+clotilde_delbos|RNO|CEO|2019-10-11|high|https://en.wikipedia.org/wiki/Clotilde_Delbos
+luca_de_meo|RNO|CEO|2020-07-01|high|https://en.wikipedia.org/wiki/Luca_de_Meo
+sergio_marchionne|STLAM|CEO|2004-06-01|high|https://en.wikipedia.org/wiki/Sergio_Marchionne
+mike_manley|STLAM|CEO|2018-07-21|high|https://www.wikidata.org/wiki/Q55698517
+michael_oleary|RYA|CEO|1994-01-01|high|https://en.wikipedia.org/wiki/Michael_O'Leary_(businessman)
+yves_guillemot|UBI|CEO|1988-01-01|high|https://en.wikipedia.org/wiki/Yves_Guillemot
+franck_riboud|BN|CEO|1996-05-01|high|https://en.wikipedia.org/wiki/Franck_Riboud
+emmanuel_faber|BN|CEO|2014-10-01|high|https://en.wikipedia.org/wiki/Emmanuel_Faber
+antoine_de_saint_affrique|BN|CEO|2021-09-15|high|https://en.wikipedia.org/wiki/Antoine_de_Saint-Affrique
+lars_fruergaard_jorgensen|NOVO|CEO|2017-01-01|high|https://en.wikipedia.org/wiki/Lars_Fruergaard_Jørgensen
+mike_doustdar|NOVO|CEO|2025-08-07|high|https://en.wikipedia.org/wiki/Mike_Doustdar
+bernard_looney|BP|CEO|2020-02-05|high|https://en.wikipedia.org/wiki/Bernard_Looney
+murray_auchincloss|BP|CEO|2023-09-12|low|https://en.wikipedia.org/wiki/Murray_Auchincloss
+carol_howle|BP|CEO|2025-12-18|low|https://www.wikidata.org/wiki/Q142101590
+daniel_ek|SPOT|CEO|2006-04-23|high|https://en.wikipedia.org/wiki/Daniel_Ek
+bill_mcdermott|SAP|CEO|2010-02-07|high|https://en.wikipedia.org/wiki/Bill_McDermott
+sergio_ermotti|UBSG|CEO|2011-11-15|high|https://en.wikipedia.org/wiki/Sergio_Ermotti
+ralph_hamers|UBSG|CEO|2020-11-01|high|https://en.wikipedia.org/wiki/Ralph_Hamers
+sergio_ermotti|UBSG|CEO|2023-04-05|high|https://en.wikipedia.org/wiki/Sergio_Ermotti
+ugur_sahin|BNTX|CEO|2008-06-02|high|https://en.wikipedia.org/wiki/Uğur_Şahin
+anshu_jain|DBK|CEO|2012-06-01|high|https://en.wikipedia.org/wiki/Anshu_Jain
+jurgen_fitschen|DBK|CEO|2012-06-01|high|https://en.wikipedia.org/wiki/Jürgen_Fitschen
+john_cryan|DBK|CEO|2015-07-01|high|https://en.wikipedia.org/wiki/John_Cryan
+christian_sewing|DBK|CEO|2018-04-08|high|https://en.wikipedia.org/wiki/Christian_Sewing
+a_g_lafley|PG|CEO|2013-05-23|high|https://en.wikipedia.org/wiki/A._G._Lafley ; https://www.sec.gov/Archives/edgar/data/80424/000008042415000084/ (8-K 5.02 filed 2015-09-25)
+david_taylor|PG|CEO|2015-11-01|high|https://en.wikipedia.org/wiki/David_S._Taylor ; https://www.sec.gov/Archives/edgar/data/80424/000008042415000084/ (8-K 5.02 filed 2015-09-25)
+jon_moeller|PG|CEO|2021-11-01|high|https://en.wikipedia.org/wiki/Jon_Moeller ; https://www.sec.gov/Archives/edgar/data/80424/000008042425000287/ (8-K 5.02 filed 2025-12-15)
+muhtar_kent|KO|CEO|2008-07-01|high|https://en.wikipedia.org/wiki/Muhtar_Kent ; https://www.sec.gov/Archives/edgar/data/21344/000155278117000271/ (8-K 5.02 filed 2017-04-28)
+james_quincey|KO|CEO|2017-05-01|high|https://en.wikipedia.org/wiki/James_Quincey ; https://www.sec.gov/Archives/edgar/data/21344/000155278117000271/ (8-K 5.02 filed 2017-04-28)
+charles_scharf|V|CEO|2012-11-01|high|https://en.wikipedia.org/wiki/Charles_Scharf ; https://www.sec.gov/Archives/edgar/data/1403161/000140316116000047/ (8-K 5.02 filed 2016-10-21)
+alfred_kelly|V|CEO|2016-12-01|high|https://en.wikipedia.org/wiki/Alfred_F._Kelly_Jr. ; https://www.sec.gov/Archives/edgar/data/1403161/000140316116000047/ (8-K 5.02 filed 2016-10-21) ; https://www.sec.gov/Archives/edgar/data/1403161/000140316123000017/ (8-K 5.02 filed 2023-02-01)
+indra_nooyi|PEP|CEO|2006-10-01|high|https://en.wikipedia.org/wiki/Indra_Nooyi ; https://www.sec.gov/Archives/edgar/data/77476/000007747618000057/ (8-K 5.02 filed 2018-08-06)
+paul_bulcke|NESN|CEO|2008-04-10|high|https://en.wikipedia.org/wiki/Paul_Bulcke
+ulf_mark_schneider|NESN|CEO|2017-01-01|high|https://en.wikipedia.org/wiki/Ulf_Mark_Schneider
+laurent_freixe|NESN|CEO|2024-09-01|high|https://en.wikipedia.org/wiki/Laurent_Freixe
+philipp_navratil|NESN|CEO|2025-09-01|high|https://en.wikipedia.org/wiki/Philipp_Navratil
+fernando_fernandez|ULVR|CEO|2025-03-01|low|no source found
+joe_kaeser|SIE|CEO|2013-08-01|high|https://en.wikipedia.org/wiki/Joe_Kaeser
+jean_paul_agon|OR|CEO|2006-04-25|high|https://en.wikipedia.org/wiki/Jean-Paul_Agon
+jean_pascal_tricoire|SU|CEO|2006-05-03|high|https://en.wikipedia.org/wiki/Jean-Pascal_Tricoire
+olivier_blum|SU|CEO|2024-11-13|low|https://www.wikidata.org/wiki/Q140697703
+chris_viehbacher|SAN|CEO|2008-12-01|high|https://en.wikipedia.org/wiki/Chris_Viehbacher
+michael_diekmann|ALV|CEO|2003-04-29|high|https://en.wikipedia.org/wiki/Michael_Diekmann
+oliver_bate|ALV|CEO|2015-05-07|high|https://en.wikipedia.org/wiki/Oliver_Bäte
 """
 
 SEED_COLUMNS = ["person_id", "enwiki", "company_id", "role", "start", "end", "founder",
@@ -380,6 +481,8 @@ def main(argv: list[str] | None = None) -> int:
     people = resolve_people(session, [t for t in seed["enwiki"] if t])
     infos = row_infos(session, seed, people)
     births = birth_dates(session, [i["qid"] for i in infos.values() if i])
+    checks = {tuple(line.split("|")[:4]): tuple(line.split("|")[4:6])
+              for line in CHECKS.strip().splitlines()}
     cmp = compare(seed, cand, infos)
 
     persons, problems = [], []
@@ -410,6 +513,10 @@ def main(argv: list[str] | None = None) -> int:
             "source_check": {"agrees": "wikidata+draft", "differs": "draft, differs from wikidata",
                              "not_in_wikidata": "draft, not in wikidata"}[status],
         }
+        check = checks.get((r.person_id, r.company_id, r.role, r.start))
+        if check:
+            entry["source_check"] = f"manual-claude ({check[0]})"
+            entry["source"] = check[1]
         if born and born[1] != "day":
             entry["birth_date_precision"] = born[1]
         if r.co_ceo:
@@ -436,12 +543,15 @@ def _write_persons(persons: list[dict]) -> None:
         "# Owner: data session (task D2). One entry per mandate; a person may have several.\n"
         "# Drafted by scripts/data_draft_persons.py (seed + Wikidata), then checked by hand.\n"
         "# Fields: person_id, company_id, role (CEO | CFO | chair | founder | other), founder,\n"
+        "#   birth_date (Wikidata P569, null if unknown; birth_date_precision when not a day),\n"
         "#   start, end (last day in the role, inclusive; null = still in office), wiki_pages\n"
         "#   (canonical titles; local language for European companies), aliases (GDELT\n"
-        "#   matching, lower case), wikidata (QID), source_check, co_ceo (optional), note.\n"
+        "#   matching, lower case), wikidata (QID), source_check, source, co_ceo (optional),\n"
+        "#   note.\n"
         "# source_check: 'wikidata+draft' = draft dates within 31 days of Wikidata;\n"
-        "#   'draft, ...' = needs a human check (list in coordination/inbox/user/).\n"
-        "#   Set it to 'manual' once checked.\n"
+        "#   'manual-claude (high|medium|low)' = checked on 2026-11-28 from the person's\n"
+        "#   Wikipedia page and, for US companies, the nearest SEC 8-K item 5.02 (`source`);\n"
+        "#   set 'manual' once a team member has checked it.\n"
     )
     body = yaml.safe_dump({"persons": persons}, allow_unicode=True, sort_keys=False, width=100)
     (CONFIG_DIR / "persons.yaml").write_text(header + body, encoding="utf-8")

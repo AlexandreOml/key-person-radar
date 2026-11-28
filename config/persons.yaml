@@ -1,12 +1,15 @@
 # Owner: data session (task D2). One entry per mandate; a person may have several.
 # Drafted by scripts/data_draft_persons.py (seed + Wikidata), then checked by hand.
 # Fields: person_id, company_id, role (CEO | CFO | chair | founder | other), founder,
+#   birth_date (Wikidata P569, null if unknown; birth_date_precision when not a day),
 #   start, end (last day in the role, inclusive; null = still in office), wiki_pages
 #   (canonical titles; local language for European companies), aliases (GDELT
-#   matching, lower case), wikidata (QID), source_check, co_ceo (optional), note.
+#   matching, lower case), wikidata (QID), source_check, source, co_ceo (optional),
+#   note.
 # source_check: 'wikidata+draft' = draft dates within 31 days of Wikidata;
-#   'draft, ...' = needs a human check (list in coordination/inbox/user/).
-#   Set it to 'manual' once checked.
+#   'manual-claude (high|medium|low)' = checked on 2026-11-28 from the person's
+#   Wikipedia page and, for US companies, the nearest SEC 8-K item 5.02 (`source`);
+#   set 'manual' once a team member has checked it.
 persons:
 - person_id: elon_musk
   company_id: TSLA
@@ -49,7 +52,9 @@ persons:
   - jen-hsun jensen huang
   - jen-hsun huang
   wikidata: Q305177
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Jensen_Huang
+  note: brief resignation and reinstatement in 2026 (after the study period; Wikidata end 2026-11-12)
 - person_id: mark_zuckerberg
   company_id: META
   role: CEO
@@ -75,7 +80,9 @@ persons:
   aliases:
   - jeff bezos
   wikidata: Q312556
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Jeff_Bezos ; https://www.sec.gov/Archives/edgar/data/1018724/000101872421000016/
+    (8-K 5.02 filed 2021-07-02)
 - person_id: jeff_bezos
   company_id: AMZN
   role: chair
@@ -88,7 +95,9 @@ persons:
   aliases:
   - jeff bezos
   wikidata: Q312556
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Jeff_Bezos ; https://www.sec.gov/Archives/edgar/data/1018724/000101872421000016/
+    (8-K 5.02 filed 2021-07-02)
   note: executive chair
 - person_id: andy_jassy
   company_id: AMZN
@@ -110,13 +119,15 @@ persons:
   founder: false
   birth_date: '1960-11-01'
   start: '2011-08-24'
-  end: null
+  end: '2026-08-31'
   wiki_pages:
     en: Tim_Cook
   aliases:
   - tim cook
   wikidata: Q265852
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Tim_Cook
+  note: executive chair from September 2026 (after the study period)
 - person_id: steve_ballmer
   company_id: MSFT
   role: CEO
@@ -162,7 +173,9 @@ persons:
   - larry e. page
   - l. e. page
   wikidata: Q4934
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Larry_Page ; https://www.sec.gov/Archives/edgar/data/1652044/000119312519305505/
+    (8-K 5.02 filed 2019-12-04)
   note: Google CEO, then Alphabet CEO from 2015-10-02
 - person_id: larry_page
   company_id: GOOGL
@@ -181,7 +194,9 @@ persons:
   - larry e. page
   - l. e. page
   wikidata: Q4934
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Larry_Page ; https://www.sec.gov/Archives/edgar/data/1652044/000119312519305505/
+    (8-K 5.02 filed 2019-12-04)
   note: board member, controlling shareholder
 - person_id: sergey_brin
   company_id: GOOGL
@@ -197,7 +212,8 @@ persons:
   - sergey mikhaylovich brin
   - sergey mikhailovich brin
   wikidata: Q92764
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Sergey_Brin
   note: president of Alphabet 2015-2019, then board member
 - person_id: sundar_pichai
   company_id: GOOGL
@@ -214,7 +230,10 @@ persons:
   - pichai sundararajan
   - sundara pichai
   wikidata: Q3503829
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Sundar_Pichai ; https://www.sec.gov/Archives/edgar/data/1288776/000119312515336550/
+    (8-K 5.02 filed 2015-10-02) ; https://www.sec.gov/Archives/edgar/data/1652044/000119312519305505/
+    (8-K 5.02 filed 2019-12-04)
   note: CEO of the Google subsidiary
 - person_id: sundar_pichai
   company_id: GOOGL
@@ -245,7 +264,9 @@ persons:
   - reed hastings
   - wilmot reed hastings, jr.
   wikidata: Q7306657
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Reed_Hastings ; https://www.sec.gov/Archives/edgar/data/1065280/000106528023000034/
+    (8-K 5.02 filed 2023-01-19)
   co_ceo: true
   note: co-CEO with Sarandos from 2020-07-16
 - person_id: reed_hastings
@@ -261,7 +282,9 @@ persons:
   - reed hastings
   - wilmot reed hastings, jr.
   wikidata: Q7306657
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Reed_Hastings ; https://www.sec.gov/Archives/edgar/data/1065280/000106528023000034/
+    (8-K 5.02 filed 2023-01-19)
   note: executive chair
 - person_id: ted_sarandos
   company_id: NFLX
@@ -278,7 +301,9 @@ persons:
   - theodore a. sarandos
   - theodore sarandos
   wikidata: Q19661212
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Ted_Sarandos ; https://www.sec.gov/Archives/edgar/data/1065280/000106528020000306/
+    (8-K 5.02 filed 2020-07-16)
   co_ceo: true
   note: co-CEO
 - person_id: greg_peters
@@ -293,7 +318,9 @@ persons:
   aliases:
   - greg peters
   wikidata: Q116632987
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Greg_Peters_(businessman) ; https://www.sec.gov/Archives/edgar/data/1065280/000106528023000034/
+    (8-K 5.02 filed 2023-01-19)
   birth_date_precision: year
   co_ceo: true
   note: co-CEO
@@ -310,7 +337,9 @@ persons:
   - warren buffett
   - warren edward buffett
   wikidata: Q47213
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Warren_Buffett ; https://www.sec.gov/Archives/edgar/data/1067983/000119312525314935/
+    (8-K 5.02 filed 2025-12-11)
 - person_id: greg_abel
   company_id: BRK
   role: other
@@ -324,7 +353,10 @@ persons:
   - greg abel
   - gregory edward abel
   wikidata: Q47168572
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Greg_Abel ; https://www.sec.gov/Archives/edgar/data/1067983/000119312518008311/
+    (8-K 5.02 filed 2018-01-10) ; https://www.sec.gov/Archives/edgar/data/1067983/000119312525314935/
+    (8-K 5.02 filed 2025-12-11)
   note: vice chair, designated successor (2021)
 - person_id: greg_abel
   company_id: BRK
@@ -354,7 +386,8 @@ persons:
   - jamie dimon
   - james dimon
   wikidata: Q922169
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Jamie_Dimon
 - person_id: larry_ellison
   company_id: ORCL
   role: CEO
@@ -371,7 +404,9 @@ persons:
   - lawrence j. ellison
   - larry j ellison
   wikidata: Q92759
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Larry_Ellison ; https://www.sec.gov/Archives/edgar/data/1341439/000119312514350215/
+    (8-K 5.02 filed 2014-09-23)
 - person_id: larry_ellison
   company_id: ORCL
   role: chair
@@ -388,7 +423,9 @@ persons:
   - lawrence j. ellison
   - larry j ellison
   wikidata: Q92759
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Larry_Ellison ; https://www.sec.gov/Archives/edgar/data/1341439/000119312514350215/
+    (8-K 5.02 filed 2014-09-23)
   note: executive chair and CTO
 - person_id: safra_catz
   company_id: ORCL
@@ -405,7 +442,10 @@ persons:
   - safra a. catz
   - safra a catz
   wikidata: Q450628
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Safra_Catz ; https://www.sec.gov/Archives/edgar/data/1341439/000119312514350215/
+    (8-K 5.02 filed 2014-09-23) ; https://www.sec.gov/Archives/edgar/data/1341439/000119312525210089/
+    (8-K 5.02 filed 2025-09-22)
   co_ceo: true
   note: co-CEO with Mark Hurd until 2019-09
 - person_id: mark_hurd
@@ -422,7 +462,10 @@ persons:
   - mark v. hurd
   - mark vincent hurd
   wikidata: Q711976
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Mark_Hurd ; https://www.sec.gov/Archives/edgar/data/1341439/000119312514350215/
+    (8-K 5.02 filed 2014-09-23) ; https://www.sec.gov/Archives/edgar/data/1341439/000156459019034522/
+    (8-K 5.02 filed 2019-09-11)
   co_ceo: true
   note: co-CEO, medical leave then death (2019-10-18)
 - person_id: alex_karp
@@ -437,7 +480,8 @@ persons:
   aliases:
   - alexander c. karp
   wikidata: Q19560940
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Alex_Karp
 - person_id: peter_thiel
   company_id: PLTR
   role: chair
@@ -452,7 +496,8 @@ persons:
   - peter andreas thiel
   - peter a. thiel
   wikidata: Q705525
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Peter_Thiel
 - person_id: brian_armstrong
   company_id: COIN
   role: CEO
@@ -465,7 +510,8 @@ persons:
   aliases:
   - brian armstrong
   wikidata: Q64705310
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Brian_Armstrong_(businessman)
 - person_id: michael_saylor
   company_id: MSTR
   role: CEO
@@ -479,7 +525,8 @@ persons:
   - michael j. saylor
   - michael saylor
   wikidata: Q6831501
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Michael_J._Saylor
 - person_id: michael_saylor
   company_id: MSTR
   role: chair
@@ -493,7 +540,8 @@ persons:
   - michael j. saylor
   - michael saylor
   wikidata: Q6831501
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Michael_J._Saylor
   note: executive chair
 - person_id: phong_le
   company_id: MSTR
@@ -506,7 +554,8 @@ persons:
   aliases:
   - phong le
   wikidata: null
-  source_check: draft, not in wikidata
+  source_check: manual-claude (low)
+  source: no source found
   note: no English page (redirects to the company)
 - person_id: lisa_su
   company_id: AMD
@@ -535,7 +584,9 @@ persons:
   aliases:
   - rory read
   wikidata: Q7366944
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Rory_Read ; https://www.sec.gov/Archives/edgar/data/2488/000119312514366751/
+    (8-K 5.02 filed 2014-10-08)
   birth_date_precision: year
 - person_id: marc_benioff
   company_id: CRM
@@ -568,7 +619,9 @@ persons:
   - robert a. iger
   - robert alan iger
   wikidata: Q532423
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Bob_Iger ; https://www.sec.gov/Archives/edgar/data/1744489/000174448920000054/
+    (8-K 5.02 filed 2020-02-25)
 - person_id: bob_iger
   company_id: DIS
   role: other
@@ -583,7 +636,10 @@ persons:
   - robert a. iger
   - robert alan iger
   wikidata: Q532423
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Bob_Iger ; https://www.sec.gov/Archives/edgar/data/1744489/000174448920000054/
+    (8-K 5.02 filed 2020-02-25) ; https://www.sec.gov/Archives/edgar/data/1744489/000174448921000271/
+    (8-K 5.02 filed 2021-12-21)
   note: executive chair
 - person_id: bob_iger
   company_id: DIS
@@ -591,7 +647,7 @@ persons:
   founder: false
   birth_date: '1951-02-10'
   start: '2022-11-20'
-  end: null
+  end: '2026-03-17'
   wiki_pages:
     en: Bob_Iger
   aliases:
@@ -599,8 +655,10 @@ persons:
   - robert a. iger
   - robert alan iger
   wikidata: Q532423
-  source_check: draft, differs from wikidata
-  note: return as CEO
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Bob_Iger ; https://www.sec.gov/Archives/edgar/data/1744489/000174448922000200/
+    (8-K 5.02 filed 2022-11-21)
+  note: return as CEO; succeeded by Josh D'Amaro on 2026-03-18
 - person_id: bob_chapek
   company_id: DIS
   role: CEO
@@ -615,7 +673,10 @@ persons:
   - robert chapek
   - robert alan chapek
   wikidata: Q86408516
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Bob_Chapek ; https://www.sec.gov/Archives/edgar/data/1744489/000174448920000054/
+    (8-K 5.02 filed 2020-02-25) ; https://www.sec.gov/Archives/edgar/data/1744489/000174448922000200/
+    (8-K 5.02 filed 2022-11-21)
   birth_date_precision: year
   note: ousted
 - person_id: dennis_muilenburg
@@ -680,7 +741,8 @@ persons:
   - howard schultz
   - howard d. schultz
   wikidata: Q472330
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Howard_Schultz
   note: second stint
 - person_id: kevin_johnson
   company_id: SBUX
@@ -695,7 +757,9 @@ persons:
   - kevin johnson
   - kevin r. johnson
   wikidata: Q6396617
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Kevin_Johnson_(American_businessman) ; https://www.sec.gov/Archives/edgar/data/829224/000119312522096269/
+    (8-K 5.02 filed 2022-04-05)
 - person_id: howard_schultz
   company_id: SBUX
   role: CEO
@@ -709,7 +773,10 @@ persons:
   - howard schultz
   - howard d. schultz
   wikidata: Q472330
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Howard_Schultz ; https://www.sec.gov/Archives/edgar/data/829224/000119312522096269/
+    (8-K 5.02 filed 2022-04-05) ; https://www.sec.gov/Archives/edgar/data/829224/000082922423000022/ (8-K
+    5.02 filed 2023-03-21)
   note: interim CEO
 - person_id: laxman_narasimhan
   company_id: SBUX
@@ -751,7 +818,9 @@ persons:
   aliases:
   - ryan cohen
   wikidata: Q55114633
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Ryan_Cohen ; https://www.sec.gov/Archives/edgar/data/1326380/000119312521186732/
+    (8-K 5.02 filed 2021-06-09)
   note: board member from 2021-01-11
 - person_id: ryan_cohen
   company_id: GME
@@ -765,7 +834,9 @@ persons:
   aliases:
   - ryan cohen
   wikidata: Q55114633
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Ryan_Cohen ; https://www.sec.gov/Archives/edgar/data/1326380/000132638023000056/
+    (8-K 5.02 filed 2023-09-28)
 - person_id: george_sherman
   company_id: GME
   role: CEO
@@ -777,7 +848,9 @@ persons:
   aliases:
   - george sherman
   wikidata: null
-  source_check: draft, not in wikidata
+  source_check: manual-claude (medium)
+  source: https://www.sec.gov/Archives/edgar/data/1326380/000132638019000065/ (8-K 5.02 filed 2019-04-24)
+    ; https://www.sec.gov/Archives/edgar/data/1326380/000162828021012519/ (8-K 5.02 filed 2021-06-21)
   note: no English page
 - person_id: paul_raines
   company_id: GME
@@ -790,7 +863,8 @@ persons:
   aliases:
   - paul raines
   wikidata: null
-  source_check: draft, not in wikidata
+  source_check: manual-claude (medium)
+  source: https://www.sec.gov/Archives/edgar/data/1326380/000132638019000065/ (8-K 5.02 filed 2019-04-24)
   note: no English page
 - person_id: matt_furlong
   company_id: GME
@@ -803,7 +877,9 @@ persons:
   aliases:
   - matt furlong
   wikidata: null
-  source_check: draft, not in wikidata
+  source_check: manual-claude (medium)
+  source: https://www.sec.gov/Archives/edgar/data/1326380/000162828021012519/ (8-K 5.02 filed 2021-06-21)
+    ; https://www.sec.gov/Archives/edgar/data/1326380/000119312523162572/ (8-K 5.02 filed 2023-06-07)
   note: no English page
 - person_id: jack_dorsey
   company_id: XYZ
@@ -834,14 +910,15 @@ persons:
   - tobi lütke
   - tobi lutke
   wikidata: Q20684647
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Tobias_Lütke
   birth_date_precision: year
 - person_id: brian_chesky
   company_id: ABNB
   role: CEO
   founder: true
   birth_date: '1981-08-29'
-  start: '2008-08-01'
+  start: '2010-10-01'
   end: null
   wiki_pages:
     en: Brian_Chesky
@@ -849,7 +926,9 @@ persons:
   - brian chesky
   - brian joseph chesky
   wikidata: Q4963341
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Brian_Chesky
+  note: CEO title from fall 2010 (day approximate, before the study period)
 - person_id: evan_spiegel
   company_id: SNAP
   role: CEO
@@ -863,7 +942,8 @@ persons:
   - evan spiegel
   - evan thomas spiegel
   wikidata: Q15439301
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Evan_Spiegel
 - person_id: brian_krzanich
   company_id: INTC
   role: CEO
@@ -923,7 +1003,9 @@ persons:
   aliases:
   - michelle johnston holthaus
   wikidata: Q131981722
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (medium)
+  source: https://www.sec.gov/Archives/edgar/data/50863/000005086324000173/ (8-K 5.02 filed 2024-12-03)
+    ; https://www.sec.gov/Archives/edgar/data/50863/000005086325000036/ (8-K 5.02 filed 2025-03-14)
   co_ceo: true
   note: interim co-CEO, no English page
 - person_id: lip_bu_tan
@@ -938,7 +1020,9 @@ persons:
   aliases:
   - lip-bu tan
   wikidata: Q19561225
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Lip-Bu_Tan ; https://www.sec.gov/Archives/edgar/data/50863/000005086325000036/
+    (8-K 5.02 filed 2025-03-14)
   birth_date_precision: year
 - person_id: larry_fink
   company_id: BLK
@@ -999,7 +1083,8 @@ persons:
   - vlad tenev
   - vladimir tenev
   wikidata: Q56248473
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Vlad_Tenev
 - person_id: bernard_arnault
   company_id: MC
   role: CEO
@@ -1015,14 +1100,15 @@ persons:
   - bernard jean étienne arnault
   - bernard jean etienne arnault
   wikidata: Q32055
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Bernard_Arnault
   note: controlling shareholder
 - person_id: christophe_de_margerie
   company_id: TTE
   role: CEO
   founder: false
   birth_date: '1951-08-06'
-  start: '2010-02-12'
+  start: '2007-02-14'
   end: '2014-10-20'
   wiki_pages:
     en: Christophe_de_Margerie
@@ -1030,7 +1116,8 @@ persons:
   aliases:
   - christophe de margerie
   wikidata: Q346081
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Christophe_de_Margerie
   note: died in a plane crash
 - person_id: patrick_pouyanne
   company_id: TTE
@@ -1063,7 +1150,8 @@ persons:
   - françois-henri pinault
   - francois-henri pinault
   wikidata: Q1371822
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/François-Henri_Pinault
   note: controlling family
 - person_id: luca_de_meo
   company_id: KER
@@ -1093,7 +1181,8 @@ persons:
   - carlos ghosn
   - carlos ghosn dit bichara
   wikidata: Q356719
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Carlos_Ghosn
   note: arrested 2018-11-19
 - person_id: thierry_bollore
   company_id: RNO
@@ -1109,7 +1198,8 @@ persons:
   - thierry bolloré
   - thierry bollore
   wikidata: Q33262547
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Thierry_Bolloré
   note: interim from 2018-11-20, ousted
 - person_id: clotilde_delbos
   company_id: RNO
@@ -1123,7 +1213,8 @@ persons:
   aliases:
   - clotilde delbos
   wikidata: Q48441071
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Clotilde_Delbos
   note: interim
 - person_id: luca_de_meo
   company_id: RNO
@@ -1138,7 +1229,8 @@ persons:
   aliases:
   - luca de meo
   wikidata: Q3264974
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Luca_de_Meo
 - person_id: francois_provost
   company_id: RNO
   role: CEO
@@ -1169,7 +1261,8 @@ persons:
   aliases:
   - sergio marchionne
   wikidata: Q1229223
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Sergio_Marchionne
   note: FCA, replaced days before his death
 - person_id: mike_manley
   company_id: STLAM
@@ -1186,7 +1279,8 @@ persons:
   - michael manley
   - mike manley
   wikidata: Q55698517
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://www.wikidata.org/wiki/Q55698517
   note: FCA
 - person_id: carlos_tavares
   company_id: STLAM
@@ -1290,7 +1384,8 @@ persons:
   aliases:
   - michael o'leary
   wikidata: Q597242
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Michael_O'Leary_(businessman)
   note: Group CEO of Ryanair Holdings
 - person_id: yves_guillemot
   company_id: UBI
@@ -1307,7 +1402,8 @@ persons:
   - yves marie rémy guillemot
   - yves marie remy guillemot
   wikidata: Q3573697
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Yves_Guillemot
 - person_id: franck_riboud
   company_id: BN
   role: CEO
@@ -1321,7 +1417,8 @@ persons:
   aliases:
   - franck riboud
   wikidata: Q984356
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Franck_Riboud
 - person_id: emmanuel_faber
   company_id: BN
   role: CEO
@@ -1335,7 +1432,8 @@ persons:
   aliases:
   - emmanuel faber
   wikidata: Q2378292
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Emmanuel_Faber
   note: ousted
 - person_id: antoine_de_saint_affrique
   company_id: BN
@@ -1351,7 +1449,8 @@ persons:
   - antoine bernard de saint-affrique
   - antoine de saint-affrique
   wikidata: Q106880989
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Antoine_de_Saint-Affrique
 - person_id: lars_rebien_sorensen
   company_id: NOVO
   role: CEO
@@ -1385,7 +1484,8 @@ persons:
   - lars fruergaard jørgensen
   - lars fruergaard jrgensen
   wikidata: Q28858458
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Lars_Fruergaard_Jørgensen
   birth_date_precision: month
   note: ousted
 - person_id: mike_doustdar
@@ -1402,7 +1502,8 @@ persons:
   - mike doustdar
   - maziar mike doustdar
   wikidata: Q135494805
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Mike_Doustdar
 - person_id: bob_dudley
   company_id: BP
   role: CEO
@@ -1430,7 +1531,8 @@ persons:
   aliases:
   - bernard looney
   wikidata: Q69703422
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Bernard_Looney
   birth_date_precision: year
   note: resigned
 - person_id: murray_auchincloss
@@ -1439,16 +1541,32 @@ persons:
   founder: false
   birth_date: '1970-09-01'
   start: '2023-09-12'
-  end: '2025-12-01'
+  end: '2025-12-17'
   wiki_pages:
     en: Murray_Auchincloss
   aliases:
   - murray auchincloss
   - murray michael auchincloss
   wikidata: Q122443335
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (low)
+  source: https://en.wikipedia.org/wiki/Murray_Auchincloss
   birth_date_precision: month
-  note: interim until 2024-01-17
+  note: interim until 2024-01-17; dismissed in December 2025
+- person_id: carol_howle
+  company_id: BP
+  role: CEO
+  founder: false
+  birth_date: '1972-04-01'
+  start: '2025-12-18'
+  end: '2026-03-31'
+  wiki_pages: {}
+  aliases:
+  - carol howle
+  wikidata: Q142101590
+  source_check: manual-claude (low)
+  source: https://www.wikidata.org/wiki/Q142101590
+  birth_date_precision: month
+  note: interim CEO before Meg O'Neill (dates from Wikidata)
 - person_id: daniel_ek
   company_id: SPOT
   role: CEO
@@ -1462,7 +1580,8 @@ persons:
   - daniel ek
   - daniel georg ek
   wikidata: Q901670
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Daniel_Ek
   note: executive chair from 2026
 - person_id: bill_mcdermott
   company_id: SAP
@@ -1480,7 +1599,8 @@ persons:
   - william mcdermott
   - bill r. mcdermott
   wikidata: Q862300
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Bill_McDermott
   co_ceo: true
   note: co-CEO with Snabe until 2014-05-21
 - person_id: jennifer_morgan
@@ -1589,7 +1709,8 @@ persons:
   - sergio pietro ermotti
   - sergio p. ermotti
   wikidata: Q117289
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Sergio_Ermotti
 - person_id: ralph_hamers
   company_id: UBSG
   role: CEO
@@ -1604,7 +1725,8 @@ persons:
   - ralph hamers
   - ralph adrianus joseph gerardus hamers
   wikidata: Q5349717
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Ralph_Hamers
 - person_id: sergio_ermotti
   company_id: UBSG
   role: CEO
@@ -1620,7 +1742,8 @@ persons:
   - sergio pietro ermotti
   - sergio p. ermotti
   wikidata: Q117289
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Sergio_Ermotti
   note: return after the Credit Suisse takeover
 - person_id: ugur_sahin
   company_id: BNTX
@@ -1636,7 +1759,8 @@ persons:
   - uğur şahin
   - ugur sahin
   wikidata: Q2505089
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Uğur_Şahin
 - person_id: anshu_jain
   company_id: DBK
   role: CEO
@@ -1651,7 +1775,8 @@ persons:
   - anshu jain
   - anshuman jain
   wikidata: Q569798
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Anshu_Jain
   co_ceo: true
   note: co-CEO
 - person_id: jurgen_fitschen
@@ -1669,7 +1794,8 @@ persons:
   - jürgen fitschen
   - jurgen fitschen
   wikidata: Q104588
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Jürgen_Fitschen
   co_ceo: true
   note: co-CEO
 - person_id: john_cryan
@@ -1687,7 +1813,8 @@ persons:
   - john michael cryan
   - john m. cryan
   wikidata: Q6227807
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/John_Cryan
   co_ceo: true
   note: co-CEO with Fitschen until 2016-05-19
 - person_id: christian_sewing
@@ -1703,7 +1830,8 @@ persons:
   aliases:
   - christian sewing
   wikidata: Q51641672
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Christian_Sewing
 - person_id: a_g_lafley
   company_id: PG
   role: CEO
@@ -1716,7 +1844,9 @@ persons:
   aliases:
   - a.g. lafley
   wikidata: Q2636700
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/A._G._Lafley ; https://www.sec.gov/Archives/edgar/data/80424/000008042415000084/
+    (8-K 5.02 filed 2015-09-25)
 - person_id: david_taylor
   company_id: PG
   role: CEO
@@ -1731,7 +1861,9 @@ persons:
   - david taylor
   - david scott taylor
   wikidata: Q21063670
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/David_S._Taylor ; https://www.sec.gov/Archives/edgar/data/80424/000008042415000084/
+    (8-K 5.02 filed 2015-09-25)
   birth_date_precision: year
 - person_id: jon_moeller
   company_id: PG
@@ -1746,7 +1878,9 @@ persons:
   - jon moeller
   - jon r. moeller
   wikidata: Q16195693
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Jon_Moeller ; https://www.sec.gov/Archives/edgar/data/80424/000008042425000287/
+    (8-K 5.02 filed 2025-12-15)
   birth_date_precision: year
 - person_id: alex_gorsky
   company_id: JNJ
@@ -1790,7 +1924,9 @@ persons:
   - ahmet muhtar kent
   - muhtar a. kent
   wikidata: Q1392181
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Muhtar_Kent ; https://www.sec.gov/Archives/edgar/data/21344/000155278117000271/
+    (8-K 5.02 filed 2017-04-28)
 - person_id: james_quincey
   company_id: KO
   role: CEO
@@ -1804,7 +1940,9 @@ persons:
   - james quincey
   - james robert b. quincey
   wikidata: Q27839505
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/James_Quincey ; https://www.sec.gov/Archives/edgar/data/21344/000155278117000271/
+    (8-K 5.02 filed 2017-04-28)
 - person_id: charles_scharf
   company_id: V
   role: CEO
@@ -1819,7 +1957,9 @@ persons:
   - charles scharf
   - charles w. scharf
   wikidata: Q18386868
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Charles_Scharf ; https://www.sec.gov/Archives/edgar/data/1403161/000140316116000047/
+    (8-K 5.02 filed 2016-10-21)
 - person_id: alfred_kelly
   company_id: V
   role: CEO
@@ -1833,7 +1973,10 @@ persons:
   - alfred f. kelly jr.
   - alfred kelly, jr.
   wikidata: Q104784751
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Alfred_F._Kelly_Jr. ; https://www.sec.gov/Archives/edgar/data/1403161/000140316116000047/
+    (8-K 5.02 filed 2016-10-21) ; https://www.sec.gov/Archives/edgar/data/1403161/000140316123000017/
+    (8-K 5.02 filed 2023-02-01)
 - person_id: ryan_mcinerney
   company_id: V
   role: CEO
@@ -1938,7 +2081,9 @@ persons:
   - indra k nooyi
   - indra k. nooyi
   wikidata: Q264913
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Indra_Nooyi ; https://www.sec.gov/Archives/edgar/data/77476/000007747618000057/
+    (8-K 5.02 filed 2018-08-06)
 - person_id: ramon_laguarta
   company_id: PEP
   role: CEO
@@ -1968,7 +2113,8 @@ persons:
   aliases:
   - paul bulcke
   wikidata: Q261057
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Paul_Bulcke
 - person_id: ulf_mark_schneider
   company_id: NESN
   role: CEO
@@ -1982,7 +2128,8 @@ persons:
   aliases:
   - ulf mark schneider
   wikidata: Q98401
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Ulf_Mark_Schneider
   note: ousted
 - person_id: laurent_freixe
   company_id: NESN
@@ -1990,7 +2137,7 @@ persons:
   founder: false
   birth_date: '1962-04-21'
   start: '2024-09-01'
-  end: '2025-09-01'
+  end: '2025-08-31'
   wiki_pages:
     en: Laurent_Freixe
     fr: Laurent_Freixe
@@ -1999,21 +2146,23 @@ persons:
   - laurent françois charles freixe
   - laurent francois charles freixe
   wikidata: Q33175127
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Laurent_Freixe
   note: dismissed
 - person_id: philipp_navratil
   company_id: NESN
   role: CEO
   founder: false
   birth_date: '1976-05-01'
-  start: '2025-09-02'
+  start: '2025-09-01'
   end: null
   wiki_pages:
     en: Philipp_Navratil
   aliases:
   - philipp navratil
   wikidata: Q136051736
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Philipp_Navratil
 - person_id: paul_polman
   company_id: ULVR
   role: CEO
@@ -2068,7 +2217,8 @@ persons:
   aliases:
   - fernando fernandez
   wikidata: null
-  source_check: draft, not in wikidata
+  source_check: manual-claude (low)
+  source: no source found
   note: no English page found
 - person_id: joe_kaeser
   company_id: SIE
@@ -2083,7 +2233,8 @@ persons:
   aliases:
   - joe kaeser
   wikidata: Q103859
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Joe_Kaeser
 - person_id: roland_busch
   company_id: SIE
   role: CEO
@@ -2111,7 +2262,8 @@ persons:
   aliases:
   - jean-paul agon
   wikidata: Q195993
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Jean-Paul_Agon
 - person_id: nicolas_hieronimus
   company_id: OR
   role: CEO
@@ -2139,7 +2291,8 @@ persons:
   aliases:
   - jean-pascal tricoire
   wikidata: Q3168302
-  source_check: draft, differs from wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Jean-Pascal_Tricoire
 - person_id: peter_herweck
   company_id: SU
   role: CEO
@@ -2165,7 +2318,8 @@ persons:
   aliases:
   - olivier blum
   wikidata: Q140697703
-  source_check: draft, not in wikidata
+  source_check: manual-claude (low)
+  source: https://www.wikidata.org/wiki/Q140697703
   birth_date_precision: year
   note: no English page
 - person_id: chris_viehbacher
@@ -2182,7 +2336,8 @@ persons:
   - chris viehbacher
   - christopher a. viehbacher
   wikidata: Q1086450
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Chris_Viehbacher
   note: dismissed
 - person_id: olivier_brandicourt
   company_id: SAN
@@ -2225,7 +2380,8 @@ persons:
   aliases:
   - michael diekmann
   wikidata: Q101023
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Michael_Diekmann
 - person_id: oliver_bate
   company_id: ALV
   role: CEO
@@ -2240,4 +2396,5 @@ persons:
   - oliver bäte
   - oliver bate
   wikidata: Q18221241
-  source_check: draft, not in wikidata
+  source_check: manual-claude (high)
+  source: https://en.wikipedia.org/wiki/Oliver_Bäte
