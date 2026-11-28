@@ -24,6 +24,9 @@ their mandates within the study period. Columns follow the frozen `panel` contra
   mandates are under `min_median_daily_views`, or whose median Trends ratio is under
   `min_trends_ratio` (when known), are left out. The decision for every person is saved in
   raw/quality/selection.csv. Step 4 (8 usable shocks) is downstream, after event detection.
+  `selection.use_trends_filter: false` skips the Trends part (see decisions/data/).
+- News source break (no BigQuery: FNSPID until 2023, GDELT DOC API from 2024): z_news and
+  tone_rel are left missing for `news.source_break_blackout_days` days after the switch.
 
 Usage: python -m kpr.build.panel [--allow-missing-gdelt] [--no-selection]
 """
@@ -87,8 +90,15 @@ def map_to_sessions(days: pd.DatetimeIndex, sessions: pd.DatetimeIndex) -> pd.Se
 
 
 def person_daily(views: pd.Series, gdelt: pd.DataFrame | None, start: str,
-                 end: str) -> pd.DataFrame:
-    """Daily UTC attention of one person with z-scores and relative tone."""
+                 end: str, news_breaks: tuple[str, ...] = (),
+                 blackout_days: int = 65) -> pd.DataFrame:
+    """Daily UTC attention of one person with z-scores and relative tone.
+
+    `news_breaks`: days where the news source changes (FNSPID -> GDELT DOC API). The two
+    sources count articles on very different scales, so z_news and tone_rel are left missing
+    for `blackout_days` after each break, until the reference window holds only the new
+    source; otherwise the first weeks of the new source would look like news shocks.
+    """
     days = pd.date_range(start, end, freq="D")
     v = views.reindex(days)
     df = pd.DataFrame({"views": v, "z_wiki": attention_z(v)}, index=days)
@@ -98,6 +108,10 @@ def person_daily(views: pd.Series, gdelt: pd.DataFrame | None, start: str,
         df["n_articles"] = n
         df["z_news"] = attention_z(n)
         df["tone_rel"] = relative_tone(g["tone_mean"])
+        for b in news_breaks:
+            b0 = pd.Timestamp(b)
+            gap = (df.index >= b0) & (df.index < b0 + pd.DateOffset(days=blackout_days))
+            df.loc[gap, ["z_news", "tone_rel"]] = np.nan
     else:
         df["n_articles"] = np.nan
         df["z_news"] = np.nan
@@ -170,13 +184,15 @@ def select_persons(spans: pd.DataFrame, wiki: pd.DataFrame, trends: pd.DataFrame
 
 def build_panel(spans: pd.DataFrame, wiki: pd.DataFrame, gdelt: pd.DataFrame | None,
                 prices: pd.DataFrame, vix: pd.DataFrame, earnings: pd.DataFrame,
-                exchanges: dict[str, str], start: str, end: str, k: int) -> pd.DataFrame:
+                exchanges: dict[str, str], start: str, end: str, k: int,
+                news_breaks: tuple[str, ...] = (), blackout_days: int = 65) -> pd.DataFrame:
     views = {pid: g.set_index("date")["views_total"] for pid, g in wiki.groupby("page_id")}
     news = {pid: g for pid, g in gdelt.groupby("person_id")} if gdelt is not None else {}
     vix_s = vix.set_index("date")["vix"].sort_index()
     frames = []
     for pid, g in spans.groupby("person_id"):
-        daily = person_daily(views.get(pid, pd.Series(dtype=float)), news.get(pid), start, end)
+        daily = person_daily(views.get(pid, pd.Series(dtype=float)), news.get(pid), start, end,
+                             news_breaks, blackout_days)
         for r in g.itertuples():
             px = prices[prices.company_id == r.company_id].set_index("date")
             sess = sessions_for(exchanges[r.company_id], start, end,
@@ -236,6 +252,9 @@ def main(argv: list[str] | None = None) -> int:
         trends = None
 
     spans = mandate_spans(load_persons(), start, end)
+    if not sel.get("use_trends_filter", True):
+        log.warning("Trends filter disabled in config (selection.use_trends_filter: false)")
+        trends = None
     selection = select_persons(spans, wiki, trends, sel["min_median_daily_views"],
                                sel["min_trends_ratio"])
     selection.to_csv(raw_dir("quality") / "selection.csv", index=False)
@@ -244,7 +263,15 @@ def main(argv: list[str] | None = None) -> int:
     log.info("selection: %d of %d persons kept", int(selection.selected.sum()), len(selection))
 
     exchanges = {c["company_id"]: c["exchange"] for c in load_universe()}
-    panel = build_panel(spans, wiki, gdelt, prices, vix, earnings, exchanges, start, end, k)
+    news = params.get("news", {})
+    has_bigquery = any(raw_dir("gdelt").glob("[0-9][0-9][0-9][0-9].parquet"))
+    breaks = () if has_bigquery or "doc_api_start" not in news else (news["doc_api_start"],)
+    blackout = int(news.get("source_break_blackout_days", 65))
+    if breaks:
+        log.info("news source break on %s: z_news and tone_rel missing for %d days", breaks[0],
+                 blackout)
+    panel = build_panel(spans, wiki, gdelt, prices, vix, earnings, exchanges, start, end, k,
+                        breaks, blackout)
     write_table(panel, "panel")
     log.info("panel: %d rows, %d persons, %d companies; z_wiki > 3 on %d person-days",
              len(panel), panel.person_id.nunique(), panel.company_id.nunique(),

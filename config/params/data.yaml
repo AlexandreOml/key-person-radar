@@ -2,6 +2,7 @@
 period: {start: "2014-01-01", end: "2025-12-31"}   # one extra year before 2015 for beta estimation
 selection:                                          # dossier §4.4
   min_trends_ratio: 0.10
+  use_trends_filter: false                          # off: Trends ratios unreliable (decisions/data/)
   min_median_daily_views: 200
   min_usable_shocks: 8
 wikipedia:
@@ -21,3 +22,6 @@ cleaning:                                           # dossier §6.4, task D10
   spike_z: 5.0                                      # robust z of log views = suspected robot spike
   confirm_z: 2.0                                    # ...unless GDELT or the local page moves too
   spike_window: 60                                  # days of history for the robust z-score
+news:                                               # task D8 without BigQuery
+  doc_api_start: "2024-01-01"                       # FNSPID titles before, GDELT DOC API after
+  source_break_blackout_days: 65                    # z_news missing after a source change (D11)
