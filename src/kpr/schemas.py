@@ -70,6 +70,11 @@ TABLES: dict[str, Table] = {
             "person_id": STRING, "date": DATE, "headline_id": STRING, "title": STRING,
             "source": STRING,
         }),
+        # Fama-French daily 3 factors, in decimals (not percent). Region "US" or "EU".
+        _t("ff_factors", "data", "interim", ["region", "date"], {
+            "region": STRING, "date": DATE, "mkt_rf": FLOAT, "smb": FLOAT, "hml": FLOAT,
+            "rf": FLOAT,
+        }),
         _t("panel", "data", "processed/panel", ["person_id", "date"], {
             "person_id": STRING, "date": DATE, "company_id": STRING, "views": FLOAT,
             "z_wiki": FLOAT, "n_articles": INT, "z_news": FLOAT, "tone_rel": FLOAT,
@@ -103,6 +108,7 @@ TABLES: dict[str, Table] = {
     ]
 }
 
+REGIONS = ("US", "EU")
 SIGNS = ("negative", "neutral", "positive")
 SPLITS = ("train", "validation", "test", "reserved")
 SESSIONS = ("data", "quant", "ml")
@@ -163,6 +169,11 @@ def validate(df: pd.DataFrame, table_name: str) -> pd.DataFrame:
         bad = set(df["split"].dropna()) - set(SPLITS)
         if bad:
             problems.append(f"split must be one of {SPLITS}, got {sorted(bad)}")
+
+    if table_name == "ff_factors" and "region" in df.columns:
+        bad = set(df["region"].dropna()) - set(REGIONS)
+        if bad:
+            problems.append(f"region must be one of {REGIONS}, got {sorted(bad)}")
 
     if problems:
         raise SchemaError(f"table {table_name!r}: " + "; ".join(problems))

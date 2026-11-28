@@ -39,3 +39,10 @@ def test_extra_columns_only_where_allowed():
         validate(vix, "vix")
     features = pd.read_parquet(FIXTURES_DIR / "features.parquet").assign(new_feature=1.0)
     validate(features, "features")
+
+
+def test_bad_region_is_rejected():
+    df = pd.read_parquet(FIXTURES_DIR / "ff_factors.parquet")
+    df.loc[0, "region"] = "ASIA"
+    with pytest.raises(SchemaError, match="region must be"):
+        validate(df, "ff_factors")

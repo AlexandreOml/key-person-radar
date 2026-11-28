@@ -234,7 +234,22 @@ def main() -> None:
             })
     scores = pd.DataFrame(score_rows)
 
+    # Fama-French factors: separate generator, so adding them left every other fixture unchanged.
+    ff_rng = np.random.default_rng(SEED + 1)
+    ff_factors = pd.concat(
+        [
+            pd.DataFrame({
+                "region": region, "date": DAYS, "mkt_rf": ff_rng.normal(0.0003, 0.01, n),
+                "smb": ff_rng.normal(0, 0.005, n), "hml": ff_rng.normal(0, 0.005, n),
+                "rf": 0.00005,
+            })
+            for region in ("US", "EU")
+        ],
+        ignore_index=True,
+    )
+
     tables = {
+        "ff_factors": ff_factors,
         "prices": prices, "market": market, "vix": vix, "wiki_views": wiki_views,
         "gdelt_daily": gdelt_daily, "trends_ratio": trends_ratio, "earnings": earnings,
         "mandates": mandates, "headlines": headlines, "panel": panel, "events": events,
