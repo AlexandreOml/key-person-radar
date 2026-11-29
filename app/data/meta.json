@@ -1,5 +1,21 @@
 {
-  "source": "synthetic test fixtures",
-  "demo": true,
-  "exported_at": "2026-11-27"
+  "source": "pipeline results",
+  "demo": false,
+  "exported_at": "2026-11-29",
+  "years": [
+    2015,
+    2023
+  ],
+  "checks": {
+    "top10_control_group": 0,
+    "mean_v_by_group": {
+      "control": 4.306,
+      "media": 7.012
+    },
+    "low_confidence_person_years": 391,
+    "high_v_low_pi": [
+      "jack_dorsey",
+      "michael_oleary"
+    ]
+  }
 }
