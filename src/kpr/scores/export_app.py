@@ -80,6 +80,8 @@ def build_daily(panel: pd.DataFrame, prices: pd.DataFrame, market: pd.DataFrame,
 def build_events(events: pd.DataFrame, car_pred: pd.Series | None) -> pd.DataFrame:
     out = events.copy()
     out["car_pred"] = out["event_id"].map(car_pred) if car_pred is not None else np.nan
+    # Predicted vs actual on the test split would be an evaluation: that is M12's, run once.
+    out.loc[out["split"] == "test", "car_pred"] = np.nan
     return out
 
 

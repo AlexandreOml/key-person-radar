@@ -100,7 +100,8 @@ def attention_zscore(views: pd.Series, window: int, gap: int) -> pd.Series:
     """z-score of log(1 + views) against the `window` days ending `gap + 1` days before (§7.1)."""
     x = np.log1p(views.astype(float))
     ref = x.shift(gap + 1).rolling(window, min_periods=max(2, window // 3))
-    return (x - ref.mean()) / ref.std()
+    sd = ref.std()
+    return (x - ref.mean()) / sd.where(sd > 0)  # flat reference window: undefined (NaN)
 
 
 EMPTY = pd.Series(dtype=float, index=pd.DatetimeIndex([], name="date"))
@@ -278,6 +279,12 @@ def build_features(
     out = pd.concat([out, *dummies], axis=1)
     numeric = out.columns.drop("event_id")
     out[numeric] = out[numeric].astype(float)
+    # A z-score against a flat reference window (zero spread, e.g. a page or a news feed that
+    # was empty before the spike) is infinite in the inputs: undefined, so missing here.
+    inf = np.isinf(out[numeric])
+    if inf.any().any():
+        log.info("infinite values set to missing: %s", inf.sum()[inf.sum() > 0].to_dict())
+        out[numeric] = out[numeric].mask(inf)
     return out
 
 

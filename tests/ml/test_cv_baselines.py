@@ -148,3 +148,10 @@ def test_each_baseline_captures_its_own_family(driver, winner, loser):
 def test_main_runs_on_fixtures(monkeypatch):
     monkeypatch.setenv("KPR_USE_FIXTURES", "1")
     assert B.main([]) == 0
+
+
+def test_modelling_frame_takes_shared_columns_from_features():
+    events, feats = _synthetic(n=20)
+    events["vix"] = 999.0  # a raw event column that the features table also has
+    frame = cv.modelling_frame(events, feats)
+    assert (frame["vix"] != 999.0).all() and "vix_feat" not in frame.columns

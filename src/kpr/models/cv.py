@@ -114,7 +114,10 @@ def modelling_frame(events: pd.DataFrame, features: pd.DataFrame,
     log.info("modelling frame %s: %s", "+".join(splits), counts)
 
     usable = add_targets(events[keep], features)
-    frame = usable.merge(features, on="event_id", how="inner", suffixes=("", "_feat"))
+    # Columns present in both tables (z_wiki, z_news, tone_rel...) come from `features`: the
+    # models must see the cleaned feature values, not the raw event columns.
+    shared = [c for c in features.columns if c in usable.columns and c != "event_id"]
+    frame = usable.drop(columns=shared).merge(features, on="event_id", how="inner")
     frame = frame.sort_values(["j0", "event_id"]).reset_index(drop=True)
     frame.attrs["drop_counts"] = counts
     return frame

@@ -40,6 +40,7 @@ from kpr.utils.logging import get_logger
 log = get_logger(__name__)
 
 SEED = 42  # dossier §13.4
+N_JOBS = 2  # forests: two threads at most (the machine is short of memory)
 REGRESSORS = ("lasso", "elasticnet", "rf", "hgb")
 CLASSIFIERS = ("logit", "rf", "hgb")
 
@@ -68,12 +69,12 @@ def make_model(name: str, columns: list[str], task: str = "regression") -> Pipel
     regression = {
         "lasso": (Lasso(max_iter=20_000), True),
         "elasticnet": (ElasticNet(max_iter=20_000), True),
-        "rf": (RandomForestRegressor(random_state=SEED, n_jobs=-1), False),
+        "rf": (RandomForestRegressor(random_state=SEED, n_jobs=N_JOBS), False),
         "hgb": (HistGradientBoostingRegressor(random_state=SEED), None),
     }
     classification = {
         "logit": (LogisticRegression(solver="saga", max_iter=5_000), True),
-        "rf": (RandomForestClassifier(random_state=SEED, n_jobs=-1,
+        "rf": (RandomForestClassifier(random_state=SEED, n_jobs=N_JOBS,
                                       class_weight="balanced"), False),
         "hgb": (HistGradientBoostingClassifier(random_state=SEED), None),
     }
