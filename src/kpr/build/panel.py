@@ -34,6 +34,7 @@ Usage: python -m kpr.build.panel [--allow-missing-gdelt] [--no-selection]
 from __future__ import annotations
 
 import argparse
+from collections.abc import Iterable
 
 import numpy as np
 import pandas as pd
@@ -169,8 +170,14 @@ def mandate_spans(persons: list[dict], start: str, end: str) -> pd.DataFrame:
 
 
 def select_persons(spans: pd.DataFrame, wiki: pd.DataFrame, trends: pd.DataFrame | None,
-                   min_views: float, min_ratio: float) -> pd.DataFrame:
-    """Dossier §4.4 steps 2 and 3, one row per person with the decision and the reason."""
+                   min_views: float, min_ratio: float,
+                   views_exempt: Iterable[str] = ()) -> pd.DataFrame:
+    """Dossier §4.4 steps 2 and 3, one row per person with the decision and the reason.
+
+    `views_exempt`: persons kept despite the views filter, by an explicit user decision
+    (config `selection.views_filter_exempt`); the reason column says so.
+    """
+    views_exempt = set(views_exempt)
     rows = []
     views = {pid: g.set_index("date")["views_total"] for pid, g in wiki.groupby("page_id")}
     for pid, g in spans.groupby("person_id"):
@@ -185,12 +192,16 @@ def select_persons(spans: pd.DataFrame, wiki: pd.DataFrame, trends: pd.DataFrame
             if len(t):
                 ratio = float(t["ratio_person_company"].median())
         reasons = []
+        note = ""
         if not med >= min_views:
-            reasons.append(f"median views {med:.0f} < {min_views:.0f}")
+            if pid in views_exempt:
+                note = f"exempt from the views filter (median views {med:.0f})"
+            else:
+                reasons.append(f"median views {med:.0f} < {min_views:.0f}")
         if not np.isnan(ratio) and ratio < min_ratio:
             reasons.append(f"Trends ratio {ratio:.2f} < {min_ratio:.2f}")
         rows.append({"person_id": pid, "median_views": med, "trends_ratio": ratio,
-                     "selected": not reasons, "reason": "; ".join(reasons)})
+                     "selected": not reasons, "reason": "; ".join(reasons) or note})
     return pd.DataFrame(rows)
 
 
@@ -268,7 +279,7 @@ def main(argv: list[str] | None = None) -> int:
         log.warning("Trends filter disabled in config (selection.use_trends_filter: false)")
         trends = None
     selection = select_persons(spans, wiki, trends, sel["min_median_daily_views"],
-                               sel["min_trends_ratio"])
+                               sel["min_trends_ratio"], sel.get("views_filter_exempt") or ())
     selection.to_csv(raw_dir("quality") / "selection.csv", index=False)
     if not args.no_selection:
         spans = spans[spans.person_id.isin(selection.loc[selection.selected, "person_id"])]
