@@ -22,4 +22,10 @@ Decision: gdelt_daily without BigQuery (task D8; the user chose FNSPID on 2026-1
   rarely be met except for a handful of persons. Extending the DOC API back to 2017
   (doc_api_start: "2017-01-01", ~950 more requests, about 3-4 hours) would give a usable news
   signal for 2017-2023; this is proposed to the user, not done.
+- Status on 2026-11-29: the DOC API refused every request from this machine (HTTP 429, an
+  IP-level block after the first bursts), so only 13 of ~192 answers are cached. gdelt_daily
+  is therefore built from FNSPID alone and stops on 2023-12-31 (no zeros are invented for
+  2024-2025): 493,020 rows, 135 persons; 3,775 person-days with at least one title, 732 with
+  three or more. The DOC collection resumes from its cache (fixed 15 s pace, one-minute wait
+  after a 429) and gdelt_daily is rebuilt once it is complete.
 Why: dossier §5.3, §5.7, §6.4, §7.2, §8.3; user's answer of 2026-11-28.

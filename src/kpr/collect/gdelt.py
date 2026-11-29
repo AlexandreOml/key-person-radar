@@ -360,11 +360,14 @@ def main(argv: list[str] | None = None) -> int:
         doc = pd.read_parquet(doc_path) if doc_path.exists() else None
         raw = combine_sources(fn, doc, doc_start)
         period_start = params["period"]["start"]
+        if doc is None:  # no news source after doc_start: stop the grid there, not zeros
+            period_end = (pd.Timestamp(doc_start) - pd.DateOffset(days=1)).date().isoformat()
+            log.warning("no GDELT DOC data yet: gdelt_daily stops on %s", period_end)
         source = (f"FNSPID titles before {doc_start} ({'ok' if fn is not None else 'missing'}),"
                   f" GDELT DOC API from then on ({'ok' if doc is not None else 'missing'})")
     daily = build_daily(raw, person_ids, period_start, period_end, gp["min_articles_for_tone"])
     write_table(daily, "gdelt_daily")
-    append_collection_log("gdelt_daily", rows=len(daily), source=source)
+    append_collection_log("gdelt_daily", rows=len(daily), sources=source)
     log.info("gdelt_daily: %d rows; source: %s", len(daily), source)
     return 0
 
