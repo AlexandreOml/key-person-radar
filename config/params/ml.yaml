@@ -14,6 +14,7 @@ scores:                                             # dossier §3.3-3.5, §10
   smoothing_omega: 0.4
   max_yearly_change: 2.0
   agreement_min_spearman: 0.6
+  min_signed_events: 30                             # signed events a 3-year window needs for S-/S+
   bootstrap_samples: 200
   value_bootstrap_samples: 500
 selection:                                          # dossier §9.6

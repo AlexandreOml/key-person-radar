@@ -67,7 +67,7 @@ def build_daily(panel: pd.DataFrame, prices: pd.DataFrame, market: pd.DataFrame,
     """Daily series of tracked persons; ar = stock return - its index return (beta = 1)."""
     index_of = {c["company_id"]: c.get("market_index") for c in companies}
     px = prices[["company_id", "date", "close_adj", "ret"]].copy()
-    px["index_id"] = px["company_id"].map(index_of)
+    px["index_id"] = px["company_id"].map(index_of).astype(object)  # NaN if no index
     mk = market[["index_id", "date", "ret"]].rename(columns={"ret": "ret_mkt"})
     px = px.merge(mk, on=["index_id", "date"], how="left")
     px["ar"] = px["ret"] - px["ret_mkt"]
