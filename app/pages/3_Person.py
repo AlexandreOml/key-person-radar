@@ -21,9 +21,17 @@ year = st.sidebar.selectbox("Year", rows["year"].tolist()[::-1])
 r = rows[rows["year"] == year].iloc[0]
 
 page_header(names[person_id], f"{r.role} of {r.company_name} · {year}")
-badge = confidence_badge(int(r.n_events))
-if badge:
-    st.warning(f"Low confidence: this score rests on {int(r.n_events)} shocks (fewer than 8).")
+# n_events counts the signed shocks (with a measured tone) behind S- / S+; show the total too.
+window = (year - 2, year)
+mine_window = events[(events["person_id"] == person_id) & ~events["excluded"]
+                     & events["j0"].dt.year.between(*window)]
+n_total, n_signed = len(mine_window), int(r.n_events)
+if r.s_minus != r.s_minus:  # S- missing: not estimable yet
+    st.info(f"S⁻ and S⁺ are not estimable yet: none of this person's {n_total} shocks in "
+            f"{window[0]}–{window[1]} has a measured tone. V does not need one.")
+elif confidence_badge(n_signed):
+    st.warning(f"Low confidence: S⁻ and S⁺ rest on {n_signed} shocks with a measured tone "
+               f"(fewer than 8), out of {n_total} shocks in {window[0]}–{window[1]}.")
 
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("S⁻ bad news", fmt_score(r.s_minus), help=f"Interval {r.s_minus_lo:.1f}–"

@@ -58,5 +58,11 @@ st.dataframe(
         "confidence": "Confidence",
     },
 )
-st.caption("S⁻ and S⁺ are on a fixed 0–10 scale (same meaning every year). A 10 means the "
-           "value reached the top of the scale. 'low confidence': fewer than 8 shocks.")
+if scores["s_minus"].isna().all():
+    st.caption("S⁻ and S⁺ are not estimable yet: no shock has a measured tone so far, so the "
+               "table ranks by V only. Once tone data arrives they will use a fixed 0–10 scale. "
+               "'low confidence': fewer than 8 shocks with a measured tone.")
+else:
+    st.caption("S⁻ and S⁺ are on a fixed 0–10 scale (same meaning every year). A 10 means the "
+               "value reached the top of the scale. 'low confidence': fewer than 8 shocks "
+               "with a measured tone.")

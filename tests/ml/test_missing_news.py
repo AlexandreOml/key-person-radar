@@ -177,6 +177,13 @@ def test_scores_publish_v_when_no_event_is_signed(features, tables, params, tmp_
                      "pages/4_Compare.py"):
             at = AppTest.from_file(str(APP_DIR / page), default_timeout=60).run()
             assert not at.exception, (page, [e.value for e in at.exception])
+            if page == "Home.py":
+                assert any("(estimate)" in m.label for m in at.metric)
+            if page == "pages/1_Leaderboard.py":
+                assert any("not estimable yet" in c.value for c in at.caption)
+            if page == "pages/3_Person.py":
+                assert any("not estimable yet" in i.value for i in at.info)
+                assert not any("rests on 0 shocks" in w.value for w in at.warning)
     finally:
         mp.undo()
         st.cache_data.clear()
