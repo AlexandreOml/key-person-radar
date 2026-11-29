@@ -479,6 +479,7 @@ persons:
     en: Alex_Karp
   aliases:
   - alexander c. karp
+  - alex karp
   wikidata: Q19560940
   source_check: manual-claude (high)
   source: https://en.wikipedia.org/wiki/Alex_Karp
@@ -1463,11 +1464,11 @@ persons:
     da: Lars_Rebien_Sørensen
   aliases:
   - lars rebien sørensen
-  - lars rebien srensen
+  - lars rebien sorensen
   - lars r sørensen
-  - lars r srensen
+  - lars r sorensen
   - lars r. sørensen
-  - lars r. srensen
+  - lars r. sorensen
   wikidata: Q12323903
   source_check: wikidata+draft
 - person_id: lars_fruergaard_jorgensen
@@ -1482,7 +1483,7 @@ persons:
     da: Lars_Fruergaard_Jørgensen
   aliases:
   - lars fruergaard jørgensen
-  - lars fruergaard jrgensen
+  - lars fruergaard jorgensen
   wikidata: Q28858458
   source_check: manual-claude (high)
   source: https://en.wikipedia.org/wiki/Lars_Fruergaard_Jørgensen
@@ -1971,6 +1972,8 @@ persons:
     en: Alfred_F._Kelly_Jr.
   aliases:
   - alfred f. kelly jr.
+  - al kelly
+  - alfred kelly
   - alfred kelly, jr.
   wikidata: Q104784751
   source_check: manual-claude (high)
@@ -2127,6 +2130,7 @@ persons:
     fr: Ulf_Mark_Schneider
   aliases:
   - ulf mark schneider
+  - mark schneider
   wikidata: Q98401
   source_check: manual-claude (high)
   source: https://en.wikipedia.org/wiki/Ulf_Mark_Schneider
