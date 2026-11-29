@@ -1,7 +1,11 @@
 # Status: ml
-Updated: 2026-11-28
-Current: M13 export-app and deployment notes (branch ml/app-real, stacked on ml/scores + ml/app-skeleton), PR open
-Done: M1 (PR #2), M2 (#5), M3 (#7), M4 (#9), M5 (#11), M6 (#10), M7 (#32), M8 (#36), M9 (#38), M10 (#39), M11 (#40); all open
-Blocked: real-data runs of M7-M10 wait for Q5 (#14), Q6 (#16) and the panel (D11)
-Needs from others: data, wiki_views page_id convention (inbox note 2026-11-27); quant, lambda calibration split for Q10 (inbox note 2026-11-28)
-Next: M12 final test evaluation once the user writes the go in coordination/inbox/ml/; M14 in week 4; real-data runs once Q5, Q6, D11 are merged
+Updated: 2026-11-29
+Current: MR1 preparation (branch ml/mr1-missing-news): every ml step accepts a missing z_news
+  and a missing tone; rule for reporting S-/S+ recorded; PR open, tests on fixtures
+Done: M1-M11 and M13 merged (PRs #2, #5, #7, #9, #10, #11, #32, #36, #38, #39, #40, #41)
+Blocked: the MR1 real run waits for QR1 (attention-only events) and contract #53 (nullable
+  z_news); S-/S+ need signed events (0 of 1,568 today): FinBERT (DR2 -> MR2 -> QR2) or GDELT (DR1)
+Needs from others: user, contract decision on nullable S-/S+ in `scores`
+  (inbox/user/2026-11-29-contract-nullable-s-scores.md); data, DR2 headlines for MR2
+Next: MR1 real run (M7, M8, M9, M11, then M10 and M13) once QR1 is merged; MR2 after DR2.
+  M12 only with the user's written go

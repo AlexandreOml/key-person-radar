@@ -35,7 +35,16 @@ TONE = ("tone_neg", "tone_pos")
 
 
 def prepare(frame: pd.DataFrame, controls: list[str], min_events: int) -> pd.DataFrame:
-    """Estimation sample: persons with enough events, controls imputed and standardised."""
+    """Estimation sample: persons with enough events, controls imputed and standardised.
+
+    Events without a measured tone carry no information on the tone slopes: they are left
+    out (and counted) before the per-person minimum is applied.
+    """
+    toned = frame[list(TONE)].notna().all(axis=1)
+    if (~toned).any():
+        log.info("mixed model: %d of %d events have no tone and are left out",
+                 int((~toned).sum()), len(frame))
+    frame = frame[toned]
     counts = frame["person_id"].value_counts()
     keep = counts[counts >= min_events].index
     data = frame[frame["person_id"].isin(keep)].copy()
