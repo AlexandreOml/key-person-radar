@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 
 from kpr.build import events as E
+from kpr.build import panel as P
 
 FIXTURES = E.REPO_ROOT / "tests" / "fixtures"
 T = pd.Timestamp
@@ -40,11 +41,22 @@ def test_attention_z_uses_t_minus_65_to_t_minus_6():
 
 
 def test_attention_z_needs_enough_history_and_spread():
-    z = E.attention_z(pd.Series(np.arange(30.0)), window=60, gap=5, min_periods=20)
-    # First z on day 25: its reference is days 0..19 (20 values, shifted by 6).
-    assert z.iloc[:25].isna().all() and z.iloc[25:].notna().all()
+    z = E.attention_z(pd.Series(np.arange(45.0)), window=60, gap=5)
+    # At least 30 reference days, as in the panel: first z on day 35 (days 0..29, shifted 6).
+    assert z.iloc[:35].isna().all() and z.iloc[35:].notna().all()
     flat = E.attention_z(pd.Series(np.full(80, 100.0)))
     assert flat.isna().all()
+
+
+def test_attention_z_is_the_panel_definition():
+    """Company-page z (quant) and person z_wiki (panel, data session) share one definition,
+    including a flat reference window and missing days."""
+    days = pd.date_range("2021-01-01", periods=120, freq="D")
+    rng = np.random.default_rng(1)
+    v = pd.Series(rng.lognormal(6, 0.3, len(days)), index=days)
+    v.iloc[:70] = 0.0  # flat window, then attention starts
+    v = v.drop(days[[80, 81, 95]])  # missing days stay missing
+    pd.testing.assert_series_equal(E.attention_z(v), P.attention_z(v))
 
 
 # ---- detection and clustering (§7.2) ------------------------------------------------------------

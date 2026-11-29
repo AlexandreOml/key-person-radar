@@ -1,0 +1,8 @@
+Date: 2026-11-28
+Session: quant
+Decision: shocks keep their real UTC day; company-page z uses the panel's z-score definition
+- The panel (D11) has one row per session: a weekend or holiday shock sits on the next session's row with the attention of the UTC day that has the largest z_wiki. build_events now applies the same rule (utc_shock_days): among the UTC days after the previous session up to the session, the day with the largest z_wiki of the person's page; on a tie or with no z, the session day. date_utc, event_id, tone_neg_share, the company-page z of the company-dominance filter, the natural-experiment flag and D12's target days then refer to the shock day. J0 is unchanged (the session).
+- If the recomputed z of the chosen day differs from the panel's z_wiki, a warning gives the count (it would mean the two definitions drifted).
+- events.attention_z now delegates to kpr.build.panel.attention_z (data session): at least 30 reference days instead of 20, daily grid for missing days, and the panel's handling of a flat window (today z = +inf after a constant window; data was asked on PR #34 whether to floor it). One definition for z_wiki (panel) and z_company (quant), whatever data decides.
+- Test: a Saturday shock built with the panel's own functions (person_daily, collapse_to_sessions) gets date_utc = Saturday, J0 = Monday, Saturday's tone_neg_share, and the company z of Saturday (the company page peaks on Monday and would otherwise trigger company_dominant). The two weekend tests fail without the fix.
+Why: dossier §6.5 (J0 alignment of the UTC day) and §7.4 (company-dominance filter on the shock day); review of PR #34, point 1.

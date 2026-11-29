@@ -1,6 +1,6 @@
 # Status: data
-Updated: 2026-11-29 14:00
-Current: real panel built (branch data/d11-panel-real), PR open
+Updated: 2026-11-29 (after #48 merged)
+Current: real panel built (branch data/d11-panel-real, PR #49, up to date with main)
 
 PANEL READY: processed/panel/panel.parquet in KPR_DATA_DIR, written 2026-11-29 13:50,
   127,923 rows, 68 persons, 42 companies, 2014-01-02 .. 2025-12-31 (sessions from Q1).
@@ -12,8 +12,8 @@ PANEL READY: processed/panel/panel.parquet in KPR_DATA_DIR, written 2026-11-29 1
 Other tables (interim/): prices 170,550; market 6,029; vix 3,018; wiki_views 717,519;
   gdelt_daily 493,020 (to 2023-12-31); trends_ratio 1,547; earnings 2,418; mandates 149;
   ff_factors 6,149.
-Done: D1-D7, D9-D12, D14 merged; mandate check and EU earnings merged; D8 (PR #48);
-  D10 + D11 real run (PR open)
+Done: D1-D9, D12, D14 merged (D8 = PR #48); mandate check and EU earnings merged;
+  D10 + D11 real run (PR #49)
 Blocked: GDELT DOC API answers 429 to this machine (IP block); 2024-2025 news and any
   2017-2023 extension wait for it.
 Needs from others: user: decide whether to extend the GDELT DOC API back to 2017 (about

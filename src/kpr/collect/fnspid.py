@@ -136,13 +136,41 @@ def subset_cached(file: str, tickers: set[str], aliases: list[str]) -> pd.DataFr
     return df
 
 
+def daily_counts(sub: pd.DataFrame, persons: list[dict]) -> pd.DataFrame:
+    """Titles naming each person per UTC day (person_id, date, n_articles), from the subset."""
+    import re
+
+    by_person: dict[str, list[str]] = {}
+    for p in persons:
+        by_person.setdefault(p["person_id"], [])
+        by_person[p["person_id"]] += [a for a in (p.get("aliases") or []) if a.strip()]
+    titles = sub["title"].fillna("").str.lower()
+    days = sub["date_utc"].dt.normalize()
+    frames = []
+    for pid, aliases in by_person.items():
+        if not aliases:
+            continue
+        rx = re.compile(alias_pattern(aliases))
+        hit = titles.map(lambda t, rx=rx: bool(rx.search(t)))
+        if hit.any():
+            c = days[hit].value_counts()
+            frames.append(pd.DataFrame({"person_id": pid, "date": c.index,
+                                        "n_articles": c.values.astype("int64")}))
+    if not frames:
+        return pd.DataFrame(columns=["person_id", "date", "n_articles"])
+    out = pd.concat(frames, ignore_index=True)
+    return out.sort_values(["person_id", "date"]).reset_index(drop=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="kpr.collect.fnspid")
     parser.add_argument("--download", action="store_true")
     parser.add_argument("--subset", action="store_true")
+    parser.add_argument("--daily", action="store_true",
+                        help="per-person daily title counts from the subset (task D8)")
     args = parser.parse_args(argv)
-    if not (args.download or args.subset):
-        parser.error("choose --download and/or --subset")
+    if not (args.download or args.subset or args.daily):
+        parser.error("choose --download, --subset and/or --daily")
     if args.download:
         for f in FILES:
             log.info("FNSPID file ready: %s", download(BASE + f, file=f))
@@ -157,6 +185,15 @@ def main(argv: list[str] | None = None) -> int:
         df.to_parquet(out, index=False)
         append_collection_log("fnspid", subset_rows=len(df))
         log.info("subset: %d titles -> %s", len(df), out)
+    if args.daily:
+        sub = pd.read_parquet(raw_dir("fnspid") / "subset.parquet")
+        counts = daily_counts(sub, load_persons())
+        out = raw_dir("fnspid") / "daily_counts.parquet"
+        counts.to_parquet(out, index=False)
+        append_collection_log("fnspid", daily_rows=len(counts),
+                              persons=counts["person_id"].nunique())
+        log.info("daily counts: %d person-days for %d persons, %s .. %s -> %s", len(counts),
+                 counts["person_id"].nunique(), counts["date"].min(), counts["date"].max(), out)
     return 0
 
 
