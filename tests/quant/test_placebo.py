@@ -32,6 +32,16 @@ def test_calm_days_avoid_shocks(fx):
         assert (gaps > P.CALM_DISTANCE_DAYS).all()
 
 
+def test_a_day_without_news_score_can_be_calm():
+    panel = pd.DataFrame({
+        "person_id": "p", "company_id": "C", "tone_rel": np.nan,
+        "date": pd.to_datetime(["2020-01-02", "2020-01-03", "2020-01-06", "2020-01-07"]),
+        "z_wiki": [0.2, 0.2, 2.0, np.nan], "z_news": [np.nan, 1.5, np.nan, 0.0],
+    })
+    calm = P.calm_days(panel, pd.DataFrame({"person_id": [], "date_utc": []}))
+    assert list(calm.date.dt.day) == [2]  # news spike, attention spike, no attention score
+
+
 def test_random_dates_match_counts_and_signs(fx):
     base = P.ES.select(fx["events"])
     rd = P.random_dates(base, fx["panel"], np.random.default_rng(0), all_shocks=fx["events"])

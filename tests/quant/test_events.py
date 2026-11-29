@@ -22,9 +22,15 @@ def _build(t, **kw):
                           t["gdelt_daily"], universe=kw.pop("universe", {}), **kw)
 
 
+def news_confirmed_params():
+    """The dossier's rule (robustness variant since 2026-11-29): the fixtures plant their
+    events with it, so recovery is checked under it."""
+    return E.load_params({"shocks": E.load_params()["robustness"]["news_confirmed"]})
+
+
 @pytest.fixture(scope="module")
 def built(tables):
-    return _build(tables)
+    return _build(tables, params=news_confirmed_params())
 
 
 # ---- z-score (§7.1) --------------------------------------------------------------------------
@@ -77,11 +83,15 @@ def test_detect_shocks_applies_the_four_conditions():
         "n_articles": [10, 10, 10, 2, 10, 10],
         "tone_rel":   [0.0] * 6,
     })
-    out = E.detect_shocks(panel)
+    news_confirmed = E.load_params({"shocks": E.load_params()["robustness"]["news_confirmed"]})
+    out = E.detect_shocks(panel, news_confirmed)
     # Day 0 qualifies; day 1 fails z_wiki, day 2 fails z_news, day 3 fails the article count;
     # days 4 and 5 qualify but are within 10 days of day 0: merged into it.
     assert list(out["date_utc"]) == [days[0]]
     assert out["n_peak_days"].iloc[0] == 3
+    # Main sample (quant.yaml): attention only, so days 2 and 3 count as peak days too.
+    out = E.detect_shocks(panel)
+    assert list(out["date_utc"]) == [days[0]] and out["n_peak_days"].iloc[0] == 5
 
 
 def test_thresholds_come_from_params():
@@ -123,6 +133,15 @@ def test_detected_events_are_the_planted_ones(tables, built):
     assert (both["sign"] == both["sign_true"]).all()
     kept = both[~both["excluded"]]
     assert kept["car_0_2"].corr(kept["car_0_2_true"]) > 0.5
+
+
+def test_attention_only_is_the_default_and_finds_more(tables, built):
+    attention = _build(tables)  # quant.yaml: no news condition
+    assert len(attention) >= len(built)
+    # Each news-confirmed shock day is also an attention peak, so it falls in an attention-only
+    # cluster of the same person that opened on that day or before.
+    for pid, day in zip(built.person_id, built.date_utc, strict=True):
+        assert (attention.loc[attention.person_id == pid, "date_utc"] <= day).any()
 
 
 def test_build_returns_schema_columns(built):

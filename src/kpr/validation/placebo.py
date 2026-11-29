@@ -84,8 +84,10 @@ def _with_cars(placebo: str, ev: pd.DataFrame, markets: E.Markets, prices: pd.Da
 
 
 def calm_days(panel: pd.DataFrame, shocks: pd.DataFrame) -> pd.DataFrame:
-    """Person-days with |z_wiki| and |z_news| below 1 and no shock within 10 days."""
-    calm = panel[(panel["z_wiki"].abs() < CALM_Z_MAX) & (panel["z_news"].abs() < CALM_Z_MAX)]
+    """Person-days with |z_wiki| below 1, |z_news| below 1 or missing (no measurable news
+    spike, the usual case without articles) and no shock within 10 days."""
+    quiet_news = panel["z_news"].isna() | (panel["z_news"].abs() < CALM_Z_MAX)
+    calm = panel[(panel["z_wiki"].abs() < CALM_Z_MAX) & quiet_news]
     calm = calm[["person_id", "company_id", "date", "tone_rel"]].copy()
     near = pd.Series(False, index=calm.index)
     for pid, dates in shocks.groupby("person_id")["date_utc"]:

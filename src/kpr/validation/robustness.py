@@ -9,6 +9,8 @@ persons should stay broadly the same: the result is one table of rank correlatio
 Variants of the events pipeline (built from config/params/quant.yaml):
 
 - shock threshold z_wiki: `robustness.z_wiki_min` (2.5 and 4 besides the reference 3);
+- news confirmation: `robustness.news_confirmed` (the dossier's rule z_news > 2 and at least
+  3 articles; the reference sample is attention-only since 2026-11-29);
 - reaction window: `returns.robustness_windows` ([0, 1], [0, 5], [-1, 1] instead of [0, 2]);
 - abnormal return model: market-adjusted, Fama-French 3 (factors of the company's region,
   US or Developed Europe, from the `ff_factors` table; skipped when the table is missing);
@@ -79,6 +81,9 @@ def default_variants(params: Mapping | None = None) -> dict[str, dict]:
     for z in rob["z_wiki_min"]:
         if z != params["shocks"]["z_wiki_min"]:
             variants[f"z_wiki_{z:g}"] = {"shocks": {"z_wiki_min": z}}
+    news = rob.get("news_confirmed")
+    if news and any(params["shocks"].get(k) != v for k, v in news.items()):
+        variants["news_confirmed"] = {"shocks": dict(news)}
     for lo, hi in ret["robustness_windows"]:
         name = f"window_{'m' if lo < 0 else ''}{abs(lo)}_{hi}"
         variants[name] = {"returns": {"car_window": [lo, hi]}}

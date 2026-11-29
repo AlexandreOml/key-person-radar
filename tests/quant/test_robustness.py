@@ -25,6 +25,7 @@ def test_default_variants_follow_the_dossier():
     assert v["reference"] == {}
     assert v["z_wiki_2.5"] == {"shocks": {"z_wiki_min": 2.5}}
     assert v["z_wiki_4"] == {"shocks": {"z_wiki_min": 4.0}}
+    assert v["news_confirmed"] == {"shocks": {"z_news_min": 2.0, "min_articles": 3}}
     assert {"window_0_1", "window_0_5", "window_m1_1", "market_adjusted", "ff3",
             "earnings_2", "earnings_none"} <= set(v)
     assert "z_wiki_3" not in v and "earnings_1" not in v  # the reference values

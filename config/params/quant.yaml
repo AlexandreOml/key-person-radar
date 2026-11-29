@@ -4,8 +4,11 @@ attention:                                          # dossier §7.1
   gap_days: 5
 shocks:                                             # dossier §7.2
   z_wiki_min: 3.0
-  z_news_min: 2.0
-  min_articles: 3
+  # Main sample = attention-only shocks (user decision of 2026-11-29, PARALLEL_SESSIONS.md
+  # §12): null drops the news conditions. The dossier's news-confirmed rule is the
+  # robustness variant robustness.news_confirmed.
+  z_news_min: null
+  min_articles: null
   cluster_days: 10
 tone_sign_threshold: 1.0                            # dossier §7.3, in standard deviations
 filters:                                            # dossier §7.4
@@ -26,3 +29,6 @@ splits:                                             # dossier §9.5
 robustness:                                         # dossier §11.4
   z_wiki_min: [2.5, 3.0, 4.0]
   earnings_window_sessions: [0, 1, 2]
+  news_confirmed:                                   # dossier §7.2 rule, now a variant
+    z_news_min: 2.0
+    min_articles: 3
