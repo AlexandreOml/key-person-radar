@@ -41,3 +41,32 @@ def test_sources_switch_at_doc_start_and_build_a_valid_table():
     assert d.loc["2023-12-30", "n_articles"] == 4 and np.isnan(d.loc["2023-12-30", "tone_mean"])
     assert d.loc["2024-01-02", "n_articles"] == 7 and d.loc["2024-01-02", "tone_mean"] == -2.5
     assert d.loc["2023-12-31", "n_articles"] == 0
+
+
+class _Refusing:
+    def __init__(self):
+        self.calls = 0
+
+    def get(self, url, params=None, timeout=None):
+        self.calls += 1
+
+        class R:
+            status_code = 429
+            text = "Please limit requests"
+            url = "x"
+        return R()
+
+
+def test_doc_api_stops_cleanly_after_repeated_refusals(monkeypatch):
+    import pytest
+
+    import kpr.collect.gdelt as g
+
+    monkeypatch.setattr(g, "DOC_PAUSE", 0)
+    monkeypatch.setattr(g, "DOC_WAIT_429", 0)
+    monkeypatch.setattr(g, "raw_dir", lambda source: __import__("pathlib").Path(
+        __import__("tempfile").mkdtemp()))
+    session = _Refusing()
+    with pytest.raises(g.DocApiBlocked):
+        g.fetch_doc_year(session, "p", '"a b"', "timelinevolraw", 2017)
+    assert session.calls == g.DOC_RETRIES

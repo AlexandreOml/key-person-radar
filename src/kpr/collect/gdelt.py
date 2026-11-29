@@ -18,6 +18,12 @@ Commands:
   python -m kpr.collect.gdelt --year 2019          # D8: one real query, cached in raw/gdelt/
   python -m kpr.collect.gdelt --build              # D8: gdelt_daily table from the cache
   python -m kpr.collect.gdelt --doc-api 2024 2025  # D8 without BigQuery: DOC API counts, tone
+  # Possible extension (needs the user's go): DOC API from 2017, i.e. set
+  # news.doc_api_start: "2017-01-01" in config/params/data.yaml, then
+  #   python -m kpr.collect.gdelt --doc-api 2017 2018 2019 2020 2021 2022 2023 2024 2025 \
+  #       --only-needed
+  # Every answer is cached; after 3 refusals in a row the run stops cleanly (exit code 2)
+  # and the same command resumes later.
 
 Without BigQuery (user's decision of 2026-11-28), --build combines FNSPID title counts
 (kpr.collect.fnspid --daily, until 2023) with the GDELT DOC 2.0 API (2024-2025: daily article
@@ -170,7 +176,11 @@ def build_daily(raw: pd.DataFrame, person_ids: list[str], start: str, end: str,
 DOC_API = "https://api.gdeltproject.org/api/v2/doc/doc"
 DOC_PAUSE = 15.0  # the API asks for one request every 5 s; bursts are penalised
 DOC_WAIT_429 = 60
-DOC_RETRIES = 8
+DOC_RETRIES = 3  # consecutive refusals of one request before stopping the whole run
+
+
+class DocApiBlocked(RuntimeError):
+    """The DOC API keeps refusing requests: stop cleanly, the cache keeps the progress."""
 
 
 def doc_query(aliases: list[str], max_terms: int = 3) -> str:
@@ -217,7 +227,8 @@ def fetch_doc_year(session, person_id: str, query: str, mode: str, year: int) ->
                         resp.status_code, person_id, mode, year, attempt + 1, DOC_WAIT_429)
             time.sleep(DOC_WAIT_429)
         else:
-            raise RuntimeError(f"DOC API kept refusing {person_id} {mode} {year}")
+            raise DocApiBlocked(f"DOC API refused {person_id} {mode} {year} "
+                                f"{DOC_RETRIES} times in a row")
     timeline = (payload or {}).get("timeline") or [{"data": []}]
     data = timeline[0].get("data", [])
     if not data:
@@ -338,7 +349,14 @@ def main(argv: list[str] | None = None) -> int:
         if args.only_needed:
             targets = needed_persons(persons, min(args.doc_api), params)
             log.info("DOC API limited to %d persons", len({p["person_id"] for p in targets}))
-        doc = collect_doc(targets, args.doc_api)
+        try:
+            doc = collect_doc(targets, args.doc_api)
+        except DocApiBlocked as exc:
+            cached = len(list(raw_dir("gdelt_doc").glob("*.json")))
+            log.error("%s. Stopped cleanly: %d answers are cached; rerun the same command "
+                      "later to resume. daily.parquet is not written until the run is "
+                      "complete.", exc, cached)
+            return 2
         out = raw_dir("gdelt_doc") / "daily.parquet"
         doc.to_parquet(out, index=False)
         append_collection_log("gdelt_doc", years=args.doc_api, rows=len(doc),
