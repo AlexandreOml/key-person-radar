@@ -17,6 +17,18 @@ Commands:
   python -m kpr.collect.gdelt --dry-run 2019-06    # D5: estimate, extrapolate, apply the rule
   python -m kpr.collect.gdelt --year 2019          # D8: one real query, cached in raw/gdelt/
   python -m kpr.collect.gdelt --build              # D8: gdelt_daily table from the cache
+  python -m kpr.collect.gdelt --doc-api 2024 2025  # D8 without BigQuery: DOC API counts, tone
+  # Possible extension (needs the user's go): DOC API from 2017, i.e. set
+  # news.doc_api_start: "2017-01-01" in config/params/data.yaml, then
+  #   python -m kpr.collect.gdelt --doc-api 2017 2018 2019 2020 2021 2022 2023 2024 2025 \
+  #       --only-needed
+  # Every answer is cached; after 3 refusals in a row the run stops cleanly (exit code 2)
+  # and the same command resumes later.
+
+Without BigQuery (user's decision of 2026-11-28), --build combines FNSPID title counts
+(kpr.collect.fnspid --daily, until 2023) with the GDELT DOC 2.0 API (2024-2025: daily article
+counts and average tone; the API covers 2017 onward). tone_neg_share and tone_std stay
+missing on this route, and FNSPID gives no tone at all (FinBERT tone comes from task M5).
 
 Needs GCP_PROJECT in .env and Google application-default credentials
 (`gcloud auth application-default login`).
@@ -31,7 +43,12 @@ import time
 
 import pandas as pd
 
-from kpr.collect.common import append_collection_log, load_params, load_persons
+from kpr.collect.common import (
+    append_collection_log,
+    cache_key,
+    load_params,
+    load_persons,
+)
 from kpr.utils.io import raw_dir, write_table
 from kpr.utils.logging import get_logger
 
@@ -154,6 +171,130 @@ def build_daily(raw: pd.DataFrame, person_ids: list[str], start: str, end: str,
     return df[["person_id", "date", "n_articles", "tone_mean", "tone_neg_share", "tone_std"]]
 
 
+# ---- GDELT DOC 2.0 API (no BigQuery): daily article counts and tone, 2017 onward ----------
+
+DOC_API = "https://api.gdeltproject.org/api/v2/doc/doc"
+DOC_PAUSE = 15.0  # the API asks for one request every 5 s; bursts are penalised
+DOC_WAIT_429 = 60
+DOC_RETRIES = 3  # consecutive refusals of one request before stopping the whole run
+
+
+class DocApiBlocked(RuntimeError):
+    """The DOC API keeps refusing requests: stop cleanly, the cache keeps the progress."""
+
+
+def doc_query(aliases: list[str], max_terms: int = 3) -> str:
+    """Exact-phrase OR query on the person's main aliases, ASCII forms first."""
+    terms: list[str] = []
+    for a in sorted(aliases, key=lambda x: (not x.isascii(), len(x))):
+        a = a.replace('"', "").strip()
+        if a and a not in terms and len(a.split()) >= 2:
+            terms.append(a)
+    terms = terms[:max_terms]
+    if not terms:
+        return ""
+    if len(terms) == 1:
+        return f'"{terms[0]}"'
+    return "(" + " OR ".join(f'"{t}"' for t in terms) + ")"
+
+
+def fetch_doc_year(session, person_id: str, query: str, mode: str, year: int) -> pd.Series:
+    """One year of a DOC timeline (daily resolution), cached in raw/gdelt_doc/.
+
+    The API penalises bursts: after a 429 it is better to wait a full minute than to retry
+    after a few seconds, so this uses its own pacing instead of the generic back-off.
+    """
+    import json
+    import os
+
+    path = raw_dir("gdelt_doc") / f"{person_id}_{mode}_{year}_{cache_key(query)}.json"
+    if path.exists():
+        payload = json.loads(path.read_text(encoding="utf-8"))["payload"]
+    else:
+        params = {"query": query, "mode": mode, "format": "json",
+                  "startdatetime": f"{year}0101000000", "enddatetime": f"{year}1231235959"}
+        for attempt in range(DOC_RETRIES):
+            time.sleep(DOC_PAUSE)
+            resp = session.get(DOC_API, params=params, timeout=90)
+            if resp.status_code == 200:
+                payload = resp.json() if resp.text.strip() else {}
+                tmp = path.with_suffix(".tmp")
+                tmp.write_text(json.dumps({"status": 200, "url": resp.url,
+                                           "payload": payload}), encoding="utf-8")
+                os.replace(tmp, path)
+                break
+            log.warning("DOC API %s for %s %s %d (attempt %d), waiting %d s",
+                        resp.status_code, person_id, mode, year, attempt + 1, DOC_WAIT_429)
+            time.sleep(DOC_WAIT_429)
+        else:
+            raise DocApiBlocked(f"DOC API refused {person_id} {mode} {year} "
+                                f"{DOC_RETRIES} times in a row")
+    timeline = (payload or {}).get("timeline") or [{"data": []}]
+    data = timeline[0].get("data", [])
+    if not data:
+        return pd.Series(dtype=float)
+    idx = pd.to_datetime([d["date"][:8] for d in data], format="%Y%m%d")
+    return pd.Series([float(d["value"]) for d in data], index=idx)
+
+
+def collect_doc(persons: list[dict], years: list[int]) -> pd.DataFrame:
+    """person_id, date, n_articles, tone_mean from the DOC API, for every person with aliases."""
+    from kpr.collect.common import http_session
+
+    session = http_session()
+    by_person: dict[str, list[str]] = {}
+    for p in persons:
+        by_person.setdefault(p["person_id"], [])
+        by_person[p["person_id"]] += list(p.get("aliases") or [])
+    frames = []
+    for i, (pid, aliases) in enumerate(sorted(by_person.items()), 1):
+        q = doc_query(aliases) or doc_query([pid.replace("_", " ")])
+        for y in years:
+            vol = fetch_doc_year(session, pid, q, "timelinevolraw", y)
+            tone = fetch_doc_year(session, pid, q, "timelinetone", y)
+            if len(vol):
+                frames.append(pd.DataFrame({"person_id": pid, "date": vol.index,
+                                            "n_articles": vol.values.astype("int64"),
+                                            "tone_mean": tone.reindex(vol.index).values}))
+        if i % 10 == 0:
+            log.info("DOC API: %d / %d persons", i, len(by_person))
+    if not frames:
+        return pd.DataFrame(columns=["person_id", "date", "n_articles", "tone_mean"])
+    return pd.concat(frames, ignore_index=True)
+
+
+def needed_persons(persons: list[dict], first_year: int, params: dict) -> list[dict]:
+    """Mandates of persons in office from `first_year` on who pass the views filter."""
+    from kpr.build.panel import mandate_spans, select_persons
+    from kpr.utils.io import read_table
+
+    period = params["period"]
+    spans = mandate_spans(persons, period["start"], period["end"])
+    sel = select_persons(spans, read_table("wiki_views"), None,
+                         params["selection"]["min_median_daily_views"], 1.0)
+    active = set(spans.loc[spans["end"] >= f"{first_year}-01-01", "person_id"])
+    keep = set(sel.loc[sel["selected"], "person_id"]) & active
+    return [p for p in persons if p["person_id"] in keep]
+
+
+def combine_sources(fnspid: pd.DataFrame | None, doc: pd.DataFrame | None,
+                    doc_start: str) -> pd.DataFrame:
+    """FNSPID counts before `doc_start`, DOC API counts and tone from `doc_start` on."""
+    parts = []
+    if fnspid is not None and len(fnspid):
+        f = fnspid.assign(date=pd.to_datetime(fnspid["date"]))
+        parts.append(f[f["date"] < doc_start].assign(tone_mean=float("nan")))
+    if doc is not None and len(doc):
+        d = doc.assign(date=pd.to_datetime(doc["date"]))
+        parts.append(d[d["date"] >= doc_start])
+    if not parts:
+        raise RuntimeError("no news source: run kpr.collect.fnspid --daily and/or --doc-api")
+    out = pd.concat(parts, ignore_index=True)
+    for col in ("tone_neg_share", "tone_std"):
+        out[col] = float("nan")
+    return out[["person_id", "date", "n_articles", "tone_mean", "tone_neg_share", "tone_std"]]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="kpr.collect.gdelt")
     g = parser.add_mutually_exclusive_group(required=True)
@@ -161,6 +302,11 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--year", type=int, nargs="+", help="run the real query for these years")
     g.add_argument("--build", action="store_true", help="write gdelt_daily from raw/gdelt/")
     g.add_argument("--print-sql", metavar="YYYY-MM", help="print the query of one month")
+    g.add_argument("--doc-api", type=int, nargs="+", metavar="YEAR",
+                   help="collect daily counts and tone from the GDELT DOC API (no BigQuery)")
+    parser.add_argument("--only-needed", action="store_true",
+                        help="with --doc-api: only persons in office during those years who "
+                             "pass the views filter of the panel (dossier §4.4 step 3)")
     args = parser.parse_args(argv)
 
     params = load_params()
@@ -198,14 +344,49 @@ def main(argv: list[str] | None = None) -> int:
             log.info("%d: %d person-days", year, len(df))
         return 0
 
+    if args.doc_api:
+        targets = persons
+        if args.only_needed:
+            targets = needed_persons(persons, min(args.doc_api), params)
+            log.info("DOC API limited to %d persons", len({p["person_id"] for p in targets}))
+        try:
+            doc = collect_doc(targets, args.doc_api)
+        except DocApiBlocked as exc:
+            cached = len(list(raw_dir("gdelt_doc").glob("*.json")))
+            log.error("%s. Stopped cleanly: %d answers are cached; rerun the same command "
+                      "later to resume. daily.parquet is not written until the run is "
+                      "complete.", exc, cached)
+            return 2
+        out = raw_dir("gdelt_doc") / "daily.parquet"
+        doc.to_parquet(out, index=False)
+        append_collection_log("gdelt_doc", years=args.doc_api, rows=len(doc),
+                              persons=doc["person_id"].nunique())
+        log.info("DOC API: %d person-days for %d persons -> %s", len(doc),
+                 doc["person_id"].nunique(), out)
+        return 0
+
+    person_ids = sorted({p["person_id"] for p in persons})
     files = sorted(raw_dir("gdelt").glob("[0-9][0-9][0-9][0-9].parquet"))
-    if not files:
-        raise RuntimeError("no raw/gdelt/<year>.parquet yet: run --year first")
-    raw = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
-    daily = build_daily(raw, sorted({p["person_id"] for p in persons}), period_start,
-                        period_end, gp["min_articles_for_tone"])
+    if files:  # BigQuery route (task D5), if it was ever run
+        raw = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
+        source = f"BigQuery GKG ({len(files)} yearly files)"
+    else:  # FNSPID route chosen by the user on 2026-11-28, completed by the DOC API
+        doc_start = params.get("news", {}).get("doc_api_start", "2024-01-01")
+        fn_path = raw_dir("fnspid") / "daily_counts.parquet"
+        doc_path = raw_dir("gdelt_doc") / "daily.parquet"
+        fn = pd.read_parquet(fn_path) if fn_path.exists() else None
+        doc = pd.read_parquet(doc_path) if doc_path.exists() else None
+        raw = combine_sources(fn, doc, doc_start)
+        period_start = params["period"]["start"]
+        if doc is None:  # no news source after doc_start: stop the grid there, not zeros
+            period_end = (pd.Timestamp(doc_start) - pd.DateOffset(days=1)).date().isoformat()
+            log.warning("no GDELT DOC data yet: gdelt_daily stops on %s", period_end)
+        source = (f"FNSPID titles before {doc_start} ({'ok' if fn is not None else 'missing'}),"
+                  f" GDELT DOC API from then on ({'ok' if doc is not None else 'missing'})")
+    daily = build_daily(raw, person_ids, period_start, period_end, gp["min_articles_for_tone"])
     write_table(daily, "gdelt_daily")
-    log.info("gdelt_daily: %d rows from %d yearly files", len(daily), len(files))
+    append_collection_log("gdelt_daily", rows=len(daily), sources=source)
+    log.info("gdelt_daily: %d rows; source: %s", len(daily), source)
     return 0
 
 
