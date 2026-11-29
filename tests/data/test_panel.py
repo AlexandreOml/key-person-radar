@@ -74,3 +74,15 @@ def test_panel_on_fixtures_matches_the_frozen_schema():
     validate(panel, "panel")
     assert panel.person_id.nunique() == spans.person_id.nunique()
     assert panel.earnings_window.any() and panel.z_wiki.notna().any()
+
+
+def test_news_source_break_blanks_z_news_until_the_window_holds_the_new_source():
+    from kpr.build.panel import person_daily
+
+    days = pd.date_range("2023-09-01", "2024-04-30")
+    views = pd.Series(100.0, index=days)
+    n = np.where(days < "2024-01-01", 1, 500)  # the new source counts 500 times more
+    gdelt = pd.DataFrame({"date": days, "n_articles": n, "tone_mean": np.nan})
+    d = person_daily(views, gdelt, "2023-09-01", "2024-04-30", ("2024-01-01",), 65)
+    assert d.loc["2024-01-01":"2024-03-05", "z_news"].isna().all()
+    assert d.loc["2023-12-31", "n_articles"] == 1 and d.loc["2024-01-02", "n_articles"] == 500

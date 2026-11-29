@@ -75,3 +75,13 @@ def test_views_check_flags_missing_days_during_mandates():
                 "end": None, "wiki_pages": {"en": "A"}}]
     checks = check_views(wiki, persons, 0.05, "2020-01-01", "2020-01-20")
     assert [c.status for c in checks] == ["pass", "warn"]
+
+
+def test_robot_rule_skips_sparse_news_and_days_without_news():
+    v = _views()
+    sparse = pd.DataFrame({"person_id": "p", "date": v["date"], "n_articles": 0})
+    out, removed = clean_wiki(v, sparse, 5.0, 2.0, 60)
+    assert removed.empty  # no article at all: a spike cannot be called a robot
+    short = pd.DataFrame({"person_id": "p", "date": v["date"][:70], "n_articles": 5})
+    out, removed = clean_wiki(v, short, 5.0, 2.0, 60)
+    assert removed.empty  # the spike (day 80) is after the news coverage ends
