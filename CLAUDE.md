@@ -3,7 +3,7 @@
 ESILV A4 machine learning project, 4 weeks. We measure how much a small group of public
 figures (CEO, founder, CFO) moves their company's stock price, without using fundamentals.
 Outputs per person and year: S- and S+ (sensitivity to bad and good news, 0-10) and V
-(implied share of market value). Full spec, in French: `Key-Person Risk Radar - Dossier de cadrage.pdf`.
+(implied share of market value). Full spec, in French: `docs/dossier-de-cadrage.pdf`.
 In this repo, "§n" refers to section n of that document.
 
 - Code, comments, commit messages, PR texts, README: **English**.
