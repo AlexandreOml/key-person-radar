@@ -81,14 +81,16 @@ TABLES: dict[str, Table] = {
             "ret": FLOAT, "earnings_window": BOOL, "vix": FLOAT,
         }, nullable=["views", "z_wiki", "z_news", "tone_rel", "ret", "vix"]),
         # ---- produced by the quant session -----------------------------------------------
+        # z_news is missing for attention-only shocks (no news on the window), see
+        # decisions/quant/2026-11-29-threshold-scan.md.
         _t("events", "quant", "processed/events", ["event_id"], {
             "event_id": STRING, "person_id": STRING, "company_id": STRING, "date_utc": DATE,
             "j0": DATE, "z_wiki": FLOAT, "z_news": FLOAT, "n_articles": INT,
             "tone_rel": FLOAT, "tone_neg_share": FLOAT, "sign": STRING, "car_0_2": FLOAT,
             "car_m5_m1": FLOAT, "car_0_1": FLOAT, "car_0_5": FLOAT, "excluded": BOOL,
             "exclusion_reason": STRING, "is_natural_experiment": BOOL, "split": STRING,
-        }, nullable=["tone_rel", "tone_neg_share", "car_0_2", "car_m5_m1", "car_0_1",
-                     "car_0_5", "exclusion_reason"]),
+        }, nullable=["z_news", "tone_rel", "tone_neg_share", "car_0_2", "car_m5_m1",
+                     "car_0_1", "car_0_5", "exclusion_reason"]),
         # ---- produced by the ml session --------------------------------------------------
         _t("headlines_tone", "ml", "processed/tone", ["person_id", "date"], {
             "person_id": STRING, "date": DATE, "finbert_pos": FLOAT, "finbert_neg": FLOAT,

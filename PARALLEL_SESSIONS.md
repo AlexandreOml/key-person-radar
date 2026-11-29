@@ -355,3 +355,44 @@ outside the dossier, contract requests, the go for the final test-set run.
 
 The critical path runs D11 → Q5 → M7/M8 → M10 → Q10–Q12. If one of these PRs is open,
 reviewing and merging it comes first.
+
+---
+
+## 12. Phase 2: real data (from 2026-11-29)
+
+All tasks of §7 up to week 3 are merged and ran once on real data. The result: shocks
+confirmed by news leave **15 usable events, none in the test split, all neutral** (no tone),
+because news before 2024 comes only from FNSPID titles and 2024-2025 has none yet (GDELT DOC
+API blocked). Without the news condition there are 1,568 usable events, 332 in test
+(`decisions/quant/2026-11-29-threshold-scan.md`).
+
+**User decision of 2026-11-29:**
+1. Main sample = **attention-only shocks** (Wikipedia spike, no news condition). News becomes a
+   feature, not a filter. This needs a missing `z_news` in `events`: contract PR #53.
+2. **GDELT DOC collection 2017-2025** as soon as the block lifts. Its articles and tone then fill
+   the panel, and the news-confirmed rule comes back as a **robustness check**.
+3. FinBERT tone on the real headlines as soon as they exist.
+
+### 12.1 Queues
+
+| ID | Session | Task | Starts when |
+| --- | --- | --- | --- |
+| DR1 | data | Set `news.doc_api_start: "2017-01-01"`; run the GDELT DOC collection 2017-2025 in the background (resumable, 15 s between requests, stops after 3 refusals). While blocked, retry at most every 2 hours. Then rebuild `gdelt_daily`, clean, panel, and write the new coverage in the status | now |
+| DR2 | data | D12 on the real events: `headlines` for every kept event (FNSPID titles in the event window) | QR1 merged |
+| DR3 | data | Quant's low-urgency requests: Mark Schneider in `persons.yaml`, panel of unrelated celebrities (placebo), MCD/CMG/UNH, answer on the flat-window z | after DR1 is launched |
+| QR1 | quant | Main sample = attention-only shocks in `quant.yaml`; news-confirmed rule kept as a Q9 variant. Rewrite `events`, keep the funnel counts for both samples, re-run Q7, Q8, Q9 | #53 merged |
+| QR2 | quant | Sign fallback: when `tone_rel` is missing, use `finbert_net` from `headlines_tone` (record the threshold in `decisions/quant/`) | MR2 merged |
+| QR3 | quant | Re-run Q4-Q9 on the panel with GDELT articles and tone; news-confirmed sample as robustness | DR1 done |
+| QR4 | quant | Q10-Q12 on real scores | MR1 merged |
+| MR1 | ml | M7, M8, M9, M11 on the real events (features accept a missing `z_news`), then M10 scores and M13 export. While most events are neutral, state in `decisions/ml/` how S- and S+ are reported (dossier rule, with the count of signed events) | QR1 merged |
+| MR2 | ml | M5 on the real headlines: `headlines_tone` with FinBERT on CPU (install `requirements/nlp.txt` in the ml venv only) | DR2 merged |
+| MR3 | ml | Re-run MR1 after QR2 and again after QR3 | QR2 / QR3 merged |
+
+**Unchanged:** M12 (final test-set run) only with the user's written go; D13, Q13 and M14 in
+week 4; one branch and one PR per task, from `origin/main`; nobody merges but the user (or the
+integration session acting for the user).
+
+### 12.2 Critical path
+
+#53 → QR1 → MR1 (first real scores and app) → QR4. In parallel: DR1 (GDELT, as soon as
+unblocked) → QR3 → MR3, and QR1 → DR2 → MR2 → QR2 → MR3 (signs from FinBERT).

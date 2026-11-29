@@ -46,3 +46,19 @@ def test_bad_region_is_rejected():
     df.loc[0, "region"] = "ASIA"
     with pytest.raises(SchemaError, match="region must be"):
         validate(df, "ff_factors")
+
+
+def test_events_accept_missing_z_news():
+    """Attention-only shocks have no news window, so z_news may be missing."""
+    df = pd.read_parquet(FIXTURES_DIR / "events.parquet")
+    df.loc[df.index[:3], "z_news"] = float("nan")
+    validate(df, "events")
+
+
+def test_panel_rejects_missing_n_articles():
+    """n_articles stays required: write 0 when there is no article."""
+    df = pd.read_parquet(FIXTURES_DIR / "panel.parquet")
+    df["n_articles"] = df["n_articles"].astype("float")
+    df.loc[df.index[0], "n_articles"] = float("nan")
+    with pytest.raises(SchemaError):
+        validate(df, "panel")
