@@ -30,7 +30,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from kpr.utils.io import read_table, write_table
+from kpr.utils.io import read_table, use_fixtures, write_table
 from kpr.utils.logging import get_logger
 
 log = get_logger(__name__)
@@ -103,9 +103,15 @@ def attention_zscore(views: pd.Series, window: int, gap: int) -> pd.Series:
     return (x - ref.mean()) / ref.std()
 
 
-def _series(df: pd.DataFrame, key: str, value, column: str) -> pd.Series:
-    out = df.loc[df[key] == value, ["date", column]]
-    return out.drop_duplicates("date").set_index("date")[column].sort_index()
+EMPTY = pd.Series(dtype=float, index=pd.DatetimeIndex([], name="date"))
+
+
+def _by_key(df: pd.DataFrame, key: str, column: str, keys=None) -> dict:
+    """{key value: date-indexed series of `column`}, built once (first row kept per date)."""
+    if keys is not None:
+        df = df[df[key].isin(keys)]
+    return {k: g.drop_duplicates("date").set_index("date")[column].sort_index()
+            for k, g in df[[key, "date", column]].groupby(key, sort=False)}
 
 
 def _value_at(series: pd.Series, date) -> float:
@@ -180,24 +186,43 @@ def build_features(
     vix_s = vix.drop_duplicates("date").set_index("date")["vix"].sort_index()
     trends = trends_ratio.set_index(["person_id", "year"])["ratio_person_company"]
     has_finbert = headlines_tone is not None and len(headlines_tone) > 0
-    finbert = headlines_tone.set_index(["person_id", "date"])["finbert_net"] if has_finbert \
-        else pd.Series(dtype=float)
-    prices = prices.assign(mcap=prices["close_adj"] * prices["shares_out"])
+    finbert = (headlines_tone.set_index(["person_id", "date"])["finbert_net"] if has_finbert
+               else pd.Series(dtype=float))
+
+    # Index every input once by its key (no filtering or copy per event).
+    persons, firms = events["person_id"].unique(), events["company_id"].unique()
+    person_pages = [person_page_id(x) for x in persons]
+    firm_pages = [company_page_id(x) for x in firms]
+    views_by = _by_key(panel, "person_id", "views", persons)
+    zwiki_by = _by_key(panel, "person_id", "z_wiki", persons)
+    en_by = _by_key(wiki_views, "page_id", "views_en", person_pages)
+    local_by = _by_key(wiki_views, "page_id", "views_local", person_pages)
+    firm_views_by = _by_key(wiki_views, "page_id", "views_total", firm_pages)
+    zfirm_by = {k: attention_zscore(v, p["attention_window"], p["attention_gap"])
+                for k, v in firm_views_by.items()}
+    px = prices[prices["company_id"].isin(firms)]
+    ret_by = _by_key(px, "company_id", "ret")
+    cap_by = {k: v.dropna() for k, v in _by_key(
+        px.assign(mcap=px["close_adj"] * px["shares_out"]), "company_id", "mcap").items()}
+    mkt_by = _by_key(market, "index_id", "ret")
+    tone_std_by = _by_key(gdelt_daily, "person_id", "tone_std", persons)
+    mandates_by = {k: g for k, g in mandates.groupby(["person_id", "company_id"])}
+    no_mandate = mandates.iloc[0:0]
 
     rows = []
     for e in events.itertuples(index=False):
         d, j0, pid, cid = e.date_utc, e.j0, e.person_id, e.company_id
-        views = _series(panel, "person_id", pid, "views")
-        z_person = _series(panel, "person_id", pid, "z_wiki")
-        en = _value_at(_series(wiki_views, "page_id", person_page_id(pid), "views_en"), d)
-        local = _value_at(_series(wiki_views, "page_id", person_page_id(pid), "views_local"), d)
-        company_views = _series(wiki_views, "page_id", company_page_id(cid), "views_total")
-        z_company = attention_zscore(company_views, p["attention_window"], p["attention_gap"])
-        ret = _series(prices, "company_id", cid, "ret")
-        cap = _series(prices, "company_id", cid, "mcap").dropna()
+        views = views_by.get(pid, EMPTY)
+        z_person = zwiki_by.get(pid, EMPTY)
+        en = _value_at(en_by.get(person_page_id(pid), EMPTY), d)
+        local = _value_at(local_by.get(person_page_id(pid), EMPTY), d)
+        company_views = firm_views_by.get(company_page_id(cid), EMPTY)
+        z_company = zfirm_by.get(company_page_id(cid), EMPTY)
+        ret = ret_by.get(cid, EMPTY)
+        cap = cap_by.get(cid, EMPTY)
         index_id = meta["market_index"].get(cid)
-        mkt = _series(market, "index_id", index_id, "ret")
-        mandate = _active_mandate(mandates, pid, cid, j0)
+        mkt = mkt_by.get(index_id, EMPTY)
+        mandate = _active_mandate(mandates_by.get((pid, cid), no_mandate), pid, cid, j0)
         last_cap = _before(cap, j0, 1)
         vix_known = vix_s[vix_s.index <= j0]
         company_mean = _window_mean(company_views, d, p["ratio_window_days"])
@@ -215,7 +240,7 @@ def build_features(
             # B. tone
             "tone_rel": e.tone_rel,
             "tone_neg_share": e.tone_neg_share,
-            "tone_std": _value_at(_series(gdelt_daily, "person_id", pid, "tone_std"), d),
+            "tone_std": _value_at(tone_std_by.get(pid, EMPTY), d),
             "finbert_net": float(finbert.get((pid, d), np.nan)),
             # C. person
             "role": mandate["role"],
@@ -256,18 +281,64 @@ def build_features(
     return out
 
 
+# Columns each input needs (the full tables are large: wiki_views has ~700k rows).
+COLUMNS = {
+    "panel": ["person_id", "date", "views", "z_wiki"],
+    "wiki_views": ["page_id", "date", "views_en", "views_local", "views_total"],
+    "gdelt_daily": ["person_id", "date", "tone_std"],
+    "prices": ["company_id", "date", "close_adj", "shares_out", "ret"],
+}
+
+
+def read_lean(name: str, filters: list | None = None) -> pd.DataFrame:
+    """Read only the columns and rows `build_features` needs (memory-light).
+
+    The producer validated the table when writing it; reading a subset skips that check.
+    """
+    from kpr.schemas import TABLES
+    from kpr.utils.io import FIXTURES_DIR, table_path
+
+    path = FIXTURES_DIR / TABLES[name].filename if use_fixtures() else table_path(name)
+    if not path.exists():
+        raise FileNotFoundError(f"{path} does not exist yet")
+    return pd.read_parquet(path, columns=COLUMNS[name], filters=filters)
+
+
+def load_inputs(events: pd.DataFrame, params: dict | None = None) -> dict[str, pd.DataFrame]:
+    """Every table `build_features` needs, restricted to the events' persons, companies and
+    dates: from the earliest shock day minus the longest look-back to the latest J0."""
+    p = params or load_params()
+    lookback = p["ratio_window_days"] + p["attention_window"] + p["attention_gap"] + 30
+    start = pd.Timestamp(events["date_utc"].min()) - pd.DateOffset(days=lookback)
+    end = pd.Timestamp(events["j0"].max())
+    dates = [("date", ">=", start), ("date", "<=", end)]
+    persons = sorted(events["person_id"].unique())
+    firms = sorted(events["company_id"].unique())
+    pages = [person_page_id(x) for x in persons] + [company_page_id(x) for x in firms]
+    tables = {
+        "panel": read_lean("panel", [("person_id", "in", persons), *dates]),
+        "wiki_views": read_lean("wiki_views", [("page_id", "in", pages), *dates]),
+        "gdelt_daily": read_lean("gdelt_daily", [("person_id", "in", persons), *dates]),
+        "prices": read_lean("prices", [("company_id", "in", firms), *dates]),
+        **{n: read_table(n) for n in ("market", "vix", "mandates", "trends_ratio")},
+    }
+    log.info("inputs: %s rows", {n: len(t) for n, t in tables.items()})
+    return tables
+
+
 def main(argv: list[str] | None = None) -> int:
-    tables = {name: read_table(name) for name in (
-        "events", "panel", "prices", "market", "vix", "mandates", "trends_ratio",
-        "wiki_views", "gdelt_daily",
-    )}
+    events = read_table("events")
+    tables = load_inputs(events)
     try:
         tables["headlines_tone"] = read_table("headlines_tone")
     except FileNotFoundError:
         log.info("headlines_tone not available yet: finbert_net left empty (task M5)")
-    features = build_features(**tables)
+    features = build_features(events, **tables)
     missing = features.isna().mean().sort_values(ascending=False)
-    log.info("missing share per feature (top 5):\n%s", missing.head().to_string())
+    log.info("missing share per feature (top 5): %s", missing.head().round(3).to_dict())
+    if use_fixtures():
+        log.info("fixture run: features not written")
+        return 0
     path = write_table(features, "features")
     log.info("features: %d events x %d columns -> %s", *features.shape, path)
     return 0

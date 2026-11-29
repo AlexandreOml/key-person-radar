@@ -149,3 +149,21 @@ def test_attention_zscore_matches_dossier_window():
     z = F.attention_zscore(v, window=60, gap=5)
     assert z.iloc[-1] > 50
     assert np.isnan(F.attention_zscore(v.iloc[:10], window=60, gap=5).iloc[-1])
+
+
+def test_lean_inputs_give_the_same_features(tables, feats):
+    """main() reads only the needed columns and rows: same features as the full tables."""
+    lean = F.load_inputs(tables["events"])
+    out = F.build_features(tables["events"], **lean, headlines_tone=tables["headlines_tone"],
+                           companies=COMPANIES)
+    pd.testing.assert_frame_equal(out, feats)
+    assert set(lean["wiki_views"].columns) == set(F.COLUMNS["wiki_views"])
+
+
+def test_lean_inputs_keep_only_the_events_persons_and_dates(tables):
+    one = tables["events"].query("person_id == 'p_beta'").head(1)
+    lean = F.load_inputs(one)
+    assert set(lean["panel"]["person_id"]) == {"p_beta"}
+    assert set(lean["prices"]["company_id"]) == set(one["company_id"])
+    assert lean["panel"]["date"].max() <= one["j0"].max()
+    assert len(lean["wiki_views"]) < len(tables["wiki_views"]) / 3
