@@ -271,7 +271,8 @@ def needed_persons(persons: list[dict], first_year: int, params: dict) -> list[d
     period = params["period"]
     spans = mandate_spans(persons, period["start"], period["end"])
     sel = select_persons(spans, read_table("wiki_views"), None,
-                         params["selection"]["min_median_daily_views"], 1.0)
+                         params["selection"]["min_median_daily_views"], 1.0,
+                         params["selection"].get("views_filter_exempt") or ())
     active = set(spans.loc[spans["end"] >= f"{first_year}-01-01", "person_id"])
     keep = set(sel.loc[sel["selected"], "person_id"]) & active
     return [p for p in persons if p["person_id"] in keep]
