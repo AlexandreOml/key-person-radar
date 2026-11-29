@@ -167,3 +167,18 @@ def test_lean_inputs_keep_only_the_events_persons_and_dates(tables):
     assert set(lean["prices"]["company_id"]) == set(one["company_id"])
     assert lean["panel"]["date"].max() <= one["j0"].max()
     assert len(lean["wiki_views"]) < len(tables["wiki_views"]) / 3
+
+
+def test_infinite_z_scores_become_missing(tables):
+    ev = tables["events"].copy()
+    ev.loc[ev.index[0], "z_wiki"] = np.inf
+    ev.loc[ev.index[1], "z_news"] = -np.inf
+    out = F.build_features(**{**tables, "events": ev}, companies=COMPANIES)
+    assert not np.isinf(out.drop(columns="event_id")).any().any()
+    assert np.isnan(out.loc[0, "z_wiki"]) and np.isnan(out.loc[0, "specificity"])
+    assert np.isnan(out.loc[1, "z_news"])
+
+
+def test_flat_reference_window_gives_missing_z():
+    v = pd.Series(np.r_[np.full(70, 100.0), 5000.0])
+    assert np.isnan(F.attention_zscore(v, window=60, gap=5).iloc[-1])
