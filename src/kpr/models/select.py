@@ -85,7 +85,7 @@ def make_selectors(n_features: int, params: dict) -> dict[str, Pipeline]:
     sel = params["selection"]
     k = min(sel["k_features"], n_features)
     forest = RandomForestRegressor(n_estimators=sel["rf_trees"], min_samples_leaf=20,
-                                   random_state=SEED, n_jobs=-1)
+                                   random_state=SEED, n_jobs=2)
     lasso_alpha = params.get("lasso_alpha", 1e-3)
     selectors = {
         "filter_mi": (SelectKBest(_mi, k=k), LinearRegression()),

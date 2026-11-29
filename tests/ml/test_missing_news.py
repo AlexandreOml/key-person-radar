@@ -147,3 +147,52 @@ def test_no_signed_event_means_no_s_minus_s_plus(features, tables, params):
                             tone_x_attention=np.nan, tone_x_founder=np.nan)
     out = SE.build_sensitivities(untoned, feats, params, ("train", "validation"), n_boot=0)
     assert out.empty
+
+
+def test_scores_publish_v_when_no_event_is_signed(features, tables, params, tmp_path):
+    """Contract #60: S-/S+ empty, V published, and no 0-10 scale computed from nothing."""
+    untoned = tables["events"].assign(tone_rel=np.nan, tone_neg_share=np.nan, sign="neutral")
+    feats = features.assign(tone_rel=np.nan, tone_neg=np.nan, tone_pos=np.nan,
+                            tone_x_attention=np.nan, tone_x_founder=np.nan)
+    sens = SE.build_sensitivities(untoned, feats, params, ("train", "validation"), n_boot=0)
+    value = VA.build_values(untoned, feats, params, ("train", "validation"),
+                            {n: tables[n] for n in ("prices", "market")},
+                            VA.load_departures(), COMPANIES, n_model_boot=0)
+    scores = SM.build_scores(sens, value, tables["mandates"], COMPANIES, params, None)
+    validate(scores, "scores")
+    assert len(scores) == len(value)
+    assert scores[["s_minus_raw", "s_plus_raw", "s_minus", "s_plus"]].isna().all().all()
+    assert scores["v_pct"].notna().all() and (scores["n_events"] == 0).all()
+
+    import streamlit as st
+    from streamlit.testing.v1 import AppTest
+
+    X.export(tmp_path, {**tables, "events": untoned, "scores": scores}, [], [], None, None,
+             "test")
+    mp = pytest.MonkeyPatch()
+    mp.setattr(common, "DATA_DIR", tmp_path)
+    st.cache_data.clear()
+    try:
+        for page in ("Home.py", "pages/1_Leaderboard.py", "pages/3_Person.py",
+                     "pages/4_Compare.py"):
+            at = AppTest.from_file(str(APP_DIR / page), default_timeout=60).run()
+            assert not at.exception, (page, [e.value for e in at.exception])
+    finally:
+        mp.undo()
+        st.cache_data.clear()
+
+
+def test_smoothing_skips_a_year_without_estimate():
+    rows = pd.DataFrame({"person_id": "p", "company_id": "C", "year": [2018, 2019, 2020],
+                         "target": [4.0, np.nan, 10.0], "group_mean": 5.0,
+                         "succession_flag": False})
+    out = SM.smooth(rows, "target", omega=0.4, cap=2.0).tolist()
+    assert out[0] == 4.0 and np.isnan(out[1])
+    assert out[2] == pytest.approx(6.0)  # 0.4*10 + 0.6*4 = 6.4, capped at 4 + 2
+
+
+def test_export_hides_predictions_on_the_test_split(tables, tmp_path):
+    car_pred = pd.Series(0.01, index=tables["events"]["event_id"])
+    ev = X.build_events(tables["events"], car_pred)
+    assert ev.loc[ev["split"] == "test", "car_pred"].isna().all()
+    assert ev.loc[ev["split"] != "test", "car_pred"].notna().all()

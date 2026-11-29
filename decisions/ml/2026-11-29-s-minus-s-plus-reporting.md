@@ -35,3 +35,10 @@ attention sensitivity as a bad-news / good-news one.
 Alternatives considered: treating untoned events as neutral (tone 0) for the percentiles
 (rejected: it would invent a tone distribution); computing S- and S+ from the absolute CAR
 (rejected: it answers "does the stock move", not "how does it react to bad vs good news").
+Update (contract #60 merged: S- and S+ nullable in `scores`): every person-year with a V gets
+a row; S- and S+ stay empty where they are not estimable, and the fixed 0-10 scale is not
+computed (nor frozen in config/score_scale.yaml) while no S- / S+ exists, so the first real
+thresholds will come from real signed events. Yearly smoothing skips a year without estimate
+and continues from the last published value. The app export leaves `car_pred` empty on the
+test split: showing predicted against actual there would already be an evaluation, which is
+M12's (run once, with the user's written go).

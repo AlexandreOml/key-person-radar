@@ -78,6 +78,7 @@ def departure_value(model, profiles: pd.DataFrame, departures: pd.DataFrame,
                     seed: int = SEED) -> pd.DataFrame:
     """V in % per profile row, with lambda and (if n_model_boot > 0) a bootstrap interval."""
     out = profiles[["person_id", "company_id", "year"]].copy()
+    out["n_signed"] = profiles["n_events"].to_numpy()  # signed events behind S- / S+
     if departures.empty:
         log.warning("no calibration departure: lambda set to 1 (V not calibrated)")
         lam, dep_X, actual = 1.0, None, None

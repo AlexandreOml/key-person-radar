@@ -106,6 +106,8 @@ def smooth(rows: pd.DataFrame, column: str, omega: float, cap: float) -> pd.Seri
         prev = None
         for idx, r in g.iterrows():
             target = r[column]
+            if pd.isna(target):
+                continue  # no estimate this year: stays empty, next year starts from prev
             if r["succession_flag"]:
                 value = omega * target + (1 - omega) * r["group_mean"]  # no cap
             elif prev is None:
@@ -132,22 +134,49 @@ def succession_flags(rows: pd.DataFrame, mandates: pd.DataFrame) -> pd.Series:
 # ---- assembly -----------------------------------------------------------------------------------
 
 
+S_COLUMNS = [f"s_{side}_raw{x}" for side in ("minus", "plus") for x in ("", "_lo", "_hi")]
+
+
 def build_scores(sens: pd.DataFrame, value: pd.DataFrame, mandates: pd.DataFrame,
-                 companies: pd.DataFrame, params: dict, scale: dict) -> pd.DataFrame:
-    """The `scores` table of §10.6 from the raw sensitivities and values."""
+                 companies: pd.DataFrame, params: dict, scale: dict | None) -> pd.DataFrame:
+    """The `scores` table of §10.6 from the raw sensitivities and values.
+
+    Every person-year with a V gets a row; S- and S+ stay empty where they are not
+    estimable (no signed event, decisions/ml/2026-11-29-s-minus-s-plus-reporting.md), and
+    `scale` is None when no S- / S+ exists at all.
+    """
     sc = params["scores"]
-    rows = sens.merge(value, on=["person_id", "company_id", "year"], how="left")
+    key = ["person_id", "company_id", "year"]
+    if sens.empty:
+        rows = value.copy()
+    elif value.empty:
+        rows = sens.copy()
+    else:
+        rows = value.merge(sens, on=key, how="outer", suffixes=("", "_sens"))
+    for col in [*S_COLUMNS, "method_agreement"]:
+        if col not in rows:
+            rows[col] = np.nan
+    if "n_events" not in rows:
+        rows["n_events"] = np.nan
+    if "n_signed" in rows:
+        rows["n_events"] = rows["n_events"].fillna(rows["n_signed"])
+    rows["n_events"] = rows["n_events"].fillna(0)
+    rows = rows.reset_index(drop=True)
     rows["succession_flag"] = succession_flags(rows, mandates)
     groups = peer_groups(rows, mandates, companies)
     out = rows[["person_id", "company_id", "year"]].copy()
     for side in ("minus", "plus"):
-        thresholds = scale[f"s_{side}_thresholds"]
-        scaled = pd.Series(to_scale(rows[f"s_{side}_raw"], thresholds), index=rows.index)
+        thresholds = scale[f"s_{side}_thresholds"] if scale else None
+        raw = rows[f"s_{side}_raw"].astype(float)
+        scaled = pd.Series(to_scale(raw, thresholds) if thresholds else np.nan,
+                           index=rows.index).where(raw.notna())
         work = rows[["person_id", "company_id", "year", "succession_flag"]].assign(
             target=scaled, group_mean=scaled.groupby([groups, rows["year"]]).transform("mean"))
         published = smooth(work, "target", sc["smoothing_omega"], sc["max_yearly_change"])
-        lo = to_scale(rows[f"s_{side}_raw_lo"], thresholds)
-        hi = to_scale(rows[f"s_{side}_raw_hi"], thresholds)
+        lo = pd.Series(to_scale(rows[f"s_{side}_raw_lo"].astype(float), thresholds)
+                       if thresholds else np.nan, index=rows.index).where(raw.notna())
+        hi = pd.Series(to_scale(rows[f"s_{side}_raw_hi"].astype(float), thresholds)
+                       if thresholds else np.nan, index=rows.index).where(raw.notna())
         out[f"s_{side}_raw"] = rows[f"s_{side}_raw"]
         out[f"s_{side}"] = published
         out[f"s_{side}_lo"] = np.minimum(lo, published)  # the interval always holds the score
@@ -194,9 +223,11 @@ def main(argv: list[str] | None = None) -> int:
         sens = pd.read_parquet(scores_dir / "sensitivity.parquet")
         value = pd.read_parquet(scores_dir / "value.parquet")
     if sens.empty:
-        log.warning("no S-/S+ to publish (not enough signed events): scores table not written")
-        return 0
-    scale = load_or_compute_scale(sens, args.recompute_scale, write=not use_fixtures())
+        log.warning("no S-/S+ estimable (not enough signed events): scores hold V only, "
+                    "and the 0-10 scale is not computed")
+        scale = None
+    else:
+        scale = load_or_compute_scale(sens, args.recompute_scale, write=not use_fixtures())
     scores = build_scores(sens, value, mandates, companies, params, scale)
     log.info("scores: %d person-years, %d with fewer than 8 events (low confidence)",
              len(scores), int((scores["n_events"] < 8).sum()))
