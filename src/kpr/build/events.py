@@ -4,7 +4,9 @@ Owner: quant session. Task Q4, Q5 in PARALLEL_SESSIONS.md §7. Dossier §7.1-7.4
 
 Pipeline (``build_events``):
 
-1. Detection (§7.2) on the daily panel: z_wiki > 3, z_news > 2 and at least 3 articles.
+1. Detection (§7.2) on the daily panel: z_wiki > 3. The main sample is attention-only (user
+   decision of 2026-11-29); the dossier's news confirmation (z_news > 2 and at least 3
+   articles) is the robustness variant `robustness.news_confirmed` of quant.yaml.
    Successive peak days of a person are one event, dated on the first day: a peak day opens
    a new event only if the person had no peak day in the 10 previous days.
 2. Sign (§7.3) from the relative tone of the day: below -1 negative, above +1 positive.
