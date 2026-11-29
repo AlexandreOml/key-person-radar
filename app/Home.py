@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import plotly.graph_objects as go
 import streamlit as st
-from common import fmt_usd, fmt_v, latest_year, load_all, page_header
+from common import cached_meta, fmt_usd, fmt_v, latest_year, load_all, page_header
 
 st.set_page_config(page_title="Key-Person Risk Radar", page_icon="📡", layout="wide")
 
@@ -38,10 +38,14 @@ st.caption(
 c1, c2, c3 = st.columns(3)
 c1.metric("Persons tracked", f"{latest['person_id'].nunique()}")
 c2.metric("Shocks analysed", f"{len(data['events'].query('not excluded')):,}")
+calib = cached_meta().get("v_calibration", {})
+calib_note = (f" V is calibrated on {calib['departures']} abrupt departure(s) only "
+              f"(factor {calib['lambda']:.1f}), so treat it as a rough order of magnitude."
+              if calib.get("departures") is not None else "")
 c3.metric(
-    "Value at risk, top 10 combined",
+    "Value at risk, top 10 combined (estimate)",
     fmt_usd(latest.head(10)["v_usd"].sum()),
-    help="Sum of the top 10 estimates. Point estimates only: see each person's interval.",
+    help="Sum of the top 10 point estimates; see each person's interval." + calib_note,
 )
 
 st.subheader("Top 10 persons by implied share of market value (V)")

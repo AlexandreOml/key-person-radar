@@ -17,5 +17,9 @@
       "jack_dorsey",
       "michael_oleary"
     ]
+  },
+  "v_calibration": {
+    "lambda": 3.0177362869004716,
+    "departures": 2
   }
 }

@@ -126,7 +126,7 @@ def sanity_checks(scores: pd.DataFrame, entities: pd.DataFrame) -> dict:
 
 def export(out_dir: Path, tables: dict[str, pd.DataFrame], persons: list[dict],
            companies: list[dict], car_pred: pd.Series | None, case: dict | None,
-           source: str, demo: bool = False) -> dict:
+           source: str, demo: bool = False, calibration: dict | None = None) -> dict:
     scores = tables["scores"]
     entities = build_entities(scores, tables["mandates"], persons, companies)
     frames = {
@@ -142,6 +142,8 @@ def export(out_dir: Path, tables: dict[str, pd.DataFrame], persons: list[dict],
     meta = {"source": source, "demo": demo, "exported_at": date.today().isoformat(),
             "years": [int(scores["year"].min()), int(scores["year"].max())],
             "checks": sanity_checks(scores, entities)}
+    if calibration:
+        meta["v_calibration"] = calibration
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     case_path = out_dir / "case_study.json"
     if case is not None:
@@ -188,10 +190,16 @@ def main(argv: list[str] | None = None) -> int:
     case = (json.loads(case_path.read_text(encoding="utf-8"))
             if case_path is not None and case_path.exists() else None)
     car_pred = None if use_fixtures() else best_model_predictions(tables["events"])
+    value_path = None if use_fixtures() else data_dir() / "processed" / "scores" / "value.parquet"
+    calibration = None
+    if value_path is not None and value_path.exists():
+        v = pd.read_parquet(value_path, columns=["lambda", "lambda_n"])
+        calibration = {"lambda": float(v["lambda"].iloc[0]),
+                       "departures": int(v["lambda_n"].iloc[0])}
     export(args.out or APP_DATA, tables, _yaml_list("persons.yaml", "persons"),
            _yaml_list("universe.yaml", "companies"), car_pred, case,
            source="synthetic test fixtures" if use_fixtures() else "pipeline results",
-           demo=use_fixtures())
+           demo=use_fixtures(), calibration=calibration)
     return 0
 
 
