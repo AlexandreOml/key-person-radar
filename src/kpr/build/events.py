@@ -10,6 +10,8 @@ Pipeline (``build_events``):
    Successive peak days of a person are one event, dated on the first day: a peak day opens
    a new event only if the person had no peak day in the 10 previous days.
 2. Sign (§7.3) from the relative tone of the day: below -1 negative, above +1 positive.
+   Without tone_rel, from the FinBERT net tone of the shock day's headlines (QR2,
+   `sign_fallback` of quant.yaml); a shock with neither stays neutral.
 3. J0 (§6.5): first session of the company's exchange on or after the UTC shock day.
 4. CARs (§7.5) from ``kpr.build.returns``: [0, 2] target, [-5, -1] anticipation, [0, 1] and
    [0, 5] robustness.
@@ -146,6 +148,35 @@ def sign_of(tone_rel: pd.Series, threshold: float = 1.0) -> pd.Series:
     t = tone_rel.astype(float)
     out = np.select([t < -threshold, t > threshold], ["negative", "positive"], "neutral")
     return pd.Series(out, index=tone_rel.index, name="sign")
+
+
+def shock_day_finbert(events: pd.DataFrame, headlines_tone: pd.DataFrame) -> pd.Series:
+    """finbert_net of the person's headlines on the shock day (date_utc), else NaN.
+
+    Only the shock day itself: headlines of the next day were published after the shock
+    (look-ahead, ml note 2026-11-29-ml-headlines-lag.md).
+    """
+    net = headlines_tone.set_index(["person_id", "date"])["finbert_net"]
+    keys = pd.MultiIndex.from_arrays([events["person_id"], pd.to_datetime(events["date_utc"])])
+    return pd.Series(net.reindex(keys).to_numpy(), index=events.index, name="finbert_net")
+
+
+def signs_with_fallback(tone_rel: pd.Series, finbert_net: pd.Series | None,
+                        params: Mapping) -> tuple[pd.Series, pd.Series]:
+    """Sign from tone_rel (§7.3); where tone_rel is missing, from FinBERT (QR2).
+
+    Returns (sign, sign_source) with sign_source "tone_rel", "finbert" or "none" (neutral
+    because no tone at all).
+    """
+    sign = sign_of(tone_rel, params["tone_sign_threshold"])
+    source = pd.Series(np.where(tone_rel.notna(), "tone_rel", "none"), index=tone_rel.index,
+                       name="sign_source")
+    if finbert_net is not None:
+        use = tone_rel.isna() & finbert_net.notna()
+        threshold = params["sign_fallback"]["finbert_net_threshold"]
+        sign[use] = sign_of(finbert_net[use], threshold)
+        source[use] = "finbert"
+    return sign, source
 
 
 # ---- companies: exchange sessions and market index ---------------------------------------------
@@ -338,12 +369,16 @@ def build_events(
     params: Mapping | None = None,
     factors_for=None,
     ff_factors: pd.DataFrame | None = None,
+    headlines_tone: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """Detected shocks with sign, J0, CARs and exclusion flags (dossier §7.1-7.5).
 
     Returns the columns of the frozen `events` table except is_natural_experiment and split
     (added by ``finalize``), plus diagnostics: n_peak_days, n_est, beta, z_company,
-    max_abs_market.
+    max_abs_market, sign_source.
+
+    With the `headlines_tone` table (ml, M5), a shock without tone_rel takes its sign from
+    the FinBERT net tone of the shock day's headlines (``signs_with_fallback``).
 
     Robustness knobs (§11.4) read from `params["returns"]`: `car_window` (window of the
     car_0_2 column, default [0, 2]) and the optional `model` ("market", "market_adjusted" or
@@ -363,7 +398,9 @@ def build_events(
     neg = gdelt_daily.set_index(["person_id", "date"])["tone_neg_share"]
     keys = pd.MultiIndex.from_arrays([ev["person_id"], ev["date_utc"]])
     ev["tone_neg_share"] = neg.reindex(keys).to_numpy()
-    ev["sign"] = sign_of(ev["tone_rel"], params["tone_sign_threshold"]).to_numpy()
+    finbert = None if headlines_tone is None else shock_day_finbert(ev, headlines_tone)
+    sign, source = signs_with_fallback(ev["tone_rel"], finbert, params)
+    ev["sign"], ev["sign_source"] = sign.to_numpy(), source.to_numpy()
 
     ev["j0"] = pd.to_datetime(pd.Series(
         [markets.j0(c, d) for c, d in zip(ev["company_id"], ev["date_utc"], strict=True)],
@@ -412,7 +449,7 @@ def build_events(
     return ev[["event_id", "person_id", "company_id", "date_utc", "j0", "z_wiki", "z_news",
                "n_articles", "tone_rel", "tone_neg_share", "sign", *CAR_WINDOWS, "excluded",
                "exclusion_reason", "n_peak_days", "n_est", "beta", "z_company",
-               "max_abs_market"]]
+               "max_abs_market", "sign_source"]]
 
 
 # ---- events table (Q5) ------------------------------------------------------------------------
@@ -478,7 +515,12 @@ def main(argv: list[str] | None = None) -> int:
     params = load_params(_parse_overrides(args.set))
     tables = {n: read_table(n) for n in ("panel", "prices", "market", "earnings", "wiki_views",
                                          "gdelt_daily")}
+    try:
+        tables["headlines_tone"] = read_table("headlines_tone")
+    except FileNotFoundError:
+        log.warning("no headlines_tone table: signs from tone_rel only")
     raw = build_events(**tables, params=params)
+    log.info("sign source: %s", raw["sign_source"].value_counts().to_dict())
     events = finalize(raw, ne.load_candidates(), params)
 
     kept = events[~events["excluded"]]

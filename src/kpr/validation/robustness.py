@@ -100,12 +100,14 @@ def run_variant(tables: Mapping[str, pd.DataFrame], overrides: Mapping, *, unive
                 candidates: pd.DataFrame | None = None, factors_for=None) -> pd.DataFrame:
     """The finalized events table under one set of parameter overrides.
 
-    The FF3 factors come from `factors_for`, else from `tables["ff_factors"]` if present.
+    The FF3 factors come from `factors_for`, else from `tables["ff_factors"]` if present;
+    the FinBERT sign fallback uses `tables["headlines_tone"]` if present, as the events table.
     """
     params = E.load_params(overrides)
     raw = E.build_events(**{n: tables[n] for n in TABLE_NAMES}, universe=universe,
                          params=params, factors_for=factors_for,
-                         ff_factors=tables.get("ff_factors"))
+                         ff_factors=tables.get("ff_factors"),
+                         headlines_tone=tables.get("headlines_tone"))
     candidates = ne.load_candidates() if candidates is None else candidates
     return E.finalize(raw, candidates, params)
 
@@ -165,6 +167,10 @@ def main(argv: list[str] | None = None) -> int:
         tables["ff_factors"] = read_table("ff_factors")
     except FileNotFoundError:
         log.warning("no ff_factors table yet (data task D14): the ff3 variant is skipped")
+    try:
+        tables["headlines_tone"] = read_table("headlines_tone")
+    except FileNotFoundError:
+        log.warning("no headlines_tone table: signs from tone_rel only")
     variants = default_variants()
     if args.only:
         unknown = sorted(set(args.only) - set(variants))

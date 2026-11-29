@@ -11,6 +11,11 @@ shocks:                                             # dossier §7.2
   min_articles: null
   cluster_days: 10
 tone_sign_threshold: 1.0                            # dossier §7.3, in standard deviations
+sign_fallback:                                      # QR2, decisions/quant/2026-11-29-finbert-sign.md
+  # When tone_rel is missing: FinBERT net tone (pos - neg) of the headlines of the shock day
+  # (date_utc, never later). 0.35 = 1 standard deviation of finbert_net on the headline days
+  # of the training period, as tone_sign_threshold is 1 standard deviation of tone_rel.
+  finbert_net_threshold: 0.35
 filters:                                            # dossier §7.4
   earnings_window_sessions: 1
   company_dominance_z_gap: 2.0
