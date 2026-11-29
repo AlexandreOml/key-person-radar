@@ -193,6 +193,9 @@ def main(argv: list[str] | None = None) -> int:
         scores_dir = data_dir() / "processed" / "scores"
         sens = pd.read_parquet(scores_dir / "sensitivity.parquet")
         value = pd.read_parquet(scores_dir / "value.parquet")
+    if sens.empty:
+        log.warning("no S-/S+ to publish (not enough signed events): scores table not written")
+        return 0
     scale = load_or_compute_scale(sens, args.recompute_scale, write=not use_fixtures())
     scores = build_scores(sens, value, mandates, companies, params, scale)
     log.info("scores: %d person-years, %d with fewer than 8 events (low confidence)",

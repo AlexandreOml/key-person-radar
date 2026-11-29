@@ -2,8 +2,10 @@
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from kpr.build.panel import (
+    SCALE_FLOOR,
     attention_z,
     build_panel,
     collapse_to_sessions,
@@ -86,3 +88,14 @@ def test_news_source_break_blanks_z_news_until_the_window_holds_the_new_source()
     d = person_daily(views, gdelt, "2023-09-01", "2024-04-30", ("2024-01-01",), 65)
     assert d.loc["2024-01-01":"2024-03-05", "z_news"].isna().all()
     assert d.loc["2023-12-31", "n_articles"] == 1 and d.loc["2024-01-02", "n_articles"] == 500
+
+
+def test_flat_reference_window_gives_a_finite_large_z():
+    """A constant reference window (std 0) used to give z = +inf."""
+    days = pd.date_range("2020-01-01", periods=80, freq="D")
+    counts = pd.Series(0.0, index=days)
+    counts.iloc[-1] = 3
+    z = attention_z(counts)
+    assert np.isfinite(z.dropna()).all()
+    assert z.iloc[-1] == pytest.approx(np.log1p(3) / SCALE_FLOOR)
+    assert z.iloc[-1] > 3

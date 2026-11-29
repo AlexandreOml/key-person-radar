@@ -44,20 +44,37 @@ Z90 = norm.ppf(0.95)  # 5th-95th percentile interval
 
 
 def window_profiles(frame: pd.DataFrame, feat_cols: list[str], years: list[int],
-                    window: int) -> pd.DataFrame:
+                    window: int, min_signed: int | None = None) -> pd.DataFrame:
     """Mean features per (person, company, year) over the events of [y - window + 1, y].
 
-    Also returns n_events and the person's own 10th / 90th tone percentiles on the window.
+    S- and S+ rest on the events with a measured tone ("signed" events, §3.1, §7.3), so:
+    - n_events counts the person's signed events in the window (it drives the shrinkage and
+      the "low confidence" badge), n_events_all every event;
+    - tone_q10 / tone_q90 are the person's own percentiles over signed events; a person
+      without any signed event gets the percentiles of all signed events of the window
+      (tone_source = "pooled") and, with n_events = 0, the peer-group value after shrinkage;
+    - with `min_signed` set, a year whose window holds fewer signed events gets no profile
+      at all: S- and S+ are not estimable there (logged). V passes None: it needs no tone.
     """
     rows = []
     for year in years:
         sel = frame[frame["j0"].dt.year.between(year - window + 1, year)]
+        signed = sel["tone_rel"].notna()
+        if min_signed is not None and int(signed.sum()) < max(min_signed, 1):
+            log.warning("window %d-%d: %d signed events of %d (minimum %d): no S-/S+",
+                        year - window + 1, year, int(signed.sum()), len(sel), min_signed)
+            continue
+        pooled = (sel.loc[signed, "tone_rel"].quantile([0.10, 0.90]).to_numpy()
+                  if signed.any() else np.array([np.nan, np.nan]))
         for (pid, cid), g in sel.groupby(["person_id", "company_id"]):
             row = g[feat_cols].mean(numeric_only=True)
             row["person_id"], row["company_id"], row["year"] = pid, cid, year
-            row["n_events"] = len(g)
-            row["tone_q10"] = g["tone_rel"].quantile(0.10)
-            row["tone_q90"] = g["tone_rel"].quantile(0.90)
+            tone = g["tone_rel"].dropna()
+            row["n_events"], row["n_events_all"] = len(tone), len(g)
+            own = len(tone) > 0
+            row["tone_q10"] = tone.quantile(0.10) if own else pooled[0]
+            row["tone_q90"] = tone.quantile(0.90) if own else pooled[1]
+            row["tone_source"] = "own" if own else "pooled"
             rows.append(row)
     return pd.DataFrame(rows).reset_index(drop=True)
 
@@ -230,7 +247,12 @@ def build_sensitivities(events: pd.DataFrame, features: pd.DataFrame, params: di
     model = model or load_predictive_model(feat_cols, train, "car_signed")
     years = sorted(frame["j0"].dt.year.unique().tolist())
     window = params["scores"]["window_years"]
-    profiles = window_profiles(frame, feat_cols, years, window)
+    profiles = window_profiles(frame, feat_cols, years, window,
+                               params["scores"].get("min_signed_events", 1))
+    if profiles.empty:
+        log.warning("S- and S+ are not estimable: no window has enough signed events "
+                    "(%d events, %d with a tone)", len(frame), int(frame["tone_rel"].notna().sum()))
+        return pd.DataFrame()
     n_boot = params["scores"]["bootstrap_samples"] if n_boot is None else n_boot
     a = method_a(model, profiles, feat_cols, params, train[feat_cols], train["car_signed"],
                  n_boot)

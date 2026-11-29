@@ -1,9 +1,11 @@
-"""How many shocks each set of detection thresholds gives, without changing the defaults.
+"""How many shocks each set of detection thresholds gives.
 
 Owner: quant session. Requested by the user on 2026-11-29 after the first real run (26 shocks,
-15 usable with the defaults of dossier §7.2): the events pipeline is re-run for a few relaxed
-threshold sets and only counts are reported (funnel of §7.4, splits of §9.5, regions,
-concentration on one person). No CAR is read, so the test split stays closed.
+15 usable with the news-confirmed rule of dossier §7.2). Since then the main sample is
+attention-only (quant.yaml) and the news-confirmed rule a robustness variant; both funnels come
+from this scan. The events pipeline is re-run for each threshold set and only counts are
+reported (funnel of §7.4, splits of §9.5, regions, concentration on one person). No CAR is
+read, so the test split stays closed.
 
 ``z_news_min: None`` drops the news-spike condition and ``min_articles: None`` the article
 count (see ``events.detect_shocks``).
@@ -29,13 +31,14 @@ log = get_logger(__name__)
 
 TABLE_NAMES = ("panel", "prices", "market", "earnings", "wiki_views", "gdelt_daily")
 
-# name -> (z_wiki_min, z_news_min, min_articles); "default" is quant.yaml.
+# name -> (z_wiki_min, z_news_min, min_articles); "attention_only" is quant.yaml (main sample),
+# "news_confirmed" the dossier's rule (robustness.news_confirmed).
 VARIANTS: dict[str, tuple[float, float | None, int | None]] = {
-    "default": (3.0, 2.0, 3),
+    "attention_only": (3.0, None, None),
+    "news_confirmed": (3.0, 2.0, 3),
     "news_1.5_art_2": (3.0, 1.5, 2),
     "news_1.5_art_1": (3.0, 1.5, 1),
     "art_1_only": (3.0, None, 1),
-    "no_news": (3.0, None, None),
     "wiki_2.5_news_1.5_art_2": (2.5, 1.5, 2),
     "wiki_4_no_news": (4.0, None, None),
 }
