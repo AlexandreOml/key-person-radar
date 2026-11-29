@@ -396,8 +396,21 @@ def birth_dates(session, qids: list[str]) -> dict[str, tuple[str, str]]:
     return out
 
 
+# Letters that NFKD does not split into a base letter and an accent ("sørensen" -> "sorensen").
+_NO_DECOMPOSITION = str.maketrans({"ø": "o", "Ø": "O", "æ": "ae", "Æ": "AE", "ß": "ss",
+                                   "ł": "l", "Ł": "L", "đ": "d", "Đ": "D", "œ": "oe"})
+
+# Usual names the press uses that Wikidata does not list as English aliases.
+EXTRA_ALIASES = {
+    "ulf_mark_schneider": ["Mark Schneider"],
+    "alex_karp": ["Alex Karp"],
+    "alfred_kelly": ["Al Kelly", "Alfred Kelly"],
+}
+
+
 def _ascii(text: str) -> str:
-    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    text = unicodedata.normalize("NFKD", text.translate(_NO_DECOMPOSITION))
+    return text.encode("ascii", "ignore").decode()
 
 
 def aliases_for(label: str, extra: list[str]) -> list[str]:
@@ -407,7 +420,9 @@ def aliases_for(label: str, extra: list[str]) -> list[str]:
     quotes or titles. This drops nicknames ("tim apple", "the zuck"), birth names and stage
     names ("dj d-sol") that would match unrelated articles.
     """
-    family = _ascii(label).lower().split()[-1] if label.split() else ""
+    words = [w for w in _ascii(label).lower().replace(",", " ").split()
+             if w not in ("jr.", "jr", "sr.", "sr", "ii", "iii")]
+    family = words[-1] if words else ""  # "Alfred F. Kelly Jr." -> "kelly"
     out: list[str] = []
     for n in [label, *extra]:
         for v in (n.lower().strip(), _ascii(n).lower().strip()):
@@ -494,13 +509,15 @@ def main(argv: list[str] | None = None) -> int:
             if r.enwiki:
                 problems.append(f"- `{r.person_id}`: English page `{r.enwiki}` not found")
             pages = {"en": r.enwiki} if r.enwiki else {}
-            aliases = aliases_for(r.enwiki.replace("_", " ") if r.enwiki else name, [])
+            aliases = aliases_for(r.enwiki.replace("_", " ") if r.enwiki else name,
+                                  EXTRA_ALIASES.get(r.person_id, []))
         else:
             pages = {"en": info["sitelinks"]["en"]} if "en" in info["sitelinks"] else {}
             for lang in c["wiki_pages"]:
                 if lang != "en" and lang in info["sitelinks"]:
                     pages[lang] = info["sitelinks"][lang]
-            aliases = aliases_for(info["label"] or name, info["aliases"])
+            aliases = aliases_for(info["label"] or name,
+                                  [*EXTRA_ALIASES.get(r.person_id, []), *info["aliases"]])
         status = cmp.loc[r.Index, "status"]
         born = births.get(info["qid"]) if info else None
         entry = {

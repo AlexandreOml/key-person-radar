@@ -48,3 +48,22 @@ def test_mandates_from_persons_parses_open_mandates():
          "end": None, "founder": True},
     ])
     assert pd.isna(df.loc[0, "end"]) and bool(df.loc[0, "founder"])
+
+
+def test_aliases_have_clean_ascii_forms_and_usual_press_names():
+    """Aliases feed GDELT queries and quant's name matching (natural experiments)."""
+    by_id = {}
+    for p in load_persons():
+        aliases = p.get("aliases") or []
+        by_id[p["person_id"]] = aliases
+        for a in aliases:
+            assert a == a.lower(), (p["person_id"], a)
+        # every non-ASCII alias has a properly folded ASCII twin ("sørensen" -> "sorensen")
+        for a in aliases:
+            if not a.isascii():
+                assert any(b.isascii() and len(b) >= len(a) - 1 for b in aliases), (
+                    p["person_id"], aliases)
+    assert "mark schneider" in by_id["ulf_mark_schneider"]
+    assert "alex karp" in by_id["alex_karp"]
+    assert "al kelly" in by_id["alfred_kelly"]
+    assert "lars fruergaard jorgensen" in by_id["lars_fruergaard_jorgensen"]
