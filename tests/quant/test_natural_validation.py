@@ -98,10 +98,26 @@ def test_validation_on_fixtures_beats_the_naive_score(fx, candidates):
     table, summary = ne.validate_scores(candidates, fx["prices"], fx["market"], fx["scores"],
                                         fx["wiki_views"], universe={}, person_ids={})
     assert (table["score_source"] == "same_company").all()
-    assert list(summary.index) == ["v_pct", "s_minus", "s_plus", "naive_views"]
-    v = summary.loc["v_pct"]
+    scores_order = ["v_pct", "s_minus", "s_plus", "naive_views"]
+    assert list(summary.index) == [(s, c) for s in ("clean", "all") for c in scores_order]
+    assert not table["used_for_calibration"].any()  # no wanted_by_company column here
+    v = summary.loc[("clean", "v_pct")]
     assert v["n"] >= 20 and v["spearman"] > 0 and v["lo"] > 0
     assert v["vs_naive"] > 0
+    pd.testing.assert_series_equal(v, summary.loc[("all", "v_pct")], check_names=False)
+
+
+def test_calibration_departures_are_reported_apart(fx, candidates):
+    """Unwanted departures up to the end of training calibrate lambda (ml, dossier §10.4)."""
+    cands = candidates.assign(wanted_by_company=[i % 2 == 0 for i in range(len(candidates))])
+    table, summary = ne.validate_scores(cands, fx["prices"], fx["market"], fx["scores"],
+                                        fx["wiki_views"], universe={}, person_ids={},
+                                        calibration_end="2021-06-30")
+    expected = ~table["wanted_by_company"] & (table["date"] <= pd.Timestamp("2021-06-30"))
+    assert table["used_for_calibration"].equals(expected) and expected.any()
+    n_clean = int(table.loc[~expected, ["v_pct", "abs_car"]].dropna().shape[0])
+    assert summary.loc[("clean", "v_pct"), "n"] == n_clean
+    assert summary.loc[("all", "v_pct"), "n"] > n_clean
 
 
 def test_main_on_fixtures(monkeypatch, tmp_path, capsys):
@@ -120,6 +136,7 @@ def test_missing_s_scores_are_skipped(fx, candidates):
                                         fx["wiki_views"], universe={}, person_ids={})
     assert table[["s_minus", "s_plus"]].isna().all().all()
     for col in ("s_minus", "s_plus"):
-        assert summary.loc[col, "n"] == 0 and np.isnan(summary.loc[col, "spearman"])
-        assert np.isnan(summary.loc[col, "vs_naive"])
-    assert summary.loc["v_pct", "n"] >= 20 and summary.loc["v_pct", "spearman"] > 0
+        row = summary.loc[("clean", col)]
+        assert row["n"] == 0 and np.isnan(row["spearman"]) and np.isnan(row["vs_naive"])
+    v = summary.loc[("clean", "v_pct")]
+    assert v["n"] >= 20 and v["spearman"] > 0

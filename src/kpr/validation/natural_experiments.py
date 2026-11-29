@@ -212,11 +212,18 @@ def bootstrap_rho_difference(score: pd.Series, naive: pd.Series, y: pd.Series,
 def validate_scores(candidates: pd.DataFrame, prices: pd.DataFrame, market: pd.DataFrame,
                     scores: pd.DataFrame, wiki_views: pd.DataFrame, *, universe=None,
                     person_ids: Mapping[str, str] | None = None,
-                    target: str = "car_0_2") -> tuple[pd.DataFrame, pd.DataFrame]:
+                    target: str = "car_0_2",
+                    calibration_end: str | pd.Timestamp | None = None,
+                    ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Per-candidate table and summary of the ex ante validation (§11.2, steps 2-5).
 
     The target is the magnitude |CAR|: an influence score predicts that the price moves a
     lot, not in which direction.
+
+    The ml session calibrates the scale lambda of V on the unwanted departures dated up to the
+    end of the training split (dossier §10.4, ``kpr.scores.value.calibration_events``). Those
+    candidates are flagged ``used_for_calibration`` and the summary has two samples: "clean"
+    (the others, the validation proper) and "all".
     """
     cands = attach_person_ids(candidates, person_ids if person_ids is not None
                               else load_person_ids())
@@ -224,18 +231,27 @@ def validate_scores(candidates: pd.DataFrame, prices: pd.DataFrame, market: pd.D
     table = table.merge(ex_ante_scores(table, scores), on="event_id", how="left")
     table["naive_views"] = table["event_id"].map(naive_score(table, wiki_views))
     table["abs_car"] = table[target].abs()
+    if calibration_end is None:
+        from kpr.build.events import load_params  # local: events imports this module
+
+        calibration_end = load_params()["splits"]["train"][1]
+    end = pd.Timestamp(calibration_end)
+    unwanted = (~table["wanted_by_company"].astype(bool) if "wanted_by_company" in table
+                else pd.Series(False, index=table.index))
+    table["used_for_calibration"] = unwanted & (table["date"] <= end)
 
     rows = []
-    for col in (*SCORE_COLUMNS, "naive_views"):
-        rho, lo, hi = bootstrap_spearman(table[col], table["abs_car"])
-        row = {"score": col, "n": int(table[[col, "abs_car"]].dropna().shape[0]),
-               "spearman": rho, "lo": lo, "hi": hi}
-        if col != "naive_views":
-            d, dlo, dhi = bootstrap_rho_difference(table[col], table["naive_views"],
-                                                   table["abs_car"])
-            row.update(vs_naive=d, vs_naive_lo=dlo, vs_naive_hi=dhi)
-        rows.append(row)
-    return table, pd.DataFrame(rows).set_index("score")
+    for sample, t in (("clean", table[~table["used_for_calibration"]]), ("all", table)):
+        for col in (*SCORE_COLUMNS, "naive_views"):
+            rho, lo, hi = bootstrap_spearman(t[col], t["abs_car"])
+            row = {"sample": sample, "score": col,
+                   "n": int(t[[col, "abs_car"]].dropna().shape[0]),
+                   "spearman": rho, "lo": lo, "hi": hi}
+            if col != "naive_views":
+                d, dlo, dhi = bootstrap_rho_difference(t[col], t["naive_views"], t["abs_car"])
+                row.update(vs_naive=d, vs_naive_lo=dlo, vs_naive_hi=dhi)
+            rows.append(row)
+    return table, pd.DataFrame(rows).set_index(["sample", "score"])
 
 
 def main(argv: list[str] | None = None) -> int:
