@@ -230,13 +230,18 @@ def natural_experiment_rows(candidates: pd.DataFrame, cars: pd.DataFrame | None,
 
 
 def m12_run_date(decisions_dir: Path | None = None) -> str | None:
-    """Date of the decisions/ml/ entry of task M12 (single test run), if any."""
+    """Date of the decisions/ml/ entry of task M12 (single test run), if any.
+
+    Only an entry named after the run counts (``m12`` or ``test`` in the file name): other
+    ml entries mention M12 only to say it has not run yet.
+    """
     decisions_dir = decisions_dir or REPO_ROOT / "decisions" / "ml"
     dates = []
     for path in sorted(decisions_dir.glob("*.md")):
-        text = path.read_text(encoding="utf-8", errors="ignore")
-        found = re.match(r"(\d{4}-\d{2}-\d{2})", path.name)
-        if found and re.search(r"\bM12\b", text):
+        found = re.match(r"(\d{4}-\d{2}-\d{2})-(.*)\.md$", path.name)
+        if not found or not re.search(r"m12|test", found.group(2), re.IGNORECASE):
+            continue
+        if re.search(r"\bM12\b", path.read_text(encoding="utf-8", errors="ignore")):
             dates.append(found.group(1))
     return dates[-1] if dates else None
 

@@ -108,8 +108,10 @@ def test_comparability_uses_last_vix_before_j0():
 
 def test_m12_run_date(tmp_path):
     assert F.m12_run_date(tmp_path) is None
-    (tmp_path / "2026-12-01-other.md").write_text("M7 tuning", encoding="utf-8")
+    (tmp_path / "2026-12-01-scores.md").write_text("M12 not run yet", encoding="utf-8")
+    assert F.m12_run_date(tmp_path) is None  # a mention is not the run
     (tmp_path / "2026-12-20-final-test.md").write_text("Task M12: test run", encoding="utf-8")
+    (tmp_path / "2026-12-25-explain.md").write_text("after M12, SHAP on test", encoding="utf-8")
     assert F.m12_run_date(tmp_path) == "2026-12-20"
 
 
