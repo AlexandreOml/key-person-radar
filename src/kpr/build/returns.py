@@ -288,6 +288,31 @@ def compute_cars(
 
 # ---- Fama-French factors -----------------------------------------------------------------------
 
+# Region of the Fama-French factors that go with each market index (universe.yaml).
+INDEX_REGION = {"^GSPC": "US", "^STOXX": "EU"}
+
+
+def ff3_factors_for(ff_factors: pd.DataFrame,
+                    region_of: Callable[[str], str | None]) -> Callable[[str], pd.DataFrame]:
+    """`factors_for(company_id)` for ``compute_cars`` from the frozen `ff_factors` table.
+
+    `region_of(company_id)` gives "US" or "EU". A company without a region, or a region
+    without factors, raises KeyError, which ``compute_cars`` turns into a missing CAR with
+    no estimation days: the event is excluded in that variant (``short_history``), never
+    fitted on the wrong factors.
+    """
+    by_region = {r: g.set_index("date")[list(FF3_COLUMNS)].sort_index()
+                 for r, g in ff_factors.groupby("region")}
+
+    def factors_for(company_id: str) -> pd.DataFrame:
+        region = region_of(company_id)
+        if region not in by_region:
+            raise KeyError(f"no Fama-French factors for {company_id!r} (region {region!r})")
+        return by_region[region]
+
+    return factors_for
+
+
 def read_ff3_csv(path: str | Path) -> pd.DataFrame:
     """Parse a daily 3-factor CSV from the Kenneth French data library.
 

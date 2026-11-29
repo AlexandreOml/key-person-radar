@@ -10,7 +10,8 @@ Variants of the events pipeline (built from config/params/quant.yaml):
 
 - shock threshold z_wiki: `robustness.z_wiki_min` (2.5 and 4 besides the reference 3);
 - reaction window: `returns.robustness_windows` ([0, 1], [0, 5], [-1, 1] instead of [0, 2]);
-- abnormal return model: market-adjusted, Fama-French 3 (only when factors are given);
+- abnormal return model: market-adjusted, Fama-French 3 (factors of the company's region,
+  US or Developed Europe, from the `ff_factors` table; skipped when the table is missing);
 - earnings filter: `robustness.earnings_window_sessions` (0, 2 besides 1) and no filter.
 
 The variants of §11.4 that change the scores rather than the events (tone source, score
@@ -92,10 +93,14 @@ def default_variants(params: Mapping | None = None) -> dict[str, dict]:
 
 def run_variant(tables: Mapping[str, pd.DataFrame], overrides: Mapping, *, universe=None,
                 candidates: pd.DataFrame | None = None, factors_for=None) -> pd.DataFrame:
-    """The finalized events table under one set of parameter overrides."""
+    """The finalized events table under one set of parameter overrides.
+
+    The FF3 factors come from `factors_for`, else from `tables["ff_factors"]` if present.
+    """
     params = E.load_params(overrides)
     raw = E.build_events(**{n: tables[n] for n in TABLE_NAMES}, universe=universe,
-                         params=params, factors_for=factors_for)
+                         params=params, factors_for=factors_for,
+                         ff_factors=tables.get("ff_factors"))
     candidates = ne.load_candidates() if candidates is None else candidates
     return E.finalize(raw, candidates, params)
 
@@ -111,9 +116,8 @@ def run_all(tables: Mapping[str, pd.DataFrame], *, variants: Mapping[str, Mappin
     rows, scores = [], {}
     for name, overrides in variants.items():
         model = overrides.get("returns", {}).get("model")
-        if model == "ff3" and factors_for is None:
-            log.warning("variant %s skipped: no Fama-French factors (contract request open)",
-                        name)
+        if model == "ff3" and factors_for is None and tables.get("ff_factors") is None:
+            log.warning("variant %s skipped: no ff_factors table (data task D14)", name)
             rows.append({"variant": name, "note": "skipped: no FF3 factors"})
             continue
         events = run_variant(tables, overrides, universe=universe, candidates=candidates,
@@ -152,6 +156,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     tables = {n: read_table(n) for n in TABLE_NAMES}
+    try:
+        tables["ff_factors"] = read_table("ff_factors")
+    except FileNotFoundError:
+        log.warning("no ff_factors table yet (data task D14): the ff3 variant is skipped")
     variants = default_variants()
     if args.only:
         unknown = sorted(set(args.only) - set(variants))
