@@ -25,8 +25,15 @@ Pipeline (``build_events``):
 fixtures and robustness runs with ``--set key=value``).
 
 The attention z-score of §7.1 compares log(1 + views) with the 60 days ending 6 days before
-(a 5-day gap): ``attention_z``. The panel already carries z_wiki and z_news (data session);
-``attention_z`` is used for company pages and for robustness runs.
+(a 5-day gap): ``attention_z``, which is the data session's ``kpr.build.panel.attention_z``
+(at least 30 days present, same handling of a flat window), so that the company-page z of
+the company-dominance filter is computed exactly like the person's z_wiki of the panel.
+
+UTC shock day: the panel has one row per trading session; when several UTC days fall on one
+session (a weekend before Monday, a holiday), the row carries the attention of the day with
+the largest z_wiki (data session, D11). ``utc_shock_days`` applies the same rule to give
+each event its real UTC day, so that date_utc, event_id, tone_neg_share, the company-page z
+and the headlines of D12 refer to the day of the shock, not to the following Monday.
 """
 
 from __future__ import annotations
@@ -42,6 +49,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from kpr.build import panel as P
 from kpr.build import returns as R
 from kpr.build import splits
 from kpr.schemas import TABLES, validate
@@ -56,8 +64,8 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 EXCLUSION_REASONS = ("missing_returns", "short_history", "earnings", "company_dominant",
                      "extreme_market")
 CAR_WINDOWS: dict[str, tuple[int, int]] = dict(R.DEFAULT_WINDOWS)
-# Minimum number of reference days for a z-score (out of the 60-day window).
-Z_MIN_PERIODS = 20
+# Minimum number of reference days for a z-score (out of the 60-day window), as in the panel.
+Z_MIN_PERIODS = 30
 
 
 # ---- parameters ------------------------------------------------------------------------------
@@ -81,18 +89,15 @@ def load_params(overrides: Mapping | None = None) -> dict:
 # ---- attention z-score and detection ----------------------------------------------------------
 
 def attention_z(values: pd.Series, window: int = 60, gap: int = 5,
-                min_periods: int = Z_MIN_PERIODS, log_scale: bool = True) -> pd.Series:
-    """z-score of each day against the `window` days ending `gap` + 1 days before (§7.1).
+                min_periods: int = Z_MIN_PERIODS) -> pd.Series:
+    """z-score of log(1 + x) against the `window` days ending `gap` + 1 days before (§7.1).
 
-    `values` is one daily series sorted by date. With window=60 and gap=5 the reference of
-    day t is t-65 .. t-6. Missing days stay missing; a flat reference gives NaN.
+    Delegates to the panel's ``kpr.build.panel.attention_z`` so that both sessions share one
+    definition. With window=60 and gap=5 the reference of day t is t-65 .. t-6; a series
+    indexed by date is put on a daily grid first, so missing days count as missing. A flat
+    reference window is handled as in the panel.
     """
-    x = values.astype(float)
-    if log_scale:
-        x = np.log1p(x)
-    ref = x.shift(gap + 1).rolling(window, min_periods=min_periods)
-    sd = ref.std()
-    return (x - ref.mean()) / sd.where(sd > 0)
+    return P.attention_z(values, window=window, gap=gap, min_obs=min_periods)
 
 
 def first_of_clusters(dates: pd.Series, cluster_days: int) -> pd.Series:
@@ -232,6 +237,50 @@ def _earnings_flags(events: pd.DataFrame, earnings: pd.DataFrame, markets: Marke
     return out
 
 
+def utc_shock_days(events: pd.DataFrame, wiki_views: pd.DataFrame, markets: Markets,
+                   params: Mapping) -> pd.Series:
+    """Real UTC day of each shock detected on a panel session (rule of the panel, D11).
+
+    The UTC days of a session are the days after the previous session up to the session
+    itself (dossier §6.5). Among them, the shock day is the one with the largest z_wiki of
+    the person's page; on a tie (or with no z at all), the session day itself, as in
+    ``kpr.build.panel.collapse_to_sessions``. Events whose date is not a session of their
+    company are left unchanged.
+    """
+    att = params["attention"]
+    out = pd.to_datetime(events["date_utc"]).copy()
+    pages = wiki_views[wiki_views["page_id"].isin(set(events["person_id"]))]
+    series = {pid: g.set_index("date")["views_total"].sort_index()
+              for pid, g in pages.groupby("page_id")}
+    zs: dict[str, pd.Series] = {}
+    mismatched = 0
+    for i, ev in events.iterrows():
+        session = pd.Timestamp(ev["date_utc"])
+        sessions = markets.sessions(ev["company_id"])
+        pos = sessions.searchsorted(session)
+        if pos >= len(sessions) or sessions[pos] != session:
+            continue
+        first = sessions[pos - 1] + pd.Timedelta(days=1) if pos else session
+        days = pd.date_range(first, session, freq="D")
+        if len(days) == 1 or ev["person_id"] not in series:
+            continue
+        if ev["person_id"] not in zs:
+            zs[ev["person_id"]] = attention_z(series[ev["person_id"]], att["window_days"],
+                                              att["gap_days"])
+        z = zs[ev["person_id"]].reindex(days).fillna(-np.inf)
+        best = z.index[z.to_numpy() == z.max()][-1]
+        out.loc[i] = best
+        if np.isfinite(z[best]) and not np.isclose(z[best], ev["z_wiki"], equal_nan=True):
+            mismatched += 1
+    if mismatched:
+        log.warning("%d shocks: recomputed z_wiki of the UTC day differs from the panel's",
+                    mismatched)
+    moved = int((out != pd.to_datetime(events["date_utc"])).sum())
+    if moved:
+        log.info("%d shocks dated on a non-trading UTC day (weekend or holiday)", moved)
+    return out
+
+
 def _company_z(events: pd.DataFrame, wiki_views: pd.DataFrame, params: Mapping) -> pd.Series:
     """Attention z-score of the company page on the shock day (NaN if no page)."""
     att = params["attention"]
@@ -289,6 +338,9 @@ def build_events(
     ev = detect_shocks(panel, params)
     if ev.empty:
         log.warning("no shock detected")
+    markets = Markets(prices, market, universe)
+    # Panel rows are sessions: date each shock on its real UTC day (weekends, holidays).
+    ev["date_utc"] = utc_shock_days(ev, wiki_views, markets, params).to_numpy()
     ev["event_id"] = ev["person_id"] + "-" + pd.to_datetime(ev["date_utc"]).dt.strftime("%Y%m%d")
 
     neg = gdelt_daily.set_index(["person_id", "date"])["tone_neg_share"]
@@ -296,7 +348,6 @@ def build_events(
     ev["tone_neg_share"] = neg.reindex(keys).to_numpy()
     ev["sign"] = sign_of(ev["tone_rel"], params["tone_sign_threshold"]).to_numpy()
 
-    markets = Markets(prices, market, universe)
     ev["j0"] = pd.to_datetime(pd.Series(
         [markets.j0(c, d) for c, d in zip(ev["company_id"], ev["date_utc"], strict=True)],
         index=ev.index, dtype="datetime64[ns]"))
