@@ -6,7 +6,8 @@ Owner: ml session. Task M10 in PARALLEL_SESSIONS.md §7. Dossier §3.5, §3.6, �
    arrest, personal scandal) from config/natural_experiments.csv, dated up to the end of
    the training period. Later ones stay for the validation of task Q10 (§10.4: "on sépare
    la liste en deux, par date"). Each is matched to its event in the events table.
-2. lambda = mean |actual CAR| / mean |predicted CAR| over those departures (§3.5).
+2. lambda = mean |actual CAR| / mean predicted |CAR| over those departures (§3.5), the
+   prediction coming from the best model of the absolute target, which serves V (§9.1).
 3. Departure shock: the mean z_wiki, tone and specificity of the calibration departures.
    V_p,y = lambda x |model prediction for that shock on p's profile of year y|, in %.
 4. Interval: 5th-95th percentiles over draws that combine a bootstrap refit of the model
@@ -150,7 +151,7 @@ def build_values(events: pd.DataFrame, features: pd.DataFrame, params: dict,
     feat_cols = [c for c in features.columns if c != "event_id"]
     frame = modelling_frame(events, features, splits)
     train = modelling_frame(events, features, ("train",)).dropna(subset=["car_abs"])
-    model = model or load_predictive_model(feat_cols, train, "car_signed")
+    model = model or load_predictive_model(feat_cols, train, "car_abs")  # §9.1: |CAR| serves V
     years = sorted(frame["j0"].dt.year.unique().tolist())
     profiles = window_profiles(frame, feat_cols, years, params["scores"]["window_years"])
     quant = yaml.safe_load((CONFIG_DIR / "params" / "quant.yaml").read_text(encoding="utf-8"))
@@ -158,7 +159,7 @@ def build_values(events: pd.DataFrame, features: pd.DataFrame, params: dict,
     sc = params["scores"]
     n_model_boot = sc["bootstrap_samples"] if n_model_boot is None else n_model_boot
     out = departure_value(model, profiles, calib, features, feat_cols, train[feat_cols],
-                          train["car_signed"], n_model_boot,
+                          train["car_abs"], n_model_boot,
                           sc["value_bootstrap_samples"] if n_model_boot else 0,
                           params["standard_shock"]["z_wiki"])
     out = out.merge(mean_market_cap(tables["prices"]), on=["company_id", "year"], how="left")
