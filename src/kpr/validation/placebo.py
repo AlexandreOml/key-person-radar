@@ -140,8 +140,16 @@ def wrong_company(events: pd.DataFrame, companies: list[str], sectors: Mapping[s
 
 def unrelated_people(unrelated_panel: pd.DataFrame, companies: list[str],
                      rng: np.random.Generator, params: Mapping) -> pd.DataFrame:
-    """Shocks of unrelated persons (§7.2 rule on their panel) put on random companies."""
+    """Shocks of unrelated persons (§7.2 rule on their panel) put on random companies.
+
+    Only shocks dated in the train and validation periods are kept, like the other placebos:
+    the test split stays closed (§9.5).
+    """
     shocks = E.detect_shocks(unrelated_panel, params)
+    sp = params["splits"]
+    open_period = shocks["date_utc"].between(pd.Timestamp(sp["train"][0]),
+                                             pd.Timestamp(sp["validation"][1]))
+    shocks = shocks[open_period].reset_index(drop=True)
     shocks["sign"] = E.sign_of(shocks["tone_rel"], params["tone_sign_threshold"]).to_numpy()
     shocks["company_id"] = [companies[i] for i in rng.integers(len(companies), size=len(shocks))]
     shocks["event_id"] = (shocks["person_id"] + "-" + shocks["date_utc"].dt.strftime("%Y%m%d")

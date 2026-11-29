@@ -113,6 +113,18 @@ def test_unrelated_people(fx):
     assert "unrelated_people" in set(full["placebo"])
 
 
+def test_unrelated_people_stay_out_of_the_test_period(fx):
+    """Fixture dates are 2020-2021: move the test split onto 2021 to check the cut."""
+    celeb = fx["panel"][fx["panel"].person_id == "p_alpha"].assign(person_id="celeb_1")
+    params = P.E.load_params({"splits": {"validation": ["2020-07-01", "2020-12-31"],
+                                         "test": ["2021-01-01", "2021-12-31"]}})
+    every = P.E.detect_shocks(celeb, params)
+    assert (every.date_utc.dt.year == 2021).any()
+    out = P.unrelated_people(celeb, ["FAKE2"], np.random.default_rng(0), params)
+    assert len(out) and (out.date_utc <= pd.Timestamp("2020-12-31")).all()
+    assert len(out) == int((every.date_utc <= pd.Timestamp("2020-12-31")).sum())
+
+
 def test_main_writes_only_with_out_dir(monkeypatch, tmp_path, capsys):
     monkeypatch.setenv("KPR_USE_FIXTURES", "1")
     assert P.main([]) == 0
