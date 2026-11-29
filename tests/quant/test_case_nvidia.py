@@ -95,3 +95,19 @@ def test_main(monkeypatch, tmp_path, capsys):
     assert "# Case study" in capsys.readouterr().out
     assert json.loads((tmp_path / "case_nvidia.json").read_text())["company"] == "FAKE1"
     assert (tmp_path / "case_nvidia.md").exists()
+
+
+def test_missing_s_scores_give_no_verdict(fx):
+    """Contract #60: without S- / S+ the case reports V and says the verdict is not computable."""
+    scores = fx["scores"].copy()
+    scores[["s_minus_raw", "s_plus_raw", "s_minus", "s_plus"]] = np.nan
+    m = C.model_expectation(scores, "p_alpha", "FAKE1", 2020)
+    assert m["expected_abs_car"] is None and m["s_minus"] is None and m["v_pct"] is not None
+    assert C.verdict(-0.06, None).startswith("not computable")
+    assert C.verdict(-0.06, float("nan")).startswith("not computable")
+    out = C.run_case(fx["wiki_views"], fx["prices"], fx["market"], scores, fx["earnings"],
+                     universe={}, **CASE)
+    json.dumps(out)
+    text = C.report(out)
+    assert "S- not estimable yet" in text and "Expected |CAR| for a negative shock: not" in text
+    assert "not computable" in out["verdict"]
