@@ -106,7 +106,8 @@ def model_expectation(scores: pd.DataFrame, person: str, company: str, year: int
     """End-of-`year` scores and the CAR magnitude they imply for a shock of `sign`.
 
     s_minus_raw / s_plus_raw are sensitivities "in % of CAR" (§10.6): the expected
-    magnitude of the reaction to a typical negative / positive shock.
+    magnitude of the reaction to a typical negative / positive shock. They are missing while
+    no event of the person-year has a sign (contract #60): expected_abs_car is then None.
     """
     row = scores[(scores["person_id"] == person) & (scores["company_id"] == company)
                  & (scores["year"] == year)]
@@ -117,13 +118,16 @@ def model_expectation(scores: pd.DataFrame, person: str, company: str, year: int
     keep = ["s_minus", "s_plus", "s_minus_lo", "s_minus_hi", "s_plus_lo", "s_plus_hi",
             "v_pct", "v_lo", "v_hi", "s_minus_raw", "s_plus_raw", "n_events"]
     out = {k: (float(r[k]) if pd.notna(r[k]) else None) for k in keep}
-    out.update(year=year, sign=sign, expected_abs_car=float(raw) / 100.0)
+    expected = float(raw) / 100.0 if pd.notna(raw) else None
+    out.update(year=year, sign=sign, expected_abs_car=expected)
     return out
 
 
-def verdict(actual_car: float, expected_abs_car: float,
+def verdict(actual_car: float, expected_abs_car: float | None,
             band: tuple[float, float] = CONSISTENT_BAND) -> str:
     """consistent / underestimated / overestimated from |actual| / expected."""
+    if expected_abs_car is None or not np.isfinite(expected_abs_car):
+        return "not computable: S- / S+ not estimable yet (no signed event)"
     if not np.isfinite(actual_car) or not expected_abs_car:
         return "not computable"
     ratio = abs(actual_car) / expected_abs_car
@@ -150,9 +154,14 @@ def _markdown_table(df: pd.DataFrame) -> str:
     return "\n".join(lines)
 
 
+def _score(value, fmt: str = "{}") -> str:
+    return "not estimable yet" if value is None else fmt.format(value)
+
+
 def report(case: Mapping) -> str:
     """Markdown summary of the case for the report and the app."""
     cars = pd.DataFrame(case["cars"]).T
+    m = case["model"]
     lines = [
         f"# Case study: {case['company']} / {case['person']} ({case['date']})",
         "",
@@ -170,10 +179,10 @@ def report(case: Mapping) -> str:
         "",
         "## Model",
         "",
-        f"- Scores at the end of {case['model']['year']}: S- {case['model']['s_minus']}, "
-        f"S+ {case['model']['s_plus']}, V {case['model']['v_pct']} %",
-        f"- Expected |CAR| for a {case['model']['sign']} shock: "
-        f"{case['model']['expected_abs_car']:.2%}",
+        f"- Scores at the end of {m['year']}: S- {_score(m['s_minus'])}, "
+        f"S+ {_score(m['s_plus'])}, V {_score(m['v_pct'], '{} %')}",
+        f"- Expected |CAR| for a {m['sign']} shock: "
+        f"{_score(m['expected_abs_car'], '{:.2%}')}",
         f"- Verdict: **{case['verdict']}**",
         "",
         "A single case is an illustration, not a statistical test (dossier §11.6).",

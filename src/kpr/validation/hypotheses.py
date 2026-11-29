@@ -16,6 +16,11 @@ Every test reads the frozen `scores` table (ml session, task M10). Persons are c
 their mean over the years they are scored, so a person with ten years does not count ten
 times. Scores: raw sensitivities (s_minus_raw, s_plus_raw) for H2, published scores
 (s_minus, s_plus, v_pct) for H3 to H5.
+
+S- and S+ may be missing (contract #60: not estimable while no event of the person-year has
+a sign). Every test then uses the scored values only: means skip them, H2 keeps persons with
+both, H4 pairs and successions use scored years, H5 says "not estimable" instead of
+comparing missing intervals. V is unaffected.
 """
 
 from __future__ import annotations
@@ -127,7 +132,7 @@ def h4_stability(scores: pd.DataFrame, mandates: pd.DataFrame) -> pd.DataFrame:
         ordinary = (pairs["next"] - pairs[col]).abs()
         jumps = []
         for s in succ.itertuples(index=False):
-            co = scores[scores["company_id"] == s.company_id]
+            co = scores[(scores["company_id"] == s.company_id) & scores[col].notna()]
             before = co[(co["person_id"] == s.outgoing) & (co["year"] < s.year)]
             after = co[(co["person_id"] == s.incoming) & (co["year"] >= s.year)]
             if len(before) and len(after):
@@ -163,8 +168,9 @@ def h5_compare(scores: pd.DataFrame, persons: Sequence[str] = H5_PERSONS,
     rb = sb[sb["year"] == year].iloc[0]
     rows = []
     for col, (lo, hi) in INTERVALS.items():
-        overlap = not (ra[lo] > rb[hi] or rb[lo] > ra[hi])
-        if overlap:
+        if pd.isna([ra[col], ra[lo], ra[hi], rb[col], rb[lo], rb[hi]]).any():
+            overlap, verdict = None, "not estimable (score or interval missing)"
+        elif overlap := not (ra[lo] > rb[hi] or rb[lo] > ra[hi]):
             verdict = "intervals overlap: no conclusion"
         else:
             verdict = f"{a if ra[col] > rb[col] else b} higher (intervals disjoint)"

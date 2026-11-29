@@ -100,3 +100,34 @@ def test_main(monkeypatch, tmp_path, capsys):
     assert {p.name for p in tmp_path.iterdir()} == {
         "hypotheses_h2.csv", "hypotheses_h3.csv", "hypotheses_h4.csv", "hypotheses_h5.csv"}
     assert H.main([]) == 0  # default H5 persons are not in the fixtures: skipped, no crash
+
+
+def test_missing_s_scores_are_skipped(fx):
+    """Contract #60: S- / S+ missing on some or all person-years; V is tested as before."""
+    full = fx["scores"]
+    s_cols = ["s_minus_raw", "s_plus_raw", "s_minus", "s_plus", "s_minus_lo", "s_minus_hi",
+              "s_plus_lo", "s_plus_hi"]
+    none = full.copy()
+    none[s_cols] = np.nan
+    assert H.h2_asymmetry(none)["n"] == 0
+    h3 = H.h3_groups(none, fx["mandates"], {})
+    assert (h3.xs("s_minus", level="score")["n_1"] == 0).all()
+    pd.testing.assert_frame_equal(h3.xs("v_pct", level="score"),
+                                  H.h3_groups(full, fx["mandates"], {}).xs("v_pct", level="score"))
+    h4 = H.h4_stability(none, fx["mandates"])
+    assert h4.loc["s_minus", "n_pairs"] == 0 and h4.loc["s_minus", "n_successions"] == 0
+    assert h4.loc["v_pct"].equals(H.h4_stability(full, fx["mandates"]).loc["v_pct"])
+    # Half of the person-years scored: means and pairs use the scored ones only.
+    half = full.copy()
+    half.loc[half.year % 2 == 0, s_cols] = np.nan
+    assert H.h2_asymmetry(half)["n"] == H.h2_asymmetry(full)["n"]
+
+
+def test_h5_says_not_estimable_when_a_score_is_missing():
+    s = _scores([["jensen_huang", "NVDA", 2025, 8.0, 7.0, 5.0],
+                 ["patrick_pouyanne", "TTE", 2025, 3.0, 6.5, 4.5]])
+    s.loc[1, ["s_minus", "s_minus_lo", "s_minus_hi"]] = np.nan
+    out = H.h5_compare(s)
+    assert out.loc["s_minus", "verdict"].startswith("not estimable")
+    assert out.loc["s_minus", "overlap"] is None
+    assert out.loc["s_plus", "overlap"]  # the other scores are still compared

@@ -109,3 +109,17 @@ def test_main_on_fixtures(monkeypatch, tmp_path, capsys):
     assert ne.main(["--out-dir", str(tmp_path)]) == 0  # real candidates, fake prices: empty
     assert (tmp_path / "natural_experiments_summary.csv").exists()
     assert "naive_views" in capsys.readouterr().out
+
+
+def test_missing_s_scores_are_skipped(fx, candidates):
+    """Contract #60: S- / S+ missing while no event has a sign; V still validates."""
+    scores = fx["scores"].copy()
+    s_cols = ["s_minus_raw", "s_plus_raw", "s_minus", "s_plus"]
+    scores[s_cols] = np.nan
+    table, summary = ne.validate_scores(candidates, fx["prices"], fx["market"], scores,
+                                        fx["wiki_views"], universe={}, person_ids={})
+    assert table[["s_minus", "s_plus"]].isna().all().all()
+    for col in ("s_minus", "s_plus"):
+        assert summary.loc[col, "n"] == 0 and np.isnan(summary.loc[col, "spearman"])
+        assert np.isnan(summary.loc[col, "vs_naive"])
+    assert summary.loc["v_pct", "n"] >= 20 and summary.loc["v_pct", "spearman"] > 0
