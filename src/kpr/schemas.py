@@ -98,6 +98,8 @@ TABLES: dict[str, Table] = {
         }),
         _t("features", "ml", "processed/features", ["event_id"], {"event_id": STRING},
            allow_extra=True),
+        # S- and S+ stay missing while no event of the person-year has a sign (no tone source
+        # yet), see decisions/ml/2026-11-29-s-minus-s-plus-reporting.md.
         _t("scores", "ml", "processed/scores", ["person_id", "company_id", "year"], {
             "person_id": STRING, "company_id": STRING, "year": INT,
             "s_minus_raw": FLOAT, "s_plus_raw": FLOAT, "s_minus": FLOAT, "s_plus": FLOAT,
@@ -106,7 +108,8 @@ TABLES: dict[str, Table] = {
             "pi_share": FLOAT, "n_events": INT, "method_agreement": FLOAT,
             "succession_flag": BOOL,
         }, nullable=["asymmetry", "v_pct", "v_usd", "v_lo", "v_hi", "pi_share",
-                     "method_agreement", "s_minus_lo", "s_minus_hi", "s_plus_lo", "s_plus_hi"]),
+                     "method_agreement", "s_minus_raw", "s_plus_raw", "s_minus", "s_plus",
+                     "s_minus_lo", "s_minus_hi", "s_plus_lo", "s_plus_hi"]),
     ]
 }
 
