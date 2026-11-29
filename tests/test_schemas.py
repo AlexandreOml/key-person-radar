@@ -62,3 +62,11 @@ def test_panel_rejects_missing_n_articles():
     df.loc[df.index[0], "n_articles"] = float("nan")
     with pytest.raises(SchemaError):
         validate(df, "panel")
+
+
+def test_scores_accept_missing_s_minus_s_plus():
+    """S- and S+ are not estimable while no event has a sign; V may still be published."""
+    df = pd.read_parquet(FIXTURES_DIR / "scores.parquet")
+    for col in ["s_minus_raw", "s_plus_raw", "s_minus", "s_plus"]:
+        df[col] = float("nan")
+    validate(df, "scores")
