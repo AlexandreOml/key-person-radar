@@ -84,7 +84,8 @@ def make_baselines(columns, target: str = "car_signed") -> dict[str, BaseEstimat
                                ("model", LogisticRegression(max_iter=1000))])
                for name, c in cols.items()},
         }
-    b0 = GroupMeanRegressor() if target == "car_abs" else DummyRegressor(strategy="mean")
+    b0 = (GroupMeanRegressor() if target in ("car_abs", "scar_abs")
+          else DummyRegressor(strategy="mean"))
     return {
         "B0": b0,
         **{name: Pipeline([("prep", _numeric(c)), ("model", LinearRegression())])

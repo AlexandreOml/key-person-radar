@@ -46,8 +46,8 @@ FAMILIES = {
     "C_person": ["role_*", "founder", "ceo_age", "tenure_years", "attention_share",
                  "views_ratio"],
     "D_specificity": ["z_company", "specificity"],
-    "E_market": ["log_mcap", "vol_20d", "car_m5_m1", "vix", "mkt_ret_j0", "region_*",
-                 "sector_*"],
+    "E_market": ["log_mcap", "vol_20d", "sigma_est", "car_m5_m1", "vix", "mkt_ret_j0",
+                 "region_*", "sector_*"],
     "interactions": ["tone_x_attention", "tone_x_founder"],
 }
 
@@ -277,6 +277,12 @@ def build_features(
         _one_hot(out.pop("sector"), "sector", sectors),
     ]
     out = pd.concat([out, *dummies], axis=1)
+    # Normal daily volatility (market-model residuals on [J-250, J-30]): pre-event, and the
+    # scale of the standardised abnormal return used by V (MR3).
+    from kpr.models.targets import event_sigma
+
+    index_of = meta["market_index"].dropna().to_dict() if "market_index" in meta else {}
+    out["sigma_est"] = event_sigma(events, prices, market, index_of).to_numpy()
     numeric = out.columns.drop("event_id")
     out[numeric] = out[numeric].astype(float)
     # A z-score against a flat reference window (zero spread, e.g. a page or a news feed that

@@ -6,10 +6,14 @@ Owner: ml session. Task M10 in PARALLEL_SESSIONS.md §7. Dossier §3.5, §3.6, �
    arrest, personal scandal) from config/natural_experiments.csv, dated up to the end of
    the training period. Later ones stay for the validation of task Q10 (§10.4: "on sépare
    la liste en deux, par date"). Each is matched to its event in the events table.
-2. lambda = mean |actual CAR| / mean predicted |CAR| over those departures (§3.5), the
-   prediction coming from the best model of the absolute target, which serves V (§9.1).
+2. Standardisation (MR3, user decision of 2026-11-29): every CAR is divided by the stock's
+   normal 3-session move, sigma x sqrt(3), sigma being the market-model residual sd on
+   [J-250, J-30] (kpr.models.targets); the model of the absolute target (§9.1) predicts |SCAR|.
+   lambda = mean |actual SCAR| / mean predicted |SCAR| over the calibration departures.
 3. Departure shock: the mean z_wiki, tone and specificity of the calibration departures.
-   V_p,y = lambda x |model prediction for that shock on p's profile of year y|, in %.
+   v_std = lambda x |predicted SCAR| for that shock on p's profile of year y (reaction in units
+   of normal volatility, comparable across persons); V_p,y = v_std x sigma x sqrt(3), in %,
+   converts it back to a share of value with the profile's own sigma.
 4. Interval: 5th-95th percentiles over draws that combine a bootstrap refit of the model
    and a resample of the calibration departures (§10.4 step 5).
 5. v_usd = V x the company's mean market cap of the year. Pi (§3.6, model-free check) is the
@@ -30,7 +34,7 @@ import yaml
 
 from kpr.build.features import load_companies
 from kpr.models.baselines import load_features
-from kpr.models.cv import load_ml_params, modelling_frame
+from kpr.models.cv import add_targets, load_ml_params, modelling_frame
 from kpr.scores.sensitivity import (
     bootstrap_predict,
     load_predictive_model,
@@ -76,8 +80,16 @@ def departure_value(model, profiles: pd.DataFrame, departures: pd.DataFrame,
                     features: pd.DataFrame, feat_cols: list[str],
                     X_train: pd.DataFrame | None = None, y_train: pd.Series | None = None,
                     n_model_boot: int = 0, n_draws: int = 0, default_z: float = 4.0,
-                    seed: int = SEED) -> pd.DataFrame:
-    """V in % per profile row, with lambda and (if n_model_boot > 0) a bootstrap interval."""
+                    seed: int = SEED, actual_col: str = "car_0_2",
+                    scale: np.ndarray | None = None) -> pd.DataFrame:
+    """V in % per profile row, with lambda and (if n_model_boot > 0) a bootstrap interval.
+
+    With `scale` (MR3), the model predicts the standardised |SCAR| and `actual_col` is the
+    departures' SCAR: v_std = lambda x |predicted SCAR| is the reaction in units of the
+    stock's normal 3-session move, and v_pct = 100 x v_std x scale converts it back to a share
+    of value (scale = the profile's sigma x sqrt(3)).
+    """
+    mult = np.ones(len(profiles)) if scale is None else np.asarray(scale, float)
     out = profiles[["person_id", "company_id", "year"]].copy()
     out["n_signed"] = profiles["n_events"].to_numpy()  # signed events behind S- / S+
     if departures.empty:
@@ -86,13 +98,19 @@ def departure_value(model, profiles: pd.DataFrame, departures: pd.DataFrame,
         z, tone, spec = default_z, profiles["tone_q10"], None  # standard negative shock
     else:
         dep_X = departures[["event_id"]].merge(features, on="event_id")[feat_cols]
-        actual = departures["car_0_2"].abs().to_numpy()
+        actual = departures[actual_col].abs().to_numpy()
+        keep = np.isfinite(actual)
+        departures, actual = departures[keep], actual[keep]
+        dep_X = dep_X[keep]
         lam = float(actual.mean() / max(np.abs(model.predict(dep_X)).mean(), 1e-12))
         z = float(departures["z_wiki"].mean())
         tone = float(departures["tone_rel"].mean())
         spec = float(dep_X["specificity"].mean()) if "specificity" in dep_X else None
     shock = shocked(profiles, feat_cols, z, tone, spec)
-    out["v_pct"] = 100 * lam * np.abs(model.predict(shock))
+    v_std = lam * np.abs(model.predict(shock))
+    if scale is not None:
+        out["v_std"] = v_std
+    out["v_pct"] = 100 * v_std * mult
     out["lambda"], out["lambda_n"] = lam, len(departures)
     log.info("lambda = %.2f on %d departures", lam, len(departures))
 
@@ -108,7 +126,7 @@ def departure_value(model, profiles: pd.DataFrame, departures: pd.DataFrame,
             else:
                 idx = rng.integers(0, len(actual), len(actual))
                 lam_j = actual[idx].mean() / max(np.abs(boot["dep"][b][idx]).mean(), 1e-12)
-            draws[j] = 100 * lam_j * np.abs(boot["shock"][b])
+            draws[j] = 100 * lam_j * np.abs(boot["shock"][b]) * mult
         out["v_lo"] = np.quantile(draws, 0.05, axis=0)
         out["v_hi"] = np.quantile(draws, 0.95, axis=0)
     return out
@@ -150,18 +168,26 @@ def build_values(events: pd.DataFrame, features: pd.DataFrame, params: dict,
                  n_model_boot: int | None = None) -> pd.DataFrame:
     feat_cols = [c for c in features.columns if c != "event_id"]
     frame = modelling_frame(events, features, splits)
-    train = modelling_frame(events, features, ("train",)).dropna(subset=["car_abs"])
-    model = model or load_predictive_model(feat_cols, train, "car_abs")  # §9.1: |CAR| serves V
+    # §9.1: the absolute target serves V; MR3 standardises it by the stock's normal volatility.
+    train = modelling_frame(events, features, ("train",)).dropna(subset=["scar_abs"])
+    model = model or load_predictive_model(feat_cols, train, "scar_abs")
     years = sorted(frame["j0"].dt.year.unique().tolist())
     profiles = window_profiles(frame, feat_cols, years, params["scores"]["window_years"])
     quant = yaml.safe_load((CONFIG_DIR / "params" / "quant.yaml").read_text(encoding="utf-8"))
     calib = calibration_events(departures, events, pd.Timestamp(quant["splits"]["train"][1]))
+    if len(calib):
+        calib = add_targets(calib, features)  # adds the departures' SCAR
+    sigma = profiles["sigma_est"] if "sigma_est" in profiles else profiles["vol_20d"] * np.nan
+    sigma = sigma.where(sigma > 0).fillna(profiles["vol_20d"])
+    log.info("V scale: %d of %d profiles use vol_20d (no market-model sigma)",
+             int(profiles.get("sigma_est", sigma * np.nan).isna().sum()), len(profiles))
     sc = params["scores"]
     n_model_boot = sc["bootstrap_samples"] if n_model_boot is None else n_model_boot
     out = departure_value(model, profiles, calib, features, feat_cols, train[feat_cols],
-                          train["car_abs"], n_model_boot,
+                          train["scar_abs"], n_model_boot,
                           sc["value_bootstrap_samples"] if n_model_boot else 0,
-                          params["standard_shock"]["z_wiki"])
+                          params["standard_shock"]["z_wiki"], actual_col="scar",
+                          scale=(sigma * np.sqrt(3)).to_numpy())
     out = out.merge(mean_market_cap(tables["prices"]), on=["company_id", "year"], how="left")
     out["v_usd"] = out["v_pct"] / 100 * out.pop("mcap")
     pi = pi_share(frame, tables["prices"], tables["market"], companies)

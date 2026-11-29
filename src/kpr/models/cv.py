@@ -27,7 +27,7 @@ from kpr.utils.logging import get_logger
 log = get_logger(__name__)
 
 CONFIG_DIR = Path(__file__).resolve().parents[3] / "config"
-TARGETS = ("car_signed", "car_abs", "big_move")
+TARGETS = ("car_signed", "car_abs", "big_move", "scar_abs")
 SESSIONS_PER_WINDOW = 3  # CAR[0, 2] spans 3 sessions
 
 
@@ -70,7 +70,7 @@ class ExpandingYearSplit:
 
 def add_targets(events: pd.DataFrame, features: pd.DataFrame | None = None,
                 big_move_sd: float = 2.0) -> pd.DataFrame:
-    """The three targets of §9.1.
+    """The three targets of §9.1, plus the standardised absolute CAR used by V (MR3).
 
     car_signed: CAR[0,2]; car_abs: |CAR[0,2]|; big_move: |CAR[0,2]| above `big_move_sd`
     standard deviations of the usual 3-session volatility (vol_20d * sqrt(3), from the
@@ -80,10 +80,21 @@ def add_targets(events: pd.DataFrame, features: pd.DataFrame | None = None,
     out["car_signed"] = out["car_0_2"]
     out["car_abs"] = out["car_0_2"].abs()
     out["big_move"] = np.nan
+    out["scar"] = out["scar_abs"] = np.nan
     if features is not None and "vol_20d" in features.columns:
-        vol = out["event_id"].map(features.set_index("event_id")["vol_20d"])
+        f = features.set_index("event_id")
+        vol = out["event_id"].map(f["vol_20d"])
         threshold = big_move_sd * vol * np.sqrt(SESSIONS_PER_WINDOW)
         out["big_move"] = (out["car_abs"] > threshold).astype(float).where(threshold.notna())
+        # Standardised abnormal return (MR3): CAR in units of the normal 3-session move.
+        sigma = out["event_id"].map(f["sigma_est"]) if "sigma_est" in f else vol * np.nan
+        from kpr.models.targets import standardise
+
+        out["scar"], n_fallback = standardise(out["car_0_2"], sigma, vol)
+        out["scar_abs"] = out["scar"].abs()
+        if n_fallback:
+            log.info("SCAR: %d of %d events use vol_20d (no market-model sigma)",
+                     n_fallback, len(out))
     return out
 
 

@@ -111,7 +111,8 @@ def tune_model(model: BaseEstimator, grid: dict, X: pd.DataFrame, y: pd.Series,
 
 
 def tune_all(events: pd.DataFrame, features: pd.DataFrame, params: dict,
-             targets: tuple[str, ...] = ("car_signed", "car_abs", "big_move")) -> dict:
+             targets: tuple[str, ...] = ("car_signed", "car_abs", "big_move", "scar_abs")
+             ) -> dict:
     """Best hyperparameters per (target, model), tuned on the training split only."""
     feat_cols = [c for c in features.columns if c != "event_id"]
     train = modelling_frame(events, features, ("train",))
