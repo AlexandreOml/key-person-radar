@@ -115,13 +115,17 @@ def detect_shocks(panel: pd.DataFrame, params: Mapping | None = None) -> pd.Data
 
     Returns person_id, company_id, date_utc, z_wiki, z_news, n_articles, tone_rel and
     n_peak_days (number of peak days merged into the event).
+
+    ``z_news_min: null`` drops the news-spike condition and ``min_articles: null`` the
+    article count (threshold scans only; the defaults keep both).
     """
     sh = (params or load_params())["shocks"]
-    peak = panel[
-        (panel["z_wiki"] > sh["z_wiki_min"])
-        & (panel["z_news"] > sh["z_news_min"])
-        & (panel["n_articles"] >= sh["min_articles"])
-    ].sort_values(["person_id", "date"])
+    keep = panel["z_wiki"] > sh["z_wiki_min"]
+    if sh["z_news_min"] is not None:
+        keep &= panel["z_news"] > sh["z_news_min"]
+    if sh["min_articles"] is not None:
+        keep &= panel["n_articles"] >= sh["min_articles"]
+    peak = panel[keep].sort_values(["person_id", "date"])
     cols = ["person_id", "company_id", "date_utc", "z_wiki", "z_news", "n_articles",
             "tone_rel", "n_peak_days"]
     if peak.empty:

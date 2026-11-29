@@ -1,7 +1,7 @@
 # Status: quant
 Updated: 2026-11-29
-Current: Fama-French 3 variant of the robustness runner from the ff_factors table, on fixtures (branch quant/ff3-variant), PR open; weekend shocks / shared z-score (PR #45) also open
-Done: Q1-Q13 and the company id alignment, all merged (#3-#37); review comments on data PRs #33-#35
-Blocked: Q4/Q5/Q7 real run waits for the real panel in KPR_DATA_DIR (data: D8 gdelt_daily via FNSPID, then D11)
-Needs from others: data: real panel, MCD/CMG/UNH prices and pageviews, Mark Schneider in persons.yaml, answer on the flat-window z (+inf, PR #34 comment)
-Next: real run of Q4, Q5 (events table) and Q7 as soon as the panel exists, with the filter counts for docs/final/02; the FF3 variant runs on real data once D14 (PR #46) is merged, no code change
+Current: shock counts for relaxed thresholds on the real panel (branch quant/threshold-scan), PR open, for the user to decide; first real run of Q4, Q5, Q7 (PR #50) also open
+Done: Q1-Q13, company id alignment, weekend UTC shocks (#45), FF3 variant (#47), all merged; real events table written to processed/events (26 shocks, 15 usable, test split empty); filter funnel and event study in processed/validation
+Blocked: H1 (negative vs positive) and the test split: the panel has no tone and no article in 2024-2025; thresholds await the user's choice (decisions/quant/2026-11-29-threshold-scan.md)
+Needs from others: user: thresholds; data: news and tone for 2024-2025 (and tone before), MCD/CMG/UNH prices and pageviews, Mark Schneider in persons.yaml, answer on the flat-window z (+inf, 7 of 26 shocks); main: a nullable z_news in the events contract if shocks without news are adopted
+Next: re-run Q4, Q5, Q7 (and the FF3 robustness) as soon as quant.yaml or the panel changes; docs/final/02 in week 4
