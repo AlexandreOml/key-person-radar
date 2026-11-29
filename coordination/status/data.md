@@ -1,12 +1,24 @@
 # Status: data
-Updated: 2026-11-28
-Current: European earnings dates (branch data/earnings-eu), PR open
-Done: D1-D7, D9-D12 (PRs #23-#35); mandate check (PR #43); European earnings dates: LVMH and
-  Stellantis 2021-2025 (PR open)
-Blocked: D11 real panel needs gdelt_daily (FNSPID route, D8) and Q1 merged; D12 real run needs
-  Q5 merged; SEC refuses the User-Agent without an e-mail (inbox user)
-Still incomplete in earnings: KER (all), STLAM 2014 and 2017-2019, BN 2020-2025, NESN 2022-2025,
-  OR 2016-2025, RNO 2023-2025, SU 2015-2025, UBI 2015-2025, ULVR 2016-2025
-Needs from others: user: SEC User-Agent decision; Kering and remaining EU dates by hand
-Next: D8 with FNSPID (user's go): FNSPID subset rerun (memory-light), then gdelt_daily from
-  FNSPID titles, then the real panel once Q1 is merged
+Updated: 2026-11-29 14:00
+Current: real panel built (branch data/d11-panel-real), PR open
+
+PANEL READY: processed/panel/panel.parquet in KPR_DATA_DIR, written 2026-11-29 13:50,
+  127,923 rows, 68 persons, 42 companies, 2014-01-02 .. 2025-12-31 (sessions from Q1).
+  Coverage: views 88 %, z_wiki 87 %, ret 91 %, z_news 19 %, tone_rel 0 %.
+  WARNING for quant and ml: news comes from FNSPID titles only (2014-2023, no tone);
+  2024-2025 has no news yet (GDELT DOC API blocked this machine, collection to resume).
+  Only 37 days meet the §7.2 shock rule (12 persons). Details:
+  decisions/data/2026-11-29-panel-real.md and decisions/data/2026-11-28-news-sources.md.
+Other tables (interim/): prices 170,550; market 6,029; vix 3,018; wiki_views 717,519;
+  gdelt_daily 493,020 (to 2023-12-31); trends_ratio 1,547; earnings 2,418; mandates 149;
+  ff_factors 6,149.
+Done: D1-D7, D9-D12, D14 merged; mandate check and EU earnings merged; D8 (PR #48);
+  D10 + D11 real run (PR open)
+Blocked: GDELT DOC API answers 429 to this machine (IP block); 2024-2025 news and any
+  2017-2023 extension wait for it.
+Needs from others: user: decide whether to extend the GDELT DOC API back to 2017 (about
+  950 requests once unblocked) to reach a usable number of shocks; Kering earnings dates
+  (team). Quant: page_id convention confirmed (person_id, company_<company_id>); Mark
+  Schneider is person_id ulf_mark_schneider (NESN, CEO 2017-01-01 .. 2024-08-31).
+Next: resume the DOC collection when unblocked, rebuild gdelt_daily, clean and panel; then
+  quant's low-urgency requests (MCD/CMG/UNH data, Nvidia 2026 files, unrelated celebrities).

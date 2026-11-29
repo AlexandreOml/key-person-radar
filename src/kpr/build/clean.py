@@ -102,8 +102,15 @@ def bot_spikes(views: pd.DataFrame, articles: pd.Series | None, spike_z: float,
 
 
 def clean_wiki(wiki: pd.DataFrame, gdelt: pd.DataFrame | None, spike_z: float,
-               confirm_z: float, window: int) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Set robot spikes to missing; return (cleaned table, removed rows)."""
+               confirm_z: float, window: int,
+               min_news_share: float = 0.2) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Set robot spikes to missing; return (cleaned table, removed rows).
+
+    A spike counts as a robot only where the news source can confirm or deny it: on dates
+    covered by gdelt_daily, and for persons whose news series has articles on at least
+    `min_news_share` of those days. With a sparse source (FNSPID titles rarely name a person)
+    almost no spike would be "confirmed", and real attention shocks would be erased.
+    """
     out = wiki.copy()
     removed = []
     if gdelt is None or gdelt.empty:
@@ -112,7 +119,11 @@ def clean_wiki(wiki: pd.DataFrame, gdelt: pd.DataFrame | None, spike_z: float,
     for page_id, g in wiki.groupby("page_id"):
         if page_id not in by_person:
             continue  # company pages, or persons without GDELT rows
-        mask = bot_spikes(g, by_person[page_id], spike_z, confirm_z, window)
+        news = by_person[page_id]
+        if (news > 0).mean() < min_news_share:
+            continue  # news too sparse to tell a robot from a real shock
+        g = g[(g["date"] >= news.index.min()) & (g["date"] <= news.index.max())]
+        mask = bot_spikes(g, news, spike_z, confirm_z, window)
         if mask.any():
             idx = g.index[mask.values]
             removed.append(wiki.loc[idx, ["page_id", "date", "views_total"]])
@@ -265,7 +276,7 @@ def main(argv: list[str] | None = None) -> int:
             write_table(prices, "prices")
     if wiki is not None:
         wiki, removed = clean_wiki(wiki, gdelt, c.get("spike_z", 5.0), c.get("confirm_z", 2.0),
-                                   c.get("spike_window", 60))
+                                   c.get("spike_window", 60), c.get("min_news_share", 0.2))
         if not args.check_only and len(removed):
             write_table(wiki, "wiki_views")
 
