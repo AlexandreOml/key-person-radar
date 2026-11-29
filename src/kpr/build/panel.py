@@ -49,12 +49,24 @@ PANEL_COLUMNS = ["person_id", "date", "company_id", "views", "z_wiki", "n_articl
                  "tone_rel", "ret", "earnings_window", "vix"]
 
 
-def attention_z(x: pd.Series, window: int = 60, gap: int = 5, min_obs: int = 30) -> pd.Series:
+# Smallest standard deviation (log1p units) used in a z-score. A flat reference window (for
+# example 60 days without any article) has a standard deviation of 0 and gave z = +inf, which
+# breaks means, regressions and ml features. 0.1 keeps such days far above any threshold
+# (3 articles after 60 empty days: z = 13.9) and changes almost nothing else: on the real data
+# it removes 1.4 % of the z_wiki > 3 days and none of the z_news > 3 days
+# (decisions/data/2026-11-29-flat-window-z.md).
+SCALE_FLOOR = 0.1
+
+
+def attention_z(x: pd.Series, window: int = 60, gap: int = 5, min_obs: int = 30,
+                scale_floor: float = SCALE_FLOOR) -> pd.Series:
     """Dossier §7.1 on a daily series indexed by calendar day (missing days stay missing)."""
     full = x.asfreq("D") if isinstance(x.index, pd.DatetimeIndex) and len(x) else x
     lx = np.log1p(full.astype(float))
     ref = lx.shift(gap + 1).rolling(window, min_periods=min_obs)
-    z = (lx - ref.mean()) / ref.std()
+    dev, sd = lx - ref.mean(), ref.std()
+    z = dev / sd.clip(lower=scale_floor)
+    z[(sd == 0) & (dev == 0)] = np.nan  # flat and unchanged: 0/0 stays missing, as before
     return z.reindex(x.index)
 
 
