@@ -70,3 +70,29 @@ def test_doc_api_stops_cleanly_after_repeated_refusals(monkeypatch):
     with pytest.raises(g.DocApiBlocked):
         g.fetch_doc_year(session, "p", '"a b"', "timelinevolraw", 2017)
     assert session.calls == g.DOC_RETRIES
+
+
+class _TimingOut:
+    def __init__(self):
+        self.calls = 0
+
+    def get(self, url, params=None, timeout=None):
+        import requests
+
+        self.calls += 1
+        raise requests.exceptions.ConnectTimeout("connect timeout")
+
+
+def test_doc_api_treats_network_errors_as_refusals(monkeypatch):
+    import pytest
+
+    import kpr.collect.gdelt as g
+
+    monkeypatch.setattr(g, "DOC_PAUSE", 0)
+    monkeypatch.setattr(g, "DOC_WAIT_429", 0)
+    monkeypatch.setattr(g, "raw_dir", lambda source: __import__("pathlib").Path(
+        __import__("tempfile").mkdtemp()))
+    session = _TimingOut()
+    with pytest.raises(g.DocApiBlocked):
+        g.fetch_doc_year(session, "p", '"a b"', "timelinevolraw", 2017)
+    assert session.calls == g.DOC_RETRIES
