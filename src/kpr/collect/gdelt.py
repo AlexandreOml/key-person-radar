@@ -42,6 +42,7 @@ import os
 import time
 
 import pandas as pd
+import requests
 
 from kpr.collect.common import (
     append_collection_log,
@@ -215,16 +216,23 @@ def fetch_doc_year(session, person_id: str, query: str, mode: str, year: int) ->
                   "startdatetime": f"{year}0101000000", "enddatetime": f"{year}1231235959"}
         for attempt in range(DOC_RETRIES):
             time.sleep(DOC_PAUSE)
-            resp = session.get(DOC_API, params=params, timeout=90)
-            if resp.status_code == 200:
-                payload = resp.json() if resp.text.strip() else {}
+            # A timeout, a dropped connection or a non-JSON answer counts as a refusal, so the
+            # run waits and, after DOC_RETRIES in a row, stops cleanly instead of crashing.
+            try:
+                resp = session.get(DOC_API, params=params, timeout=90)
+                status = resp.status_code
+                if status == 200:
+                    payload = resp.json() if resp.text.strip() else {}
+            except (requests.RequestException, ValueError) as exc:
+                status = type(exc).__name__
+            if status == 200:
                 tmp = path.with_suffix(".tmp")
                 tmp.write_text(json.dumps({"status": 200, "url": resp.url,
                                            "payload": payload}), encoding="utf-8")
                 os.replace(tmp, path)
                 break
             log.warning("DOC API %s for %s %s %d (attempt %d), waiting %d s",
-                        resp.status_code, person_id, mode, year, attempt + 1, DOC_WAIT_429)
+                        status, person_id, mode, year, attempt + 1, DOC_WAIT_429)
             time.sleep(DOC_WAIT_429)
         else:
             raise DocApiBlocked(f"DOC API refused {person_id} {mode} {year} "
@@ -271,7 +279,8 @@ def needed_persons(persons: list[dict], first_year: int, params: dict) -> list[d
     period = params["period"]
     spans = mandate_spans(persons, period["start"], period["end"])
     sel = select_persons(spans, read_table("wiki_views"), None,
-                         params["selection"]["min_median_daily_views"], 1.0)
+                         params["selection"]["min_median_daily_views"], 1.0,
+                         params["selection"].get("views_filter_exempt") or ())
     active = set(spans.loc[spans["end"] >= f"{first_year}-01-01", "person_id"])
     keep = set(sel.loc[sel["selected"], "person_id"]) & active
     return [p for p in persons if p["person_id"] in keep]

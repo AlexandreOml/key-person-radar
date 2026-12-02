@@ -60,6 +60,23 @@ def test_selection_applies_views_and_trends_thresholds():
     assert sel["selected"].to_dict() == {"a": True, "b": False, "c": False}
 
 
+def test_views_filter_exemption_keeps_only_the_listed_person():
+    spans = pd.DataFrame({"person_id": ["a", "b"], "company_id": "X",
+                          "start": pd.Timestamp("2020-01-01"), "end": pd.Timestamp("2020-12-31")})
+    days = pd.date_range("2020-01-01", "2020-12-31")
+    wiki = pd.concat([pd.DataFrame({"page_id": p, "date": days, "views_total": 100.0})
+                      for p in ("a", "b")])
+    sel = select_persons(spans, wiki, None, 200, 0.10, views_exempt=["a"]).set_index("person_id")
+    assert sel["selected"].to_dict() == {"a": True, "b": False}
+    assert sel.loc["a", "reason"].startswith("exempt from the views filter")
+
+
+def test_config_exempts_only_patrick_pouyanne():
+    from kpr.collect.common import load_params
+
+    assert load_params()["selection"]["views_filter_exempt"] == ["patrick_pouyanne"]
+
+
 def test_panel_on_fixtures_matches_the_frozen_schema():
     wiki = pd.read_parquet(FIX + "wiki_views.parquet")
     gdelt = pd.read_parquet(FIX + "gdelt_daily.parquet")
