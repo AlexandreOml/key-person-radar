@@ -183,7 +183,8 @@ def selection_report(X: pd.DataFrame, y: pd.Series, splitter, params: dict):
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Feature selection suite (dossier §9.6)")
-    parser.add_argument("--target", default="car_signed", choices=["car_signed", "car_abs"])
+    parser.add_argument("--target", default="car_signed",
+                        choices=["car_signed", "car_abs", "scar_abs"])
     args = parser.parse_args(argv)
     params = load_ml_params()
     tuning = None if use_fixtures() else data_dir() / "processed" / "models" / "tuning.json"
