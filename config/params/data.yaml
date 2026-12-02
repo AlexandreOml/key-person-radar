@@ -4,6 +4,7 @@ selection:                                          # dossier §4.4
   min_trends_ratio: 0.10
   use_trends_filter: false                          # off: Trends ratios unreliable (decisions/data/)
   min_median_daily_views: 200
+  views_filter_exempt: [patrick_pouyanne]           # user decision 2026-11-29 (H5 counterpoint)
   min_usable_shocks: 8
 wikipedia:
   agent: user
