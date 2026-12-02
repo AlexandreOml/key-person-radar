@@ -93,6 +93,28 @@ def compare_groups(events: pd.DataFrame, groups: Mapping[str, str],
     return out
 
 
+def with_scar(events: pd.DataFrame, prices: pd.DataFrame, market: pd.DataFrame, *,
+              universe=None, params: Mapping | None = None) -> pd.DataFrame:
+    """`events` plus sigma and scar_0_2 (standardised CAR[0,2], ``returns.scar``).
+
+    The events table does not store the residual standard deviation, so the normal-return
+    model is fitted again at each event's J0 with the parameters of quant.yaml.
+    """
+    params = params or E.load_params()
+    ret = params["returns"]
+    lo, hi = ret["car_window"]
+    markets = E.Markets(prices, market, universe)
+    rows = events.dropna(subset=["j0"])
+    fits = R.compute_cars(
+        rows[["event_id", "company_id", "j0"]], prices, market,
+        {c: markets.index_of(c) for c in rows["company_id"].unique()},
+        model=ret.get("model", "market"), windows={"car_0_2": (lo, hi)},
+        estimation_window=tuple(ret["estimation_window"]), sessions_for=markets.sessions)
+    out = events.merge(fits[["event_id", "sigma"]], on="event_id", how="left")
+    out["scar_0_2"] = R.scar(out["car_0_2"], out["sigma"], hi - lo + 1)
+    return out
+
+
 # ---- CAR curves --------------------------------------------------------------------------------
 
 def car_paths(events: pd.DataFrame, prices: pd.DataFrame, market: pd.DataFrame,
@@ -169,11 +191,16 @@ def main(argv: list[str] | None = None) -> int:
 
     events = select(read_table("events"), args.splits)
     log.info("kept events in %s: %d", args.splits, len(events))
+    events = with_scar(events, read_table("prices"), read_table("market"))
+    groups = company_groups()
     with pd.option_context("display.float_format", "{:.4f}".format):
         print("CAR[0,2] by sign\n", mean_car_table(events).to_string(), sep="")
         print("\nCAR[-5,-1] by sign (anticipation)\n",
               mean_car_table(events, car="car_m5_m1").to_string(), sep="")
-        print("\nmedia vs control |CAR[0,2]|\n", compare_groups(events, company_groups()))
+        print("\nSCAR[0,2] by sign (CAR / (sigma x sqrt 3))\n",
+              mean_car_table(events, car="scar_0_2").to_string(), sep="")
+        print("\nmedia vs control |CAR[0,2]|\n", compare_groups(events, groups))
+        print("\nmedia vs control |SCAR[0,2]|\n", compare_groups(events, groups, car="scar_0_2"))
     return 0
 
 

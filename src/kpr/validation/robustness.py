@@ -33,6 +33,7 @@ import numpy as np
 import pandas as pd
 
 from kpr.build import events as E
+from kpr.build import returns as R
 from kpr.utils.logging import get_logger
 from kpr.validation import event_study as ES
 from kpr.validation import natural_experiments as ne
@@ -65,9 +66,19 @@ def mean_abs_car_score(events: pd.DataFrame, min_events: int = 3) -> pd.Series:
     return out.rename("score").astype(float)
 
 
+def mean_abs_scar_score(events: pd.DataFrame, min_events: int = 3) -> pd.Series:
+    """Per-person mean |SCAR| (kept train + validation events): |CAR| net of the stock's
+    volatility, see ``returns.scar``."""
+    ev = ES.select(events).dropna(subset=["scar_0_2"])
+    g = ev.groupby("person_id")["scar_0_2"]
+    out = g.apply(lambda s: s.abs().mean())[g.size() >= min_events]
+    return out.rename("score").astype(float)
+
+
 SCORES: dict[str, Callable[[pd.DataFrame], pd.Series]] = {
     "sensitivity": sensitivity_score,
     "mean_abs_car": mean_abs_car_score,
+    "mean_abs_scar": mean_abs_scar_score,
 }
 
 
@@ -109,7 +120,12 @@ def run_variant(tables: Mapping[str, pd.DataFrame], overrides: Mapping, *, unive
                          ff_factors=tables.get("ff_factors"),
                          headlines_tone=tables.get("headlines_tone"))
     candidates = ne.load_candidates() if candidates is None else candidates
-    return E.finalize(raw, candidates, params)
+    ev = E.finalize(raw, candidates, params)
+    # Standardised target CAR (window of the variant), for the mean_abs_scar score.
+    lo, hi = params["returns"]["car_window"]
+    ev = ev.merge(raw[["event_id", "sigma"]], on="event_id", how="left")
+    ev["scar_0_2"] = R.scar(ev["car_0_2"], ev["sigma"], hi - lo + 1)
+    return ev
 
 
 def run_all(tables: Mapping[str, pd.DataFrame], *, variants: Mapping[str, Mapping] | None = None,
