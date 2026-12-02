@@ -375,7 +375,7 @@ def build_events(
 
     Returns the columns of the frozen `events` table except is_natural_experiment and split
     (added by ``finalize``), plus diagnostics: n_peak_days, n_est, beta, z_company,
-    max_abs_market, sign_source.
+    max_abs_market, sign_source, sigma (residual std of the estimation window).
 
     With the `headlines_tone` table (ml, M5), a shock without tone_rel takes its sign from
     the FinBERT net tone of the shock day's headlines (``signs_with_fallback``).
@@ -420,7 +420,8 @@ def build_events(
         estimation_window=tuple(ret_params["estimation_window"]),
         sessions_for=markets.sessions, factors_for=factors_for,
     )
-    ev = ev.merge(cars[["event_id", *CAR_WINDOWS, "beta", "n_est"]], on="event_id", how="left")
+    ev = ev.merge(cars[["event_id", *CAR_WINDOWS, "beta", "sigma", "n_est"]], on="event_id",
+                  how="left")
     ev["n_est"] = ev["n_est"].fillna(0).astype(int)
 
     ev["z_company"] = _company_z(ev, wiki_views, params).to_numpy()
@@ -449,7 +450,7 @@ def build_events(
     return ev[["event_id", "person_id", "company_id", "date_utc", "j0", "z_wiki", "z_news",
                "n_articles", "tone_rel", "tone_neg_share", "sign", *CAR_WINDOWS, "excluded",
                "exclusion_reason", "n_peak_days", "n_est", "beta", "z_company",
-               "max_abs_market", "sign_source"]]
+               "max_abs_market", "sign_source", "sigma"]]
 
 
 # ---- events table (Q5) ------------------------------------------------------------------------

@@ -286,6 +286,17 @@ def compute_cars(
     return out
 
 
+def scar(car, sigma, n_days: int):
+    """Standardised CAR: CAR / (sigma x sqrt(n_days)).
+
+    `sigma` is the residual standard deviation of the estimation window (``Fit.sigma``) and
+    `n_days` the length of the CAR window (3 for [0, 2]). Under the null of no abnormal
+    return a SCAR has unit variance whatever the stock's volatility, which removes the
+    volatility of the company from cross-person comparisons (user decision of 2026-11-29).
+    """
+    return car / (sigma * np.sqrt(n_days))
+
+
 # ---- Fama-French factors -----------------------------------------------------------------------
 
 # Region of the Fama-French factors that go with each market index (universe.yaml).
