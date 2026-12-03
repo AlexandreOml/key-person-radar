@@ -1,0 +1,11 @@
+# Dark theme matching the Figma mockup (app/ui.py adds the rest of the styling).
+# Streamlit reads this file from the folder it is started in: the repository root,
+# locally and on Streamlit Community Cloud.
+
+[theme]
+base = "dark"
+primaryColor = "#2DD4BF"
+backgroundColor = "#0B0F14"
+secondaryBackgroundColor = "#121821"
+textColor = "#E6EDF2"
+font = "sans serif"
