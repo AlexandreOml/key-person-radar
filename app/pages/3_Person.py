@@ -4,7 +4,17 @@ from __future__ import annotations
 
 import plotly.express as px
 import streamlit as st
-from common import confidence_badge, fmt_score, fmt_usd, fmt_v, load_all, page_header
+from common import (
+    cached_meta,
+    confidence_badge,
+    fmt_gap,
+    fmt_score,
+    fmt_v,
+    gap_reading,
+    load_all,
+    page_header,
+    v_reading,
+)
 
 st.set_page_config(page_title="Person · Key-Person Risk Radar", layout="wide")
 data = load_all()
@@ -21,6 +31,7 @@ year = st.sidebar.selectbox("Year", rows["year"].tolist()[::-1])
 r = rows[rows["year"] == year].iloc[0]
 
 page_header(names[person_id], f"{r.role} of {r.company_name} · {year}")
+st.info(v_reading(cached_meta()))
 # n_events counts the signed shocks (with a measured tone) behind S- / S+; show the total too.
 window = (year - 2, year)
 mine_window = events[(events["person_id"] == person_id) & ~events["excluded"]
@@ -28,18 +39,24 @@ mine_window = events[(events["person_id"] == person_id) & ~events["excluded"]
 n_total, n_signed = len(mine_window), int(r.n_events)
 if r.s_minus != r.s_minus:  # S- missing: not estimable yet
     st.info(f"S⁻ and S⁺ are not estimable yet: none of this person's {n_total} shocks in "
-            f"{window[0]}–{window[1]} has a measured tone. V does not need one.")
+            f"{window[0]}–{window[1]} has a measured tone.")
 elif confidence_badge(n_signed):
     st.warning(f"Low confidence: S⁻ and S⁺ rest on {n_signed} shocks with a measured tone "
                f"(fewer than 8), out of {n_total} shocks in {window[0]}–{window[1]}.")
 
-c1, c2, c3, c4 = st.columns(4)
+c1, c2, c3 = st.columns(3)
 c1.metric("S⁻ bad news", fmt_score(r.s_minus), help=f"Interval {r.s_minus_lo:.1f}–"
           f"{r.s_minus_hi:.1f}. Raw: {r.s_minus_raw:.2f}% abnormal return.")
 c2.metric("S⁺ good news", fmt_score(r.s_plus), help=f"Interval {r.s_plus_lo:.1f}–"
           f"{r.s_plus_hi:.1f}. Raw: {r.s_plus_raw:.2f}% abnormal return.")
 c3.metric("Asymmetry S⁻/S⁺", "n/a" if r.asymmetry != r.asymmetry else f"{r.asymmetry:.1f}×")
-c4.metric("V", fmt_v(r.v_pct, r.v_lo, r.v_hi), help=f"About {fmt_usd(r.v_usd)} (estimate).")
+
+st.subheader(f"{r.company_name}: stock-level estimate and volatility benchmark")
+v1, v2, v3 = st.columns(3)
+v1.metric("V of the stock", fmt_v(r.v_pct, r.v_lo, r.v_hi))
+v2.metric("Volatility alone", fmt_v(r.bench_pct, r.bench_lo, r.bench_hi))
+v3.metric("Gap", fmt_gap(r.gap_pct, r.gap_lo, r.gap_hi))
+st.caption(f"Reading of the gap: {gap_reading(r.gap_lo, r.gap_hi)}.")
 
 mine = events[(events["person_id"] == person_id) & ~events["excluded"]].sort_values("j0")
 if mine.empty:

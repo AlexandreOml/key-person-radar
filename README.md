@@ -1,16 +1,18 @@
 # Key-Person Risk Radar
 
-**How much of Nvidia is Jensen Huang?**
+**When a leader makes the news, what does the stock do?**
 
-We measured how much 60 of the world's largest companies depend on a handful of people.
-For each tracked CEO, founder or CFO and each year from 2015 to 2025, we estimate how strongly
-the company's stock reacts to news about that person, without using any accounting data:
+We follow large companies and the public attention around their CEO, founder or CFO, and
+measure how the stock reacts to attention shocks, without using any accounting data:
 
 | Score | Meaning |
 | --- | --- |
-| **S⁻** (0–10) | Sensitivity of the stock to bad news about the person |
-| **S⁺** (0–10) | Sensitivity of the stock to good news about the person |
-| **V** (% of market value) | Share of market value that an abrupt departure would put at risk, an **estimate** shown with its 5th–95th percentile interval |
+| **S⁻** (0–10) | Sensitivity of the stock to bad news about the person (needs tone data; not estimable in the current version) |
+| **S⁺** (0–10) | Sensitivity of the stock to good news about the person (same) |
+| **V** (% of market value) | **Stock-level estimate** of the move on an extreme attention shock, with its 5th–95th percentile interval, shown next to what the stock's volatility alone would give |
+
+V is not the value of a person and does not rank people: in the current data it mostly follows
+the stock's volatility, and its scale rests on two abrupt departures.
 
 **Live app:** _coming soon_ (Streamlit Community Cloud)
 

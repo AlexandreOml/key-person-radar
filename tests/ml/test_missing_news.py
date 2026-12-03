@@ -173,14 +173,17 @@ def test_scores_publish_v_when_no_event_is_signed(features, tables, params, tmp_
     mp.setattr(common, "DATA_DIR", tmp_path)
     st.cache_data.clear()
     try:
-        for page in ("Home.py", "pages/1_Leaderboard.py", "pages/3_Person.py",
-                     "pages/4_Compare.py"):
+        for page in ("Home.py", "pages/1_All_estimates.py", "pages/2_Company.py",
+                     "pages/3_Person.py", "pages/4_Compare.py"):
             at = AppTest.from_file(str(APP_DIR / page), default_timeout=60).run()
             assert not at.exception, (page, [e.value for e in at.exception])
-            if page == "Home.py":
-                assert any("(estimate)" in m.label for m in at.metric)
-            if page == "pages/1_Leaderboard.py":
+            # V is a stock-level estimate: no person ranking, no value at risk per person
+            texts = [x.value for x in (*at.markdown, *at.caption, *at.info, *at.title)]
+            assert any("stock-level estimate" in t for t in texts), page
+            assert not any("at risk" in t or "Top 10" in t for t in texts), page
+            if page == "pages/1_All_estimates.py":
                 assert any("not estimable yet" in c.value for c in at.caption)
+                assert "rank" not in at.dataframe[0].value.columns
             if page == "pages/3_Person.py":
                 assert any("not estimable yet" in i.value for i in at.info)
                 assert not any("rests on 0 shocks" in w.value for w in at.warning)

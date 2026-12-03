@@ -7,6 +7,7 @@ needs into app/data/, in the format checked by app/common.py:
   scores.parquet    the `scores` table
   events.parquet    the `events` table plus `car_pred`, the best model's prediction
   daily.parquet     views, adjusted close and market-adjusted return of tracked persons
+  benchmark.parquet V, its volatility-only benchmark and the gap (kpr.scores.benchmark)
   entities.parquet  display names, role, founder, region, sector, group
   meta.json         origin, export date, and the sanity checks of §10.7
   case_study.json   the Nvidia 2026 case (quant task Q12), when it exists
@@ -25,6 +26,8 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from kpr.scores.benchmark import COLUMNS as BENCH_COLUMNS
+from kpr.scores.benchmark import KEY, summary
 from kpr.utils.logging import get_logger
 
 log = get_logger(__name__)
@@ -77,9 +80,30 @@ def build_daily(panel: pd.DataFrame, prices: pd.DataFrame, market: pd.DataFrame,
     return daily.sort_values(["person_id", "date"]).reset_index(drop=True)
 
 
+def build_benchmark(scores: pd.DataFrame, bench: pd.DataFrame | None) -> pd.DataFrame:
+    """Benchmark rows of the exported scores; empty columns when it was not computed.
+
+    Refuses a benchmark computed next to another V than the one in `scores` (the guard against
+    mixing value.parquet and scores.parquet from different runs).
+    """
+    if bench is None:
+        out = scores[[*KEY, "v_pct", "v_lo", "v_hi"]].copy()
+        for c in BENCH_COLUMNS:
+            if c not in out:
+                out[c] = np.nan
+        return out[BENCH_COLUMNS]
+    check = scores[[*KEY, "v_pct"]].merge(bench[[*KEY, "v_pct"]], on=KEY, how="left",
+                                          suffixes=("", "_bench"))
+    if not np.allclose(check["v_pct"], check["v_pct_bench"], equal_nan=True):
+        raise ValueError("value_benchmark.parquet was not computed with the V of `scores`: "
+                         "re-run kpr.scores.value and kpr.scores.smoothing on the same events")
+    return check[KEY].merge(bench, on=KEY, how="left")[BENCH_COLUMNS]
+
+
 def build_events(events: pd.DataFrame, car_pred: pd.Series | None) -> pd.DataFrame:
     out = events.copy()
-    out["car_pred"] = out["event_id"].map(car_pred) if car_pred is not None else np.nan
+    if "car_pred" not in out or car_pred is not None:  # a snapshot keeps its own predictions
+        out["car_pred"] = out["event_id"].map(car_pred) if car_pred is not None else np.nan
     # Predicted vs actual on the test split would be an evaluation: that is M12's, run once.
     out.loc[out["split"] == "test", "car_pred"] = np.nan
     return out
@@ -126,7 +150,8 @@ def sanity_checks(scores: pd.DataFrame, entities: pd.DataFrame) -> dict:
 
 def export(out_dir: Path, tables: dict[str, pd.DataFrame], persons: list[dict],
            companies: list[dict], car_pred: pd.Series | None, case: dict | None,
-           source: str, demo: bool = False, calibration: dict | None = None) -> dict:
+           source: str, demo: bool = False, calibration: dict | None = None,
+           bench: pd.DataFrame | None = None) -> dict:
     scores = tables["scores"]
     entities = build_entities(scores, tables["mandates"], persons, companies)
     frames = {
@@ -135,6 +160,7 @@ def export(out_dir: Path, tables: dict[str, pd.DataFrame], persons: list[dict],
         "daily": build_daily(tables["panel"], tables["prices"], tables["market"], companies,
                              scores["person_id"].unique()),
         "entities": entities,
+        "benchmark": build_benchmark(scores, bench),
     }
     out_dir.mkdir(parents=True, exist_ok=True)
     for name, df in frames.items():
@@ -144,6 +170,8 @@ def export(out_dir: Path, tables: dict[str, pd.DataFrame], persons: list[dict],
             "checks": sanity_checks(scores, entities)}
     if calibration:
         meta["v_calibration"] = calibration
+    if stats := summary(frames["benchmark"]):
+        meta["v_benchmark"] = stats
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     case_path = out_dir / "case_study.json"
     if case is not None:
@@ -179,6 +207,8 @@ def main(argv: list[str] | None = None) -> int:
 
     parser = argparse.ArgumentParser(description="Export app data (dossier §12.3)")
     parser.add_argument("--out", type=Path, default=None, help="default: app/data/")
+    parser.add_argument("--events", type=Path, default=None,
+                        help="events snapshot behind the published V (keeps its car_pred)")
     args = parser.parse_args(argv)
     if use_fixtures() and args.out is None:
         log.error("fixture run: pass --out so the app's data folder is not overwritten")
@@ -189,17 +219,24 @@ def main(argv: list[str] | None = None) -> int:
         data_dir() / "processed" / "validation" / "case_nvidia.json")
     case = (json.loads(case_path.read_text(encoding="utf-8"))
             if case_path is not None and case_path.exists() else None)
-    car_pred = None if use_fixtures() else best_model_predictions(tables["events"])
+    if args.events:
+        tables["events"] = pd.read_parquet(args.events)
+    car_pred = (None if use_fixtures() or args.events
+                else best_model_predictions(tables["events"]))
     value_path = None if use_fixtures() else data_dir() / "processed" / "scores" / "value.parquet"
     calibration = None
     if value_path is not None and value_path.exists():
         v = pd.read_parquet(value_path, columns=["lambda", "lambda_n"])
         calibration = {"lambda": float(v["lambda"].iloc[0]),
                        "departures": int(v["lambda_n"].iloc[0])}
+    bench_path = None if value_path is None else value_path.with_name(
+        "value_benchmark.parquet")
+    bench = (pd.read_parquet(bench_path)
+             if bench_path is not None and bench_path.exists() else None)
     export(args.out or APP_DATA, tables, _yaml_list("persons.yaml", "persons"),
            _yaml_list("universe.yaml", "companies"), car_pred, case,
            source="synthetic test fixtures" if use_fixtures() else "pipeline results",
-           demo=use_fixtures(), calibration=calibration)
+           demo=use_fixtures(), calibration=calibration, bench=bench)
     return 0
 
 

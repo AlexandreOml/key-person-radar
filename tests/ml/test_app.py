@@ -23,7 +23,7 @@ PAGES = ["Home.py", *sorted(p.relative_to(APP_DIR).as_posix()
 
 def test_every_page_of_the_dossier_exists():
     names = " ".join(PAGES)
-    for page in ["Leaderboard", "Company", "Person", "Compare", "Shock_explorer",
+    for page in ["All_estimates", "Company", "Person", "Compare", "Shock_explorer",
                  "Case_study", "Methodology"]:
         assert page in names
 

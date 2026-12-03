@@ -1,4 +1,7 @@
-"""Home page: the hook, 3 key figures, top 10 persons by V (dossier §12.1, §12.2).
+"""Home page: what the project measures, key figures, V against its volatility benchmark.
+
+V is presented as a stock-level estimate and persons are not ranked (user choice of 2026-12-02,
+decisions/ml/2026-12-02-v-and-volatility-benchmark.md).
 
 Run: streamlit run app/Home.py
 """
@@ -7,73 +10,52 @@ from __future__ import annotations
 
 import plotly.graph_objects as go
 import streamlit as st
-from common import cached_meta, fmt_usd, fmt_v, latest_year, load_all, page_header
+from common import cached_meta, gap_reading, latest_year, load_all, page_header, v_reading
 
 st.set_page_config(page_title="Key-Person Risk Radar", page_icon="📡", layout="wide")
 
 data = load_all()
-latest = latest_year(data["scores_named"]).sort_values("v_pct", ascending=False)
-
-# The hook names Nvidia and Jensen Huang when they are in the data (dossier §12.1).
-hero = latest[latest["person_id"] == "jensen_huang"]
-if hero.empty:
-    hero = latest.head(1)
-top = hero.iloc[0]
+meta = cached_meta()
+latest = latest_year(data["scores_named"]).sort_values(["company_name", "person_name"])
 
 page_header(
-    f"How much of {top.company_name} is {top.person_name}?",
-    f"We measured how much {data['entities']['company_id'].nunique()} of the world's largest "
-    "companies depend on a handful of people.",
+    "When a leader makes the news, what does the stock do?",
+    f"We looked at {latest['company_id'].nunique()} large companies and the public attention "
+    "around their leaders.",
 )
-
-st.markdown(
-    f"### {top.person_name}: {fmt_v(top.v_pct, top.v_lo, top.v_hi)} of "
-    f"{top.company_name}'s market value at risk"
-)
-st.caption(
-    "Share of market value that would be at risk on an abrupt departure, implied by how the "
-    "stock reacted to past news about this person. Interval: 5th–95th bootstrap percentiles."
-)
+st.info(v_reading(meta))
 
 c1, c2, c3 = st.columns(3)
-c1.metric("Persons tracked", f"{latest['person_id'].nunique()}")
-c2.metric("Shocks analysed", f"{len(data['events'].query('not excluded')):,}")
-calib = cached_meta().get("v_calibration", {})
-calib_note = (f" V is calibrated on {calib['departures']} abrupt departure(s) only "
-              f"(factor {calib['lambda']:.1f}), so treat it as a rough order of magnitude."
-              if calib.get("departures") is not None else "")
-c3.metric(
-    "Value at risk, top 10 combined (estimate)",
-    fmt_usd(latest.head(10)["v_usd"].sum()),
-    help="Sum of the top 10 point estimates; see each person's interval." + calib_note,
-)
+c1.metric("Companies", f"{latest['company_id'].nunique()}")
+c2.metric("Attention shocks analysed", f"{len(data['events'].query('not excluded')):,}")
+departures = meta.get("v_calibration", {}).get("departures")
+c3.metric("Departures behind the scale of V", "n/a" if departures is None else departures)
 
-st.subheader("Top 10 persons by implied share of market value (V)")
-top10 = latest.head(10).iloc[::-1]
-labels = [
-    f"{r.person_name} ({r.company_name})" + (" ·low confidence" if r.low_confidence else "")
-    for r in top10.itertuples()
-]
-fig = go.Figure(
-    go.Bar(
-        x=top10["v_pct"],
-        y=labels,
-        orientation="h",
-        error_x={
-            "type": "data",
-            "symmetric": False,
-            "array": (top10["v_hi"] - top10["v_pct"]).clip(lower=0),
-            "arrayminus": (top10["v_pct"] - top10["v_lo"]).clip(lower=0),
-        },
-        hovertemplate="%{y}<br>V = %{x:.1f}% (estimate)<extra></extra>",
+st.subheader("Stock-level estimate V against volatility alone")
+points = latest.dropna(subset=["v_pct", "bench_pct"])
+if points.empty:
+    st.info("The volatility benchmark is not available for this data.")
+else:
+    fig = go.Figure(
+        go.Scatter(
+            x=points["bench_pct"], y=points["v_pct"], mode="markers",
+            text=[f"{r.company_name} ({r.year})<br>{gap_reading(r.gap_lo, r.gap_hi)}"
+                  for r in points.itertuples()],
+            hovertemplate="%{text}<br>volatility alone %{x:.1f}%<br>V %{y:.1f}% (estimate)"
+                          "<extra></extra>",
+            error_y={"type": "data", "symmetric": False, "thickness": 0.6,
+                     "array": (points["v_hi"] - points["v_pct"]).clip(lower=0),
+                     "arrayminus": (points["v_pct"] - points["v_lo"]).clip(lower=0)},
+        )
     )
-)
-fig.update_layout(
-    xaxis_title="V, % of market value (estimate, 5th–95th percentile interval)",
-    height=420,
-    margin={"l": 10, "r": 10, "t": 10, "b": 10},
-)
-st.plotly_chart(fig, width="stretch")
-st.caption(f"Latest available year per person. Scores on fewer than 8 shocks are marked "
-           f"'low confidence'. Data: {data['scores']['year'].min()}–"
-           f"{data['scores']['year'].max()}.")
+    top = float(max(points["v_pct"].max(), points["bench_pct"].max()))
+    fig.add_shape(type="line", x0=0, y0=0, x1=top, y1=top, line={"dash": "dash"})
+    fig.update_layout(xaxis_title="Predicted from volatility alone (% of market value)",
+                      yaxis_title="V (estimate, 5th–95th percentile interval)", height=460)
+    st.plotly_chart(fig, width="stretch")
+    above = int((points["gap_lo"] > 0).sum())
+    below = int((points["gap_hi"] < 0).sum())
+    st.caption(f"One point per company and tracked leader, latest year. On the dashed line, V "
+               f"says nothing more than volatility. The interval of the gap lies above zero for "
+               f"{above} of {len(points)} points and below zero for {below}; about 5% on each "
+               "side is expected by chance.")

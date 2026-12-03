@@ -1,4 +1,4 @@
-"""Owner: ml session. Standardised abnormal returns for V (task MR3)."""
+"""Owner: ml session. Standardised abnormal returns (MR3), kept as a diagnostic of V."""
 
 from __future__ import annotations
 
@@ -8,7 +8,6 @@ import pytest
 
 from kpr.models import targets as T
 from kpr.models.cv import add_targets
-from kpr.scores.value import departure_value
 
 INDEX_OF = {"FAKE1": "^GSPC", "FAKE2": "^GSPC", "FAKE3": "^STOXX"}
 
@@ -62,23 +61,3 @@ def test_targets_carry_the_standardised_car():
     out = add_targets(events, feats).set_index("event_id")
     assert out.loc["a", "scar"] == pytest.approx(0.03 / (0.01 * np.sqrt(3)))
     assert out.loc["b", "scar_abs"] == pytest.approx(0.04 / (0.02 * np.sqrt(3)))
-
-
-class Constant:
-    def predict(self, X):
-        return np.full(len(X), 0.8)
-
-
-def test_v_is_lambda_times_scar_converted_back_with_sigma():
-    profiles = pd.DataFrame({"person_id": ["p", "q"], "company_id": "C", "year": 2020,
-                             "n_events": 0, "tone_q10": np.nan, "z_wiki": 4.0})
-    deps = pd.DataFrame({"event_id": ["d1", "d2"], "z_wiki": [6.0, 6.0],
-                         "tone_rel": np.nan, "scar": [-2.0, -1.2]})
-    feats = pd.DataFrame({"event_id": ["d1", "d2"], "z_wiki": [6.0, 6.0]})
-    scale = np.array([0.02, 0.04]) * np.sqrt(3)
-    out = departure_value(Constant(), profiles, deps, feats, ["z_wiki"], actual_col="scar",
-                          scale=scale)
-    lam = 1.6 / 0.8
-    assert out["lambda"].iloc[0] == pytest.approx(lam)
-    assert np.allclose(out["v_std"], lam * 0.8)
-    assert np.allclose(out["v_pct"], 100 * lam * 0.8 * scale)
