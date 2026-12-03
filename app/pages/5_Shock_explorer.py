@@ -36,7 +36,7 @@ else:
     )
     fig.add_vline(x=0, line_dash="dash", line_color="grey")
     fig.update_yaxes(tickformat=".1%")
-    st.plotly_chart(fig, width="stretch")
+    st.plotly_chart(fig, width="stretch", theme=None)
     st.caption("Cumulated from J-10. A drift before J0 would signal that the news leaked or "
                "was anticipated; the reaction window used by the model is J0 to J+2.")
 

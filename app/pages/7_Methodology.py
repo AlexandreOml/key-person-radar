@@ -4,9 +4,46 @@ from __future__ import annotations
 
 import streamlit as st
 from common import cached_meta, page_header, v_reading
+from ui import card, esc, html_block
 
 st.set_page_config(page_title="Methodology · Key-Person Risk Radar", layout="wide")
 page_header("Methodology", "How the scores are built, and what they cannot tell you.")
+meta = cached_meta()
+calib = meta.get("v_calibration", {})
+rho = meta.get("v_benchmark", {}).get("spearman_v_volatility")
+
+steps = [
+    ("1 · Attention shock", "z > 3", "Wikipedia attention spike, outside earnings days"),
+    ("2 · Event study", "3 sessions", "abnormal return net of the market model"),
+    ("3 · Model", "reaction size", "predicted from the shock and its context"),
+    ("4 · V and benchmark", "vs volatility", "compared with a volatility-only benchmark "
+                                             "fitted on train years"),
+]
+cols = st.columns([4, 1, 4, 1, 4, 1, 4])
+for k, (label, value, sub) in enumerate(steps):
+    with cols[2 * k]:
+        html_block(card(label, value, sub))
+    if k < len(steps) - 1:
+        with cols[2 * k + 1]:
+            html_block('<div class="kpr-arrow">→</div>')
+
+limits = [
+    "Association, not causation: a stock moving on the day a leader is in the news does not "
+    "prove the leader caused the move; company news can drive both.",
+    "V follows the stock's volatility"
+    + (f" (Spearman {rho:.2f})" if rho is not None else "")
+    + (f" and its scale rests on {calib['departures']} abrupt departures."
+       if calib.get("departures") is not None else "."),
+    "No tone source for most shocks yet, so the reaction to bad and good news (S⁻ / S⁺) "
+    "cannot be separated.",
+    "Chronological split: models learn on 2015–2021, are chosen on 2022–2023, and the test "
+    "years 2024–2025 stay closed.",
+    "Every V is an estimate with a wide interval (5th–95th bootstrap percentiles); scores "
+    "based on fewer than 8 shocks are marked low confidence.",
+    "Only persons with an English Wikipedia page and regular press coverage can be measured.",
+]
+html_block('<div class="kpr-warn" style="margin-top:18px"><h4>What we cannot conclude</h4><ul>'
+           + "".join(f"<li>{esc(x)}</li>" for x in limits) + "</ul></div>")
 
 st.markdown(
     """
@@ -27,7 +64,7 @@ st.markdown(
 )
 
 st.subheader("How to read V")
-st.markdown(v_reading(cached_meta()))
+st.markdown(v_reading(meta))
 st.markdown(
     "The **volatility benchmark** predicts the size of the reaction from the stock's volatility "
     "before the shock and nothing else, fitted on the training years only and put on the same "
@@ -41,7 +78,9 @@ st.subheader("Pipeline")
 st.graphviz_chart(
     """
 digraph {
-  rankdir=LR; node [shape=box, style=rounded];
+  rankdir=LR; bgcolor="transparent";
+  node [shape=box, style=rounded, color="#2DD4BF", fontcolor="#E6EDF2"];
+  edge [color="#8B98A5"];
   wiki [label="Wikipedia views"]; news [label="Press (GDELT)"];
   prices [label="Prices, indices, VIX"]; earn [label="Earnings dates"];
   panel [label="Daily panel"]; events [label="Attention shocks\\n+ abnormal returns"];
@@ -64,19 +103,6 @@ st.markdown(
 """
 )
 
-st.subheader("Limits")
-st.markdown(
-    """
-- **Association, not causation.** A stock moving on the day a person is in the news does
-  not prove the person caused the move; other news may coincide.
-- Every V is an **estimate** with a wide interval, shown as the 5th–95th bootstrap
-  percentiles. Scores based on fewer than 8 shocks are marked *low confidence*.
-- Abrupt departures are rare, so the calibration of V rests on few cases.
-- Only persons with an English Wikipedia page and regular press coverage can be measured.
-"""
-)
-
-meta = cached_meta()
 if meta:
     st.caption(f"Data origin: {meta.get('source', 'unknown')} · exported "
                f"{meta.get('exported_at', 'unknown')}.")

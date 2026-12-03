@@ -50,7 +50,7 @@ for label, col, lo, hi in (("S⁻", "s_minus", "s_minus_lo", "s_minus_hi"),
 fig.update_layout(barmode="group", yaxis={"range": [0, 10.5], "title": "Score (0–10)"},
                   height=380)
 if has_s:
-    st.plotly_chart(fig, width="stretch")
+    st.plotly_chart(fig, width="stretch", theme=None)
 
 for col, (_pid, r) in zip(st.columns(2), pair.iterrows(), strict=True):
     with col:

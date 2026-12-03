@@ -98,7 +98,8 @@ def scores_with_names(scores: pd.DataFrame, entities: pd.DataFrame,
     out["low_confidence"] = out["n_events"] < LOW_CONFIDENCE_MIN_EVENTS
     if benchmark is not None:
         key = ["person_id", "company_id", "year"]
-        out = out.merge(benchmark[list(APP_FILES["benchmark"])], on=key, how="left")
+        cols = [*APP_FILES["benchmark"], *(["vol_ann"] if "vol_ann" in benchmark else [])]
+        out = out.merge(benchmark[cols], on=key, how="left")
     return out
 
 
@@ -221,13 +222,15 @@ def confidence_badge(n_events: int) -> str:
 
 
 def page_header(title: str, subtitle: str | None = None) -> None:
-    """Title, the mandatory disclaimer, and a banner when the data is a synthetic demo."""
+    """Theme, the mandatory disclaimer (amber pill), title, and a banner on demo data."""
     import streamlit as st
+    from ui import apply_theme, html_block, pill
 
+    apply_theme()
+    html_block(pill(DISCLAIMER, "amber"))
     st.title(title)
     if subtitle:
         st.caption(subtitle)
-    st.warning(DISCLAIMER, icon="⚠️")
     meta = cached_meta()
     if meta.get("demo"):
         st.info(
