@@ -22,6 +22,7 @@
     "lambda": 3.0177362869004716,
     "departures": 2
   },
+  "hidden_from": "2024-01-01",
   "v_benchmark": {
     "person_years": 391,
     "spearman_v_volatility": 0.711,

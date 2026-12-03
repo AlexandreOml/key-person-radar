@@ -268,12 +268,30 @@ def cached_case_study() -> dict | None:
     return load_case_study()
 
 
+def hide_test_rows(frames: dict[str, pd.DataFrame], meta: dict) -> dict[str, pd.DataFrame]:
+    """No event of the test split, and nothing dated from meta["hidden_from"] on.
+
+    The export already drops them; this is the second lock, so that an older or hand-made
+    app/data folder cannot show the test years (closed until the final evaluation, M12).
+    """
+    out = dict(frames)
+    start = pd.Timestamp(meta["hidden_from"]) if meta.get("hidden_from") else None
+    ev = out["events"]
+    keep = ev["split"] != "test"
+    if start is not None:
+        keep &= pd.to_datetime(ev["j0"]) < start
+        out["daily"] = out["daily"][out["daily"]["date"] < start]
+    out["events"] = ev[keep]
+    return out
+
+
 def load_all() -> dict[str, pd.DataFrame]:
     """All app files, cached; stops the page with a readable error if one is missing."""
     try:
         frames = {name: cached_frame(name) for name in APP_FILES}
     except AppDataError as err:
         show_load_error(err)
+    frames = hide_test_rows(frames, cached_meta())
     frames["scores_named"] = scores_with_names(
         frames["scores"], frames["entities"], frames["benchmark"])
     return frames

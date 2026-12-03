@@ -53,13 +53,17 @@ h1, h2, h3, h4, p, li, label, .stMarkdown {{ color: var(--text);
 .kpr-avatar {{ display:flex; align-items:center; justify-content:center; border-radius:50%;
   background: var(--teal-dark); color: var(--teal); font-weight:700; margin:0 auto; }}
 .kpr-carousel {{ display:flex; justify-content:center; align-items:center; gap:18px;
-  padding:28px 0 8px; }}
+  padding:28px 0 18px; }}
 .kpr-person {{ background: var(--surface); border:1px solid var(--border); border-radius:16px;
-  width:232px; height:272px; padding:22px 18px; text-align:center; opacity:.55; }}
+  flex:0 1 232px; min-width:0; min-height:272px; padding:22px 18px; text-align:center;
+  opacity:.55; overflow-wrap:anywhere; box-sizing:border-box; }}
 .kpr-person.left {{ transform: rotate(-5deg); }}
 .kpr-person.right {{ transform: rotate(5deg); }}
-.kpr-person.front {{ width:256px; height:300px; opacity:1; background: var(--surface2);
+.kpr-person.front {{ flex:0 1 256px; min-height:300px; opacity:1; background: var(--surface2);
   border:2px solid var(--teal); box-shadow: 0 18px 40px rgba(0,0,0,.45); }}
+.kpr-person.front .kpr-pill {{ white-space:normal; }}
+@media (max-width: 760px) {{ .kpr-person.left, .kpr-person.right {{ display:none; }}
+  .kpr-person.front {{ flex-basis:min(320px, 100%); }} }}
 .kpr-person .name {{ font-weight:700; font-size:1.05rem; margin-top:14px; }}
 .kpr-person .role {{ color: var(--muted); font-size:.85rem; margin-top:4px; }}
 .kpr-person .bench {{ color: var(--muted); font-size:.8rem; margin-top:8px; }}
@@ -78,9 +82,13 @@ h1, h2, h3, h4, p, li, label, .stMarkdown {{ color: var(--text);
   color: var(--text); }}
 [data-baseweb="select"] span, [data-baseweb="select"] div {{ color: var(--text); }}
 [data-testid="stGraphVizChart"] {{ background: transparent; }}
-.stButton > button {{ border-radius:999px; background: var(--surface2); color: var(--text);
-  border:1px solid var(--border); }}
-.stButton > button:hover {{ border-color: var(--teal); color: var(--teal); }}
+.stButton button {{ border-radius:999px; background: var(--surface2); color: var(--text);
+  border:1px solid var(--border); white-space:nowrap; }}
+.stButton button p {{ color: var(--text); }}
+.stButton button:hover, .stButton button:hover p {{ border-color: var(--teal);
+  color: var(--teal); }}
+.kpr-grid {{ display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap:16px; margin-top:8px; }}
 </style>
 """.format(**COLORS)
 
@@ -121,6 +129,11 @@ def pill(text: str, kind: str = "amber") -> str:
 def card(label: str, value: str, sub: str = "", kind: str = "") -> str:
     return (f'<div class="kpr-card {kind}"><div class="label">{esc(label)}</div>'
             f'<div class="value">{esc(value)}</div><div class="sub">{esc(sub)}</div></div>')
+
+
+def card_grid(items: list[tuple[str, str, str]]) -> str:
+    """Metric cards in a grid that wraps onto two rows when the page is narrow."""
+    return '<div class="kpr-grid">' + "".join(card(*it) for it in items) + "</div>"
 
 
 def initials(name: str) -> str:
