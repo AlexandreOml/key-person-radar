@@ -29,7 +29,7 @@ from kpr.utils.logging import get_logger
 
 log = get_logger(__name__)
 
-TARGETS = ("car_signed", "car_abs", "big_move")
+TARGETS = ("car_signed", "car_abs", "big_move", "scar_abs")
 
 
 def choose_best(comparison: pd.DataFrame, regression_metric: str = "mae") -> dict[str, str]:

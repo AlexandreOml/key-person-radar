@@ -68,7 +68,7 @@ def test_every_model_of_the_dossier_builds():
 
 
 def test_tuning_uses_the_cv_folds_and_the_grid(tuning):
-    assert set(tuning) == {"car_signed", "car_abs", "big_move"}
+    assert set(tuning) == {"car_signed", "car_abs", "big_move", "scar_abs"}
     assert set(tuning["car_signed"]) == set(TU.REGRESSORS)
     assert set(tuning["big_move"]) == set(TU.CLASSIFIERS)
     lasso = tuning["car_signed"]["lasso"]

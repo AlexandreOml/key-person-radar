@@ -47,3 +47,7 @@ mixed:                                              # dossier §9.4, §10.2, tas
   controls: [z_wiki, z_news, vix, vol_20d, log_mcap, mkt_ret_j0, car_m5_m1]
   random_intercept: false                           # §9.4 formula: random slopes on tone only
   min_events_per_person: 3
+value:                                              # user choice of 2026-12-02: the MR1 V
+  model: lasso                                      # |CAR| model of MR1 (tuned 2026-11-29)
+  params: {model__alpha: 0.001}
+  exclude_features: [sigma_est, finbert_net]        # not available in MR1

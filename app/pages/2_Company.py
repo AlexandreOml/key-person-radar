@@ -1,10 +1,20 @@
-"""Company profile: tracked persons, dependence index, yearly history (dossier §12.2, §3.7)."""
+"""Company profile: stock-level V, its volatility benchmark, yearly history (§12.2, §3.7)."""
 
 from __future__ import annotations
 
 import plotly.express as px
 import streamlit as st
-from common import company_dependence, fmt_score, fmt_v, load_all, page_header
+from common import (
+    cached_meta,
+    company_dependence,
+    fmt_gap,
+    fmt_score,
+    fmt_v,
+    gap_reading,
+    load_all,
+    page_header,
+    v_reading,
+)
 
 st.set_page_config(page_title="Company · Key-Person Risk Radar", layout="wide")
 data = load_all()
@@ -16,35 +26,30 @@ companies = (
 names = dict(zip(companies["company_id"], companies["company_name"], strict=True))
 company_id = st.sidebar.selectbox("Company", list(names), format_func=names.get)
 
-page_header(names[company_id], "How much does this company depend on the people we track?")
+page_header(names[company_id], "How the stock reacts to attention on its leaders.")
+st.info(v_reading(cached_meta()))
 
 rows = scores[scores["company_id"] == company_id].sort_values(["year", "person_name"])
 dep = company_dependence(rows).sort_values("year")
 last = dep.iloc[-1]
 
-c1, c2, c3 = st.columns(3)
-c1.metric(
-    f"Dependence index ({last.year})",
-    f"{last.dependence_index:.1f}% (estimate)",
-    help="Largest V among the tracked persons: the share of market value tied to the most "
-    "critical person.",
-)
-c2.metric(
-    "Upper bound",
-    f"{last.upper_bound:.1f}%",
-    help="Sum of the V of all tracked persons. It can count one event twice when two "
-    "persons are hit by the same news, so it is only an upper bound.",
-)
-c3.metric("Persons tracked", int(last.n_persons))
-
-st.subheader("Tracked persons, latest year")
 latest = rows[rows["year"] == rows["year"].max()]
+ref = latest.loc[latest["v_pct"].idxmax()]  # one row for V, benchmark and gap
+c1, c2, c3 = st.columns(3)
+c1.metric(f"V, stock-level estimate ({last.year})", fmt_v(ref.v_pct, ref.v_lo, ref.v_hi),
+          help="Largest value over the company's tracked leaders.")
+c2.metric("Volatility alone", fmt_v(ref.bench_pct, ref.bench_lo, ref.bench_hi))
+c3.metric("Gap", fmt_gap(ref.gap_pct, ref.gap_lo, ref.gap_hi),
+          help=gap_reading(ref.gap_lo, ref.gap_hi))
+
+st.subheader("By tracked leader, latest year")
 for r in latest.itertuples():
     badge = " · :orange[low confidence]" if r.low_confidence else ""
     st.markdown(
         f"**{r.person_name}** ({r.role}{', founder' if r.founder else ''}): "
         f"S⁻ {fmt_score(r.s_minus)}, S⁺ {fmt_score(r.s_plus)}, "
-        f"V {fmt_v(r.v_pct, r.v_lo, r.v_hi)}{badge}"
+        f"V (stock-level) {fmt_v(r.v_pct, r.v_lo, r.v_hi)}, gap to volatility alone "
+        f"{fmt_gap(r.gap_pct, r.gap_lo, r.gap_hi)}{badge}"
     )
 
 st.subheader("Yearly scores")

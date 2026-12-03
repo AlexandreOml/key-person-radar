@@ -44,6 +44,11 @@ APP_FILES: dict[str, tuple[str, ...]] = {
         "person_id", "person_name", "company_id", "company_name", "role", "founder",
         "region", "sector", "group",
     ),
+    # V next to what volatility alone would give, and the gap (user choice of 2026-12-02).
+    "benchmark": (
+        "person_id", "company_id", "year", "bench_pct", "bench_lo", "bench_hi", "gap_pct",
+        "gap_lo", "gap_hi",
+    ),
 }
 
 
@@ -83,13 +88,17 @@ def load_case_study(data_dir: Path | None = None) -> dict | None:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
-def scores_with_names(scores: pd.DataFrame, entities: pd.DataFrame) -> pd.DataFrame:
-    """Join display names and filter columns onto the scores table."""
+def scores_with_names(scores: pd.DataFrame, entities: pd.DataFrame,
+                      benchmark: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Join display names, filter columns and the volatility benchmark onto the scores."""
     ent = entities.drop_duplicates(["person_id", "company_id"])
     out = scores.merge(ent, on=["person_id", "company_id"], how="left")
     out["person_name"] = out["person_name"].fillna(out["person_id"])
     out["company_name"] = out["company_name"].fillna(out["company_id"])
     out["low_confidence"] = out["n_events"] < LOW_CONFIDENCE_MIN_EVENTS
+    if benchmark is not None:
+        key = ["person_id", "company_id", "year"]
+        out = out.merge(benchmark[list(APP_FILES["benchmark"])], on=key, how="left")
     return out
 
 
@@ -100,10 +109,10 @@ def latest_year(scores: pd.DataFrame) -> pd.DataFrame:
 
 
 def company_dependence(scores: pd.DataFrame) -> pd.DataFrame:
-    """Company score of dossier §3.7, per (company, year).
+    """Company summary of dossier §3.7, per (company, year): max and sum of V.
 
-    dependence index = max of V over tracked persons (the most critical person);
-    upper bound = sum of V (may count one event twice, hence shown only as a bound).
+    V is presented as a stock-level estimate (user choice of 2026-12-02); the app does
+    not display the sum over persons.
     """
     grouped = scores.groupby(["company_id", "year"])
     out = grouped["v_pct"].agg(dependence_index="max", upper_bound="sum").reset_index()
@@ -161,6 +170,37 @@ def fmt_v(v_pct: float, v_lo: float, v_hi: float) -> str:
         return "n/a"
     interval = "" if pd.isna(v_lo) or pd.isna(v_hi) else f" [{v_lo:.1f}–{v_hi:.1f}%]"
     return f"{v_pct:.1f}%{interval} (estimate)"
+
+
+def fmt_gap(gap: float, lo: float, hi: float) -> str:
+    """Gap between V and its volatility-only benchmark, in points, with its interval."""
+    if pd.isna(gap):
+        return "n/a"
+    interval = "" if pd.isna(lo) or pd.isna(hi) else f" [{lo:+.1f} to {hi:+.1f}]"
+    return f"{gap:+.1f} pts{interval}"
+
+
+def gap_reading(lo: float, hi: float) -> str:
+    """What the interval of the gap allows to say."""
+    if pd.isna(lo) or pd.isna(hi):
+        return "no benchmark available"
+    if lo <= 0 <= hi:
+        return "not distinguishable from volatility alone"
+    return "above volatility alone" if lo > 0 else "below volatility alone"
+
+
+def v_reading(meta: dict) -> str:
+    """How to read V: the sentence shown wherever V appears (user choice of 2026-12-02)."""
+    stats, calib = meta.get("v_benchmark", {}), meta.get("v_calibration", {})
+    text = ("V is a stock-level estimate: how much the stock would move on an extreme attention "
+            "shock. It is not the value of a person, and it does not rank people.")
+    if stats:
+        text += (f" V mostly follows the stock's volatility (Spearman "
+                 f"{stats['spearman_v_volatility']:.3f} over {stats['person_years']} rows).")
+    if calib.get("departures") is not None:
+        text += (f" Its scale is calibrated on {calib['departures']} abrupt departures only "
+                 f"(factor {calib['lambda']:.1f}).")
+    return text
 
 
 def fmt_usd(value: float) -> str:
@@ -231,5 +271,6 @@ def load_all() -> dict[str, pd.DataFrame]:
         frames = {name: cached_frame(name) for name in APP_FILES}
     except AppDataError as err:
         show_load_error(err)
-    frames["scores_named"] = scores_with_names(frames["scores"], frames["entities"])
+    frames["scores_named"] = scores_with_names(
+        frames["scores"], frames["entities"], frames["benchmark"])
     return frames

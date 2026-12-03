@@ -20,6 +20,7 @@ import pandas as pd
 
 os.environ["KPR_USE_FIXTURES"] = "1"
 
+from kpr.scores.export_app import build_benchmark  # noqa: E402
 from kpr.utils.io import read_table  # noqa: E402  (must follow the fixture switch)
 
 APP_DATA = Path(__file__).resolve().parents[1] / "app" / "data"
@@ -97,6 +98,7 @@ def main() -> None:
         "events": build_events(read_table("events")),
         "daily": build_daily(read_table("panel"), read_table("prices"), read_table("market")),
         "entities": entities,
+        "benchmark": build_benchmark(read_table("scores"), None),
     }
     APP_DATA.mkdir(parents=True, exist_ok=True)
     for name, df in frames.items():

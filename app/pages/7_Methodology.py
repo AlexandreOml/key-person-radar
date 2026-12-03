@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import streamlit as st
-from common import cached_meta, page_header
+from common import cached_meta, page_header, v_reading
 
 st.set_page_config(page_title="Methodology · Key-Person Risk Radar", layout="wide")
 page_header("Methodology", "How the scores are built, and what they cannot tell you.")
@@ -21,8 +21,20 @@ st.markdown(
 4. A model learns how the stock's abnormal return over three trading days responds to
    these shocks, depending on their tone and context.
 5. From that model we derive S⁻ and S⁺ (reaction to a standard bad or good piece of news,
-   on a fixed 0–10 scale) and V (share of market value at risk on an abrupt departure).
+   on a fixed 0–10 scale, once tone data exists) and V, a stock-level estimate of the move
+   on an extreme attention shock, shown next to what volatility alone would give.
 """
+)
+
+st.subheader("How to read V")
+st.markdown(v_reading(cached_meta()))
+st.markdown(
+    "The **volatility benchmark** predicts the size of the reaction from the stock's volatility "
+    "before the shock and nothing else, fitted on the training years only and put on the same "
+    "scale as V. The **gap** is V minus this benchmark; its interval uses the same bootstrap "
+    "resamples on both sides. When it contains zero, V says nothing more than volatility. "
+    "Abnormal returns standardised by volatility were also tried: they did not remove the link, "
+    "so they are not published."
 )
 
 st.subheader("Pipeline")

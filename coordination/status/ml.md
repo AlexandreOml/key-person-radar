@@ -1,8 +1,9 @@
 # Status: ml
-Updated: 2026-11-29
-Current: MR2 done (branch ml/mr2-finbert): headlines_tone written from the 540 real headlines; PR open
-Done: M1-M11, M13 (merged); MR1 prep (#57), memory-light features (#64), MR1 real run (#67) merged
-Blocked: S-/S+ need signed events (0 of 1,568 have tone_rel; 81 have FinBERT, used after QR2 / MR3)
-Needs from others: none blocking
-Next: app text fixes (planning request), then the Dorsey / O'Leary check (high V, Pi ~ 0); MR3 after QR2 / QR3.
-  M12 only with the user's written go
+Updated: 2026-12-03
+Current: "V + volatility benchmark" (branch ml/mr3-scar, PR #77): MR1 V kept and reproduced
+  exactly, benchmark and gap exported, app presents V as a stock-level estimate, no ranking
+Done: M1-M11, M13, MR1 (#57, #64, #67), MR2 (#68), app texts (#70), high-V check (#71) merged
+Blocked: S-/S+ need tone (0 tone_rel; 18 FinBERT-signed events in train + validation)
+Needs from others: quant, QR4 can use scores.parquet (unchanged MR1 V) and
+  processed/scores/value_benchmark.parquet for a volatility-controlled H3
+Next: wait for the review of #77; MR3 after a tone source. M12 only with the user's written go

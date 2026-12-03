@@ -7,7 +7,8 @@ heavy (dossier §12.3). No API key, no secret.
 
 ```powershell
 python -m kpr.scores.smoothing     # scores table (after sensitivity and value)
-python -m kpr.scores.export_app    # writes app/data/*.parquet, meta.json, case_study.json
+python -m kpr.scores.value --events C:/dev/kpr-data-store/processed/scores/events_mr1.parquet
+python -m kpr.scores.export_app --events C:/dev/kpr-data-store/processed/scores/events_mr1.parquet
 streamlit run app/Home.py          # check locally
 ```
 
@@ -29,6 +30,9 @@ synthetic data, and every page shows a "demo mode" banner.
 5. Put the public URL in the README (task M13) and in `docs/final`.
 
 ## Honest-display rules (dossier §12.4), enforced in `app/common.py`
+
+- V is a **stock-level estimate**, shown next to its volatility-only benchmark and the gap;
+  persons are never ranked (user choice of 2026-12-02);
 
 - every V is shown with its 5th–95th percentile interval and the word "estimate";
 - scores based on fewer than 8 shocks carry a "low confidence" badge;
