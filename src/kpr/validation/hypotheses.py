@@ -76,19 +76,26 @@ def _one_sided_mw(a: pd.Series, b: pd.Series) -> float:
     return float(stats.mannwhitneyu(a, b, alternative="greater").pvalue)
 
 
-def h3_groups(scores: pd.DataFrame, mandates: pd.DataFrame,
-              groups: Mapping[str, str]) -> pd.DataFrame:
-    """Founders vs others and media vs control: means and one-sided Mann-Whitney p-values."""
-    p = per_person(scores, SCORE_COLUMNS)
+def founder_media(p: pd.DataFrame, mandates: pd.DataFrame,
+                  groups: Mapping[str, str]) -> pd.DataFrame:
+    """Add `founder` (any founder mandate at the company) and `group` (media / control)."""
     founder = mandates.groupby(["person_id", "company_id"])["founder"].any()
+    p = p.copy()
     p["founder"] = [bool(founder.get((a, b), False))
                     for a, b in zip(p["person_id"], p["company_id"], strict=True)]
     p["group"] = p["company_id"].map(groups).fillna("unknown")
+    return p
+
+
+def h3_groups(scores: pd.DataFrame, mandates: pd.DataFrame, groups: Mapping[str, str],
+              columns: Sequence[str] = SCORE_COLUMNS) -> pd.DataFrame:
+    """Founders vs others and media vs control: means and one-sided Mann-Whitney p-values."""
+    p = founder_media(per_person(scores, columns), mandates, groups)
     rows = []
     for name, first, second in (("founders_vs_others", p["founder"], ~p["founder"]),
                                 ("media_vs_control", p["group"] == "media",
                                  p["group"] == "control")):
-        for col in SCORE_COLUMNS:
+        for col in columns:
             a, b = p.loc[first, col], p.loc[second, col]
             rows.append({"comparison": name, "score": col, "n_1": int(a.notna().sum()),
                          "n_2": int(b.notna().sum()), "mean_1": a.mean(), "mean_2": b.mean(),
@@ -119,7 +126,8 @@ def successions(mandates: pd.DataFrame, role: str = "CEO") -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["company_id", "year", "outgoing", "incoming"])
 
 
-def h4_stability(scores: pd.DataFrame, mandates: pd.DataFrame) -> pd.DataFrame:
+def h4_stability(scores: pd.DataFrame, mandates: pd.DataFrame,
+                 columns: Sequence[str] = SCORE_COLUMNS) -> pd.DataFrame:
     """Year-on-year Spearman within a mandate, and succession jumps vs ordinary changes.
 
     The jump compares the outgoing CEO's score in the year before the change with the
@@ -127,7 +135,7 @@ def h4_stability(scores: pd.DataFrame, mandates: pd.DataFrame) -> pd.DataFrame:
     """
     succ = successions(mandates)
     rows = []
-    for col in SCORE_COLUMNS:
+    for col in columns:
         pairs = yearly_pairs(scores, col)
         ordinary = (pairs["next"] - pairs[col]).abs()
         jumps = []
