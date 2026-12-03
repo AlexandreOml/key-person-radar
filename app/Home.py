@@ -13,7 +13,7 @@ import streamlit as st
 from common import cached_meta, gap_reading, latest_year, load_all, page_header
 from ui import (
     ASSOCIATION,
-    card,
+    card_grid,
     carousel_html,
     carousel_people,
     carousel_window,
@@ -41,7 +41,7 @@ people = carousel_people(scores)
 if len(people):
     i = st.session_state.get("carousel_i", 0) % len(people)
     html_block(carousel_html(people, i))
-    _, prev_col, open_col, next_col, _ = st.columns([3, 1, 2, 1, 3])
+    _, prev_col, open_col, next_col, _ = st.columns([1, 1, 2, 1, 1])
     if prev_col.button("‹", key="carousel_prev", width="stretch"):
         st.session_state["carousel_i"] = carousel_window(len(people), i)[0]
         st.rerun()
@@ -49,7 +49,7 @@ if len(people):
         st.session_state["carousel_i"] = carousel_window(len(people), i)[2]
         st.rerun()
     front = people.iloc[i]
-    if open_col.button(f"Open {front.person_name}", key="carousel_open",
+    if open_col.button("Open profile", key="carousel_open", help=f"Open {front.person_name}",
                        width="stretch"):
         st.session_state["person_id"] = front.person_id
         st.switch_page("pages/3_Person.py")
@@ -61,12 +61,10 @@ kept = int((~data["events"]["excluded"].astype(bool)).sum())
 cards = [
     ("Persons", f"{n_persons}", "CEOs, founders, chairs"),
     ("Companies", f"{n_companies}", "US and Europe, plus a control group"),
-    ("Attention shocks kept", f"{kept:,}", "kept after filters"),
+    ("Attention shocks kept", f"{kept:,}", "kept after filters, test years hidden"),
     ("Period", f"{y0}–{y1}", "test years kept closed"),
 ]
-for col, (label, value, sub) in zip(st.columns(4), cards, strict=True):
-    with col:
-        html_block(card(label, value, sub))
+html_block(card_grid(cards))
 
 # ---- what we found ---------------------------------------------------------------------------
 stats, calib = meta.get("v_benchmark", {}), meta.get("v_calibration", {})

@@ -101,3 +101,40 @@ def test_page_renders_on_demo_data(page):
     assert not at.exception, [e.value for e in at.exception]
     texts = [m.value for m in at.markdown]
     assert any(common.DISCLAIMER in t for t in texts), "disclaimer missing"
+
+
+def test_app_data_shows_no_test_years():
+    """The test split stays closed until M12: no test event, nothing dated from the boundary."""
+    meta = common.load_meta()
+    start = pd.Timestamp(meta["hidden_from"])
+    frames = common.hide_test_rows({n: common.load_frame(n) for n in common.APP_FILES}, meta)
+    for raw, kept in ((common.load_frame("events"), frames["events"]),):
+        assert (raw["split"] != "test").all() and (raw["j0"] < start).all()  # export
+        assert (kept["split"] != "test").all() and (kept["j0"] < start).all()  # loader
+    assert (frames["daily"]["date"] < start).all()
+
+
+def test_loader_hides_test_rows_even_from_an_old_export():
+    events = pd.DataFrame({"event_id": ["a", "b", "c", "d"],
+                           "split": ["train", "test", "reserved", "validation"],
+                           "j0": pd.to_datetime(["2020-05-01", "2024-02-01", "2025-03-01",
+                                                 "2023-06-01"])})
+    daily = pd.DataFrame({"date": pd.to_datetime(["2023-12-29", "2024-01-02"])})
+    out = common.hide_test_rows({"events": events, "daily": daily},
+                                {"hidden_from": "2024-01-01"})
+    assert out["events"]["event_id"].tolist() == ["a", "d"]
+    assert len(out["daily"]) == 1
+    no_meta = common.hide_test_rows({"events": events, "daily": daily}, {})
+    assert "b" not in set(no_meta["events"]["event_id"])  # the test split goes anyway
+
+
+def test_export_drops_the_test_years():
+    from kpr.scores.export_app import hide_test_years, test_start
+
+    assert test_start() == pd.Timestamp("2024-01-01")  # config/params/quant.yaml
+    frames = {"events": pd.DataFrame({"split": ["train", "test", "reserved"],
+                                      "j0": pd.to_datetime(["2021-01-04", "2024-03-01",
+                                                            "2025-05-05"])}),
+              "daily": pd.DataFrame({"date": pd.to_datetime(["2023-12-29", "2024-01-02"])})}
+    out = hide_test_years(frames, pd.Timestamp("2024-01-01"))
+    assert out["events"]["split"].tolist() == ["train"] and len(out["daily"]) == 1

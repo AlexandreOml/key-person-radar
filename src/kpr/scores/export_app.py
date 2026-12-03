@@ -80,6 +80,29 @@ def build_daily(panel: pd.DataFrame, prices: pd.DataFrame, market: pd.DataFrame,
     return daily.sort_values(["person_id", "date"]).reset_index(drop=True)
 
 
+def test_start() -> pd.Timestamp:
+    """First day of the test split (config/params/quant.yaml `splits.test`)."""
+    quant = yaml.safe_load((REPO_ROOT / "config" / "params" / "quant.yaml")
+                           .read_text(encoding="utf-8"))
+    return pd.Timestamp(quant["splits"]["test"][0])
+
+
+def hide_test_years(frames: dict[str, pd.DataFrame], start: pd.Timestamp) -> dict:
+    """Drop every event of the test split and everything dated from `start` on.
+
+    The test years stay closed until the final evaluation (M12): the app must not show any
+    event or abnormal return from them, whatever the event's split (reserved ones included).
+    """
+    out = dict(frames)
+    ev = out["events"]
+    keep = (ev["split"] != "test") & (pd.to_datetime(ev["j0"]) < start)
+    out["events"] = ev[keep].reset_index(drop=True)
+    out["daily"] = out["daily"][out["daily"]["date"] < start].reset_index(drop=True)
+    log.info("test years hidden from %s: %d events and %d daily rows dropped",
+             start.date(), int((~keep).sum()), len(frames["daily"]) - len(out["daily"]))
+    return out
+
+
 def build_benchmark(scores: pd.DataFrame, bench: pd.DataFrame | None) -> pd.DataFrame:
     """Benchmark rows of the exported scores; empty columns when it was not computed.
 
@@ -151,7 +174,8 @@ def sanity_checks(scores: pd.DataFrame, entities: pd.DataFrame) -> dict:
 def export(out_dir: Path, tables: dict[str, pd.DataFrame], persons: list[dict],
            companies: list[dict], car_pred: pd.Series | None, case: dict | None,
            source: str, demo: bool = False, calibration: dict | None = None,
-           bench: pd.DataFrame | None = None) -> dict:
+           bench: pd.DataFrame | None = None,
+           hidden_from: pd.Timestamp | None = None) -> dict:
     scores = tables["scores"]
     entities = build_entities(scores, tables["mandates"], persons, companies)
     frames = {
@@ -162,6 +186,8 @@ def export(out_dir: Path, tables: dict[str, pd.DataFrame], persons: list[dict],
         "entities": entities,
         "benchmark": build_benchmark(scores, bench),
     }
+    if hidden_from is not None:
+        frames = hide_test_years(frames, hidden_from)
     out_dir.mkdir(parents=True, exist_ok=True)
     for name, df in frames.items():
         df.to_parquet(out_dir / f"{name}.parquet", index=False)
@@ -170,6 +196,8 @@ def export(out_dir: Path, tables: dict[str, pd.DataFrame], persons: list[dict],
             "checks": sanity_checks(scores, entities)}
     if calibration:
         meta["v_calibration"] = calibration
+    if hidden_from is not None:
+        meta["hidden_from"] = hidden_from.date().isoformat()
     if stats := summary(frames["benchmark"]):
         meta["v_benchmark"] = stats
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
@@ -236,7 +264,8 @@ def main(argv: list[str] | None = None) -> int:
     export(args.out or APP_DATA, tables, _yaml_list("persons.yaml", "persons"),
            _yaml_list("universe.yaml", "companies"), car_pred, case,
            source="synthetic test fixtures" if use_fixtures() else "pipeline results",
-           demo=use_fixtures(), calibration=calibration, bench=bench)
+           demo=use_fixtures(), calibration=calibration, bench=bench,
+           hidden_from=test_start())
     return 0
 
 
