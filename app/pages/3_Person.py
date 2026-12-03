@@ -1,20 +1,26 @@
-"""Person profile: S⁻, S⁺, asymmetry, V, and the list of shocks (dossier §12.2)."""
+"""Person profile (Figma mockup): V, its volatility benchmark and the gap, S⁻ / S⁺, and the
+list of shocks (dossier §12.2)."""
 
 from __future__ import annotations
 
 import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 from common import (
     cached_meta,
     confidence_badge,
     fmt_gap,
     fmt_score,
-    fmt_v,
     gap_reading,
     load_all,
     page_header,
     v_reading,
 )
+from ui import avatar, card, esc, html_block, pill
+
+
+def fmt_pct(value) -> str:
+    return "n/a" if value != value else f"{value:.1f}%"
 
 st.set_page_config(page_title="Person · Key-Person Risk Radar", layout="wide")
 data = load_all()
@@ -23,40 +29,88 @@ events = data["events"]
 
 persons = scores[["person_id", "person_name"]].drop_duplicates().sort_values("person_name")
 names = dict(zip(persons["person_id"], persons["person_name"], strict=True))
-default = list(names).index("jensen_huang") if "jensen_huang" in names else 0
-person_id = st.sidebar.selectbox("Person", list(names), index=default, format_func=names.get)
+chosen = st.session_state.get("person_id")  # set by the carousel of the home page
+default_id = chosen if chosen in names else ("jensen_huang" if "jensen_huang" in names
+                                             else next(iter(names)))
+person_id = st.sidebar.selectbox("Person", list(names), index=list(names).index(default_id),
+                                 format_func=names.get)
+st.session_state["person_id"] = person_id
 
 rows = scores[scores["person_id"] == person_id].sort_values("year")
 year = st.sidebar.selectbox("Year", rows["year"].tolist()[::-1])
 r = rows[rows["year"] == year].iloc[0]
+meta = cached_meta()
+calib = meta.get("v_calibration", {})
 
-page_header(names[person_id], f"{r.role} of {r.company_name} · {year}")
-st.info(v_reading(cached_meta()))
+page_header(names[person_id])
 # n_events counts the signed shocks (with a measured tone) behind S- / S+; show the total too.
 window = (year - 2, year)
 mine_window = events[(events["person_id"] == person_id) & ~events["excluded"]
                      & events["j0"].dt.year.between(*window)]
 n_total, n_signed = len(mine_window), int(r.n_events)
-if r.s_minus != r.s_minus:  # S- missing: not estimable yet
-    st.info(f"S⁻ and S⁺ are not estimable yet: none of this person's {n_total} shocks in "
-            f"{window[0]}–{window[1]} has a measured tone.")
-elif confidence_badge(n_signed):
-    st.warning(f"Low confidence: S⁻ and S⁺ rest on {n_signed} shocks with a measured tone "
-               f"(fewer than 8), out of {n_total} shocks in {window[0]}–{window[1]}.")
+badge = (pill(f"Low confidence: {n_signed} signed shocks", "amber")
+         if confidence_badge(n_signed) else "")
+html_block(
+    '<div style="display:flex;align-items:center;gap:18px;margin:4px 0 14px">'
+    f'{avatar(r.person_name, 64, centered=False)}<div><div class="kpr-muted">'
+    f'{esc(r.role)} and '
+    f'{esc(r.company_name)} · {year} · {n_total} shocks in {window[0]}–{window[1]}</div>'
+    f'<div style="margin-top:6px">{badge}</div></div></div>'
+)
+st.info(v_reading(meta))
 
-c1, c2, c3 = st.columns(3)
-c1.metric("S⁻ bad news", fmt_score(r.s_minus), help=f"Interval {r.s_minus_lo:.1f}–"
-          f"{r.s_minus_hi:.1f}. Raw: {r.s_minus_raw:.2f}% abnormal return.")
-c2.metric("S⁺ good news", fmt_score(r.s_plus), help=f"Interval {r.s_plus_lo:.1f}–"
-          f"{r.s_plus_hi:.1f}. Raw: {r.s_plus_raw:.2f}% abnormal return.")
-c3.metric("Asymmetry S⁻/S⁺", "n/a" if r.asymmetry != r.asymmetry else f"{r.asymmetry:.1f}×")
 
-st.subheader(f"{r.company_name}: stock-level estimate and volatility benchmark")
-v1, v2, v3 = st.columns(3)
-v1.metric("V of the stock", fmt_v(r.v_pct, r.v_lo, r.v_hi))
-v2.metric("Volatility alone", fmt_v(r.bench_pct, r.bench_lo, r.bench_hi))
-v3.metric("Gap", fmt_gap(r.gap_pct, r.gap_lo, r.gap_hi))
-st.caption(f"Reading of the gap: {gap_reading(r.gap_lo, r.gap_hi)}.")
+def interval(lo, hi, unit="%") -> str:
+    if lo != lo or hi != hi:
+        return "interval n/a"
+    return f"90% interval {lo:.1f}–{hi:.1f}{unit}"
+
+
+calib_txt = (f"Calibrated on {calib['departures']} departures"
+             if calib.get("departures") is not None else "")
+vol_txt = ("" if "vol_ann" not in r.index or r.vol_ann != r.vol_ann
+           else f" · annual volatility {100 * r.vol_ann:.0f}%")
+gap_txt = gap_reading(r.gap_lo, r.gap_hi).replace(
+    "not distinguishable from volatility alone", "not distinguishable from zero")
+cards = [
+    ("V · stock-level estimate", fmt_pct(r.v_pct),
+     f"{interval(r.v_lo, r.v_hi)} · {calib_txt}", "teal"),
+    ("Benchmark · volatility only", fmt_pct(r.bench_pct),
+     f"{interval(r.bench_lo, r.bench_hi)}{vol_txt}", "amber"),
+    ("Gap V − benchmark", fmt_gap(r.gap_pct, float("nan"), float("nan")),
+     f"interval {r.gap_lo:+.1f} to {r.gap_hi:+.1f} pts · {gap_txt}"
+     if r.gap_lo == r.gap_lo else gap_txt, ""),
+]
+for col, (label, value, sub, kind) in zip(st.columns(3), cards, strict=True):
+    with col:
+        html_block(card(label, value, sub, kind))
+
+ivals = [("V", r.v_pct, r.v_lo, r.v_hi, "#2DD4BF"),
+         ("Benchmark", r.bench_pct, r.bench_lo, r.bench_hi, "#F59E0B")]
+fig = go.Figure()
+for label, mid, lo, hi, color in ivals:
+    if mid != mid:
+        continue
+    fig.add_trace(go.Scatter(
+        x=[mid], y=[label], mode="markers", marker={"size": 14, "color": color},
+        error_x={"type": "data", "symmetric": False, "color": color, "thickness": 6,
+                 "array": [max(hi - mid, 0)] if hi == hi else [0],
+                 "arrayminus": [max(mid - lo, 0)] if lo == lo else [0]},
+        name=label, hovertemplate=f"{label} %{{x:.1f}}%<extra></extra>"))
+fig.update_layout(height=200, showlegend=False, xaxis_title="% of market value (estimate)",
+                  margin={"l": 10, "r": 10, "t": 10, "b": 40})
+st.plotly_chart(fig, width="stretch", theme=None)
+
+s_cards = []
+for label, value, lo, hi in (("S⁻ · bad news", r.s_minus, r.s_minus_lo, r.s_minus_hi),
+                             ("S⁺ · good news", r.s_plus, r.s_plus_lo, r.s_plus_hi)):
+    if value != value:
+        s_cards.append((label, "n/a", "Not estimable yet: no tone source for these shocks."))
+    else:
+        s_cards.append((label, fmt_score(value), f"interval {lo:.1f}–{hi:.1f}"))
+for col, (label, value, sub) in zip(st.columns(2), s_cards, strict=True):
+    with col:
+        html_block(card(label, value, sub))
 
 mine = events[(events["person_id"] == person_id) & ~events["excluded"]].sort_values("j0")
 if mine.empty:
@@ -64,6 +118,8 @@ if mine.empty:
     st.stop()
 
 st.subheader("Abnormal return against tone")
+if mine["tone_rel"].isna().all():
+    st.caption("No shock of this person has a measured tone yet, so this chart is empty.")
 fig = px.scatter(
     mine, x="tone_rel", y="car_0_2", color="sign",
     color_discrete_map={"negative": "#d62728", "neutral": "#7f7f7f", "positive": "#2ca02c"},
@@ -72,7 +128,8 @@ fig = px.scatter(
             "car_0_2": "Abnormal return J0 to J+2"},
 )
 fig.update_yaxes(tickformat=".1%")
-st.plotly_chart(fig, width="stretch")
+if mine["tone_rel"].notna().any():
+    st.plotly_chart(fig, width="stretch", theme=None)
 
 st.subheader("Timeline of shocks")
 fig = px.scatter(mine, x="j0", y="car_0_2", color="sign", size=mine["z_wiki"].clip(lower=1),
@@ -81,7 +138,7 @@ fig = px.scatter(mine, x="j0", y="car_0_2", color="sign", size=mine["z_wiki"].cl
                  labels={"j0": "Date", "car_0_2": "Abnormal return J0 to J+2"})
 fig.add_hline(y=0, line_color="grey")
 fig.update_yaxes(tickformat=".1%")
-st.plotly_chart(fig, width="stretch")
+st.plotly_chart(fig, width="stretch", theme=None)
 
 st.subheader("Shocks")
 st.dataframe(

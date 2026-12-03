@@ -99,4 +99,5 @@ def test_page_renders_on_demo_data(page):
 
     at = AppTest.from_file(str(APP_DIR / page), default_timeout=60).run()
     assert not at.exception, [e.value for e in at.exception]
-    assert any(common.DISCLAIMER in w.value for w in at.warning), "disclaimer missing"
+    texts = [m.value for m in at.markdown]
+    assert any(common.DISCLAIMER in t for t in texts), "disclaimer missing"

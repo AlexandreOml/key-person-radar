@@ -185,7 +185,7 @@ def test_scores_publish_v_when_no_event_is_signed(features, tables, params, tmp_
                 assert any("not estimable yet" in c.value for c in at.caption)
                 assert "rank" not in at.dataframe[0].value.columns
             if page == "pages/3_Person.py":
-                assert any("not estimable yet" in i.value for i in at.info)
+                assert any("not estimable yet" in t.lower() for t in texts)
                 assert not any("rests on 0 shocks" in w.value for w in at.warning)
     finally:
         mp.undo()

@@ -63,6 +63,6 @@ for r in rows[rows["succession_flag"]].itertuples():
     fig.add_annotation(x=r.year, y=1, yref="paper", text=f"succession: {r.person_name}",
                        showarrow=False, yanchor="bottom")
 fig.update_xaxes(dtick=1)
-st.plotly_chart(fig, width="stretch")
+st.plotly_chart(fig, width="stretch", theme=None)
 st.caption("Dashed lines mark a succession: the new person's score restarts from the "
            "average of their peer group, with no inheritance and no yearly cap (dossier §3.4).")

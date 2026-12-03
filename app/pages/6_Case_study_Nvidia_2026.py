@@ -47,6 +47,6 @@ fig.add_bar(x=around["date"], y=around["views"], name="Wikipedia views", opacity
 fig.add_vline(x=event_date, line_dash="dash", line_color="grey")
 fig.update_yaxes(title_text="Share price", secondary_y=False)
 fig.update_yaxes(title_text="Wikipedia views", secondary_y=True)
-st.plotly_chart(fig, width="stretch")
+st.plotly_chart(fig, width="stretch", theme=None)
 st.caption("The abnormal return is net of the market. Other news on the same days may "
            "contribute to it; the report discusses competing news.")
