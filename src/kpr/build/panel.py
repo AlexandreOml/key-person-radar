@@ -157,6 +157,25 @@ def earnings_flags(sessions: pd.DatetimeIndex, release_days: pd.Series, k: int) 
     return flags
 
 
+def gdelt_daily_from_bigquery(log_path) -> bool:
+    """Whether the current gdelt_daily was built from BigQuery GKG (one source, no break).
+
+    Read from the last entry of gdelt_daily's collection log, not from the presence of yearly
+    files in raw/gdelt/: a single cached test year (2022) does not change the table, which
+    still comes from FNSPID + DOC API with its source break.
+    """
+    import json
+    from pathlib import Path
+
+    path = Path(log_path)
+    if not path.exists():
+        return False
+    lines = [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    if not lines:
+        return False
+    return str(json.loads(lines[-1]).get("sources", "")).startswith("BigQuery GKG")
+
+
 def mandate_spans(persons: list[dict], start: str, end: str) -> pd.DataFrame:
     rows = []
     for p in persons:
@@ -287,7 +306,7 @@ def main(argv: list[str] | None = None) -> int:
 
     exchanges = {c["company_id"]: c["exchange"] for c in load_universe()}
     news = params.get("news", {})
-    has_bigquery = any(raw_dir("gdelt").glob("[0-9][0-9][0-9][0-9].parquet"))
+    has_bigquery = gdelt_daily_from_bigquery(raw_dir("gdelt_daily") / "_collection_log.jsonl")
     breaks = () if has_bigquery or "doc_api_start" not in news else (news["doc_api_start"],)
     blackout = int(news.get("source_break_blackout_days", 65))
     if breaks:

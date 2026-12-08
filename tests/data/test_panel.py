@@ -116,3 +116,17 @@ def test_flat_reference_window_gives_a_finite_large_z():
     assert np.isfinite(z.dropna()).all()
     assert z.iloc[-1] == pytest.approx(np.log1p(3) / SCALE_FLOOR)
     assert z.iloc[-1] > 3
+
+
+def test_source_break_follows_gdelt_daily_provenance_not_raw_files(tmp_path):
+    import json
+
+    from kpr.build.panel import gdelt_daily_from_bigquery
+
+    log_path = tmp_path / "_collection_log.jsonl"
+    assert not gdelt_daily_from_bigquery(log_path)  # no log yet
+    log_path.write_text(json.dumps({"sources": "FNSPID titles before 2017-01-01 (ok)"}) + "\n")
+    assert not gdelt_daily_from_bigquery(log_path)
+    with log_path.open("a") as f:
+        f.write(json.dumps({"sources": "BigQuery GKG (11 yearly files)"}) + "\n")
+    assert gdelt_daily_from_bigquery(log_path)
