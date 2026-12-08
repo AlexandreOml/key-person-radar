@@ -138,3 +138,70 @@ def test_export_drops_the_test_years():
               "daily": pd.DataFrame({"date": pd.to_datetime(["2023-12-29", "2024-01-02"])})}
     out = hide_test_years(frames, pd.Timestamp("2024-01-01"))
     assert out["events"]["split"].tolist() == ["train"] and len(out["daily"]) == 1
+
+
+# ---- professor's feedback of 2026-12-08: labels, shock context, headlines -------------------
+
+
+def _daily_one_stock(n=120, shock_at=100):
+    dates = pd.bdate_range("2020-01-01", periods=n)
+    ar = [0.01 if i % 2 else -0.01 for i in range(n)]
+    ar[shock_at], ar[shock_at + 1], ar[shock_at + 2] = 0.03, 0.02, 0.01
+    views = [100.0] * n
+    views[shock_at] = 800.0
+    close = [100.0 * (1.001 ** i) for i in range(n)]
+    return pd.DataFrame({"person_id": "p", "company_id": "C", "date": dates, "views": views,
+                         "close_adj": close, "ar": ar}), dates[shock_at]
+
+
+def test_labels_always_carry_the_company():
+    assert common.company_label("Nvidia", "NVDA") == "Nvidia (NVDA)"
+    assert common.person_label("Jensen Huang", "Nvidia", "NVDA") == "Jensen Huang — Nvidia (NVDA)"
+
+
+def test_logo_path_is_none_without_a_file(tmp_path):
+    assert common.logo_path("NVDA", logo_dir=tmp_path) is None
+    (tmp_path / "NVDA.png").write_bytes(b"png")
+    assert common.logo_path("NVDA", logo_dir=tmp_path) == tmp_path / "NVDA.png"
+
+
+def test_shock_context_and_window():
+    daily, j0 = _daily_one_stock()
+    event = {"person_id": "p", "company_id": "C", "j0": j0, "car_0_2": 0.06}
+    ctx = common.shock_context(event, daily)
+    assert ctx["car"] == 0.06
+    assert ctx["before"] == pytest.approx(0.01)  # days 95-99: three +1 %, two -1 %
+    assert ctx["views_x"] == pytest.approx(8.0)
+    assert ctx["usual"] > 0 and ctx["ratio"] == pytest.approx(0.06 / ctx["usual"])
+    assert ctx["market"] == pytest.approx(ctx["raw"] - 0.06)
+    win = common.shock_window(event, daily, window=3)
+    assert win["k"].tolist() == [-3, -2, -1, 0, 1, 2, 3]
+    assert win.loc[win["k"] == -1, "price"].iloc[0] == pytest.approx(100.0)
+
+
+def test_shock_context_survives_a_short_series():
+    daily, j0 = _daily_one_stock(n=4, shock_at=1)
+    ctx = common.shock_context({"person_id": "p", "company_id": "C", "j0": j0,
+                                "car_0_2": 0.01}, daily)
+    assert ctx["usual"] != ctx["usual"] and ctx["before"] != ctx["before"]  # NaN, no error
+
+
+def test_headlines_for_keeps_the_day_and_the_day_before(tmp_path):
+    assert common.load_headlines(data_dir=tmp_path) is None
+    heads = pd.DataFrame({"person_id": ["p", "p", "p", "q"],
+                          "date": pd.to_datetime(["2020-05-04", "2020-05-05", "2020-05-09",
+                                                  "2020-05-05"]),
+                          "title": ["a", "b", "c", "d"], "source": "s"})  # no url column
+    heads.to_parquet(tmp_path / "headlines.parquet")
+    loaded = common.load_headlines(data_dir=tmp_path)
+    got = common.headlines_for(loaded, "p", pd.Timestamp("2020-05-05"))
+    assert got["title"].tolist() == ["b", "a"]
+
+
+def test_plain_reading_is_an_association_in_percent():
+    daily, j0 = _daily_one_stock()
+    events = pd.DataFrame({"car_0_2": [0.06, -0.02]})
+    text = common.plain_reading("Ann Lee", "Acme", events, daily, "C")
+    assert "4.0%" in text and "association" in text and "2 times" in text
+    empty = common.plain_reading("Ann Lee", "Acme", events.iloc[:0], daily, "C")
+    assert "no usable attention spike" in empty
