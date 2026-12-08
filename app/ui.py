@@ -19,11 +19,6 @@ COLORS = {
     "amber": "#F59E0B",
 }
 
-# Result of the quant session, not computed by the app: decisions/quant/2026-11-30-scar-variant.md
-# (mean |SCAR| per company, 41 companies, real shocks against random dates, paired Wilcoxon,
-# nominal p-value).
-ASSOCIATION = {"real": 0.84, "random_dates": 0.74, "p_value": 0.006, "companies": 41}
-
 CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');

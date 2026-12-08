@@ -10,9 +10,15 @@ from __future__ import annotations
 
 import plotly.graph_objects as go
 import streamlit as st
-from common import cached_meta, gap_reading, latest_year, load_all, page_header
+from common import (
+    association_text,
+    cached_meta,
+    gap_reading,
+    latest_year,
+    load_all,
+    page_header,
+)
 from ui import (
-    ASSOCIATION,
     card_grid,
     carousel_html,
     carousel_people,
@@ -74,14 +80,9 @@ v_line = ("V, our stock-level estimate, mostly follows the stock's volatility"
           + (f" and its scale rests on {calib['departures']} departures"
              if calib.get("departures") is not None else "")
           + ": it is shown next to a volatility-only benchmark and never as a ranking of people.")
-a = ASSOCIATION
 html_block(
     '<div class="kpr-card" style="margin-top:18px"><div class="tag">What we found</div>'
-    f"<p>Once each stock's own volatility is removed, attention shocks on a company's leader "
-    f"come with more abnormal price movement than random dates: mean absolute standardised "
-    f"abnormal return {a['real']:.2f} vs {a['random_dates']:.2f} per company "
-    f"({a['companies']} companies, paired test p = {a['p_value']}, nominal). "
-    "This is an association: company news can drive both the attention and the price.</p>"
+    f"<p>{esc(association_text(meta.get('association')))}</p>"
     f"<p class='kpr-muted'>{esc(v_line)}</p></div>"
 )
 

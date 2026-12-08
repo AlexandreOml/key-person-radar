@@ -12,6 +12,11 @@ python -m kpr.scores.export_app --events C:/dev/kpr-data-store/processed/scores/
 streamlit run app/Home.py          # check locally
 ```
 
+The Home card "What we found" reads quant's headline comparison (random dates, window
+[0,2]) from `processed/validation/scar_robustness.csv`, copied into `meta.json` by the export.
+After a new quant run, `python -m kpr.scores.export_app --association-only` refreshes that key
+alone, without re-exporting the tables.
+
 `export_app` records the sanity checks of dossier §10.7 in `app/data/meta.json`
 (control-group persons in the top 10, mean V by group, low-confidence count, high V with
 Pi near zero) and logs a warning for each one that fails. Read them before publishing.
