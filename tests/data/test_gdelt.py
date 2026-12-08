@@ -70,3 +70,39 @@ def test_a_cached_year_is_never_queried_again(tmp_path, monkeypatch):
     monkeypatch.setattr(G, "raw_dir", lambda source: tmp_path)
     monkeypatch.setattr(G, "dry_run_bytes", lambda sql: (_ for _ in ()).throw(AssertionError))
     assert len(G.run_year(2019, [("p", "jane doe")], 10**9)) == 1
+
+
+def test_raw_year_with_bigquery_dbdate_reads_back_in_a_fresh_process(tmp_path):
+    # BigQuery returns `date` as db_dtypes' "dbdate"; pandas writes that name in the parquet
+    # metadata and a later reader without db_dtypes imported failed.
+    import subprocess
+    import sys
+
+    import db_dtypes  # noqa: F401  (registers "dbdate", as the BigQuery client does)
+
+    from kpr.collect.gdelt import write_raw_year
+
+    df = pd.DataFrame({"person_id": ["p", "p"], "n_articles": [3, 4],
+                       "date": pd.Series(["2022-01-01", "2022-01-02"], dtype="dbdate")})
+    legacy = tmp_path / "2021.parquet"  # as the first cached year was written
+    df.to_parquet(legacy, index=False)
+    fixed = tmp_path / "2022.parquet"
+    write_raw_year(df, fixed)
+    # The child ends with os._exit(0) after a marker: on Linux, pyarrow's threads can abort
+    # the teardown of a short-lived interpreter ("terminate called without an active
+    # exception", exit code -6) even though every check passed.
+    code = (
+        "import os, sys\n"
+        "import pyarrow as pa\n"
+        "pa.set_cpu_count(1); pa.set_io_thread_count(1)\n"
+        "import pandas as pd\n"
+        "from kpr.collect.gdelt import read_raw_year\n"
+        "a = read_raw_year(sys.argv[1]); b = pd.read_parquet(sys.argv[2])\n"
+        "assert str(a['date'].dtype).startswith('datetime64'), a.dtypes\n"
+        "assert str(b['date'].dtype).startswith('datetime64'), b.dtypes\n"
+        "assert 'db_dtypes' not in sys.modules\n"
+        "print('DBDATE-READ-OK'); sys.stdout.flush(); os._exit(0)\n"
+    )
+    out = subprocess.run([sys.executable, "-c", code, str(legacy), str(fixed)],
+                         capture_output=True, text=True)
+    assert out.returncode == 0 and "DBDATE-READ-OK" in out.stdout, out.stderr
