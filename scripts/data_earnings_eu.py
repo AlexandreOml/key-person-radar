@@ -112,12 +112,89 @@ def fca_records() -> list[dict]:
             for d, q, path in FCA_ANNOUNCEMENTS]
 
 
-SOURCES = {"MC": (lvmh_pages, lvmh_date), "STLAM": None}
+# Kering (KER): kering.com renders its lists in JavaScript, so the dates come from two official
+# copies of Kering's own press releases, read on 2026-12-08 (decisions/data/2026-12-08-kering-
+# earnings.md):
+# - the AMF regulated-information archive (info-financiere.fr, open data of the DILA): one PDF
+#   per release, whose date is the one printed at the top of page 1. The filing time is not
+#   used, because a filing can come late (Q3 2019: release dated 24.10.2019, filed 25.10).
+#   The four 2021 releases have no PDF in the archive; their AMF record (title and
+#   dissemination time) is the source.
+# - Kering's own PDFs on kering.com, archived by the Wayback Machine, for the five releases
+#   missing from the AMF archive (FY 2016, H1 2017, FY 2017, H1 2018, Q3 2018) and the archived
+#   kering.com news page for Q1 2020.
+# 2024-03-19 is a results-like release (preliminary Q1 2024 revenue), filed by Kering as a
+# "communiqué sur comptes, résultats", like the preliminary Stellantis figures of 2025-07-21.
+AMF_PDF = "https://fr.ftp.opendatasoft.com/datadila/INFOFI/"
+AMF_RECORD = "https://www.info-financiere.fr/api/explore/v2.1/catalog/datasets/flux-amf-new-prod/records?where=uin_idt_uin%3D%22{}%22"
+KERING_WB = "https://web.archive.org/web/{}/http://www.kering.com/sites/default/files/{}"
+KERING_RELEASES = [
+    ("2014-02-21", "FY 2013 results", AMF_PDF + "CNS/2014/02/FCCNS123535_20140221.pdf"),
+    ("2014-04-24", "Q1 2014 revenue", AMF_PDF + "CNS/2014/04/FCCNS125066_20140424.pdf"),
+    ("2014-07-30", "H1 2014 results", AMF_PDF + "CNS/2014/07/FCCNS127720_20140730.pdf"),
+    ("2014-10-23", "Q3 2014 revenue", AMF_PDF + "CNS/2014/10/FCCNS129757_20141023.pdf"),
+    ("2015-02-17", "FY 2014 results", AMF_PDF + "BWR/2015/02/FCBWR083316_20150217.pdf"),
+    ("2015-04-21", "Q1 2015 revenue", AMF_PDF + "BWR/2015/04/FCBWR084750_20150421.pdf"),
+    ("2015-07-27", "H1 2015 results", AMF_PDF + "BWR/2015/07/FCBWR086906_20150727.pdf"),
+    ("2015-10-22", "Q3 2015 revenue", AMF_PDF + "BWR/2015/10/FCBWR088693_20151022.pdf"),
+    ("2016-02-19", "FY 2015 results", AMF_PDF + "BWR/2016/02/FCBWR091026_20160219.pdf"),
+    ("2016-04-21", "Q1 2016 revenue", AMF_PDF + "BWR/2016/04/FCBWR092359_20160421.pdf"),
+    ("2016-07-28", "H1 2016 results", AMF_PDF + "BWR/2016/07/FCBWR094658_20160728.pdf"),
+    ("2016-10-25", "Q3 2016 revenue", AMF_PDF + "BWR/2016/10/FCBWR096419_20161025.pdf"),
+    ("2017-02-10", "FY 2016 results", KERING_WB.format("20170617133708id_", "kering_press_release_-_2016_full_year_results_-_10.02.2017.pdf")),
+    ("2017-04-25", "Q1 2017 revenue", AMF_PDF + "BWR/2017/04/FCBWR100377_20170425.pdf"),
+    ("2017-07-27", "H1 2017 results", KERING_WB.format("20180122202604id_", "kering_press_release_-_2017_half-year_results_-_27.07.2017.pdf")),
+    ("2017-10-24", "Q3 2017 revenue", AMF_PDF + "BWR/2017/10/FCBWR104910_20171024.pdf"),
+    ("2018-02-13", "FY 2017 results", KERING_WB.format("20180923200348id_", "press_release_-_2017_annual_results_-_02_13_2018.pdf")),
+    ("2018-04-24", "Q1 2018 revenue", AMF_PDF + "BWR/2018/04/FCBWR109044_20180424.pdf"),
+    ("2018-07-26", "H1 2018 results (results presentation)", KERING_WB.format("20180826225620id_", "20180726_h118results_vdef.pdf")),
+    ("2018-10-23", "Q3 2018 revenue", KERING_WB.format("20181105101244id_", "press_release/communique_-_chiffre_daffaires_du_troisieme_trimestre_2018_-_23_10_2018.pdf")),
+    ("2019-02-12", "FY 2018 results", AMF_PDF + "BWR/2019/02/FCBWR115567_20190212.pdf"),
+    ("2019-04-17", "Q1 2019 revenue", AMF_PDF + "BWR/2019/04/FCBWR117121_20190417.pdf"),
+    ("2019-07-25", "H1 2019 results", AMF_PDF + "BWR/2019/07/FCBWR119577_20190725.pdf"),
+    ("2019-10-24", "Q3 2019 revenue (filed with the AMF on 2019-10-25)", AMF_PDF + "BWR/2019/10/FCBWR121460_20191024.pdf"),
+    ("2020-02-12", "FY 2019 results", AMF_PDF + "BWR/2020/02/FCBWR123516_20200212.pdf"),
+    ("2020-04-21", "Q1 2020 revenue", "https://web.archive.org/web/20200520182322/https://www.kering.com/fr/news/kering-demontre-sa-solidite-dans-un-trimestre-tres-affecte-par-lepidemie-de-covid-19"),
+    ("2020-07-28", "H1 2020 results", AMF_PDF + "BWR/2020/07/FCBWR127457_20200728.pdf"),
+    ("2020-10-22", "Q3 2020 revenue", AMF_PDF + "BWR/2020/10/FCBWR129300_20201022.pdf"),
+    ("2021-02-17", "FY 2020 results (AMF record)", AMF_RECORD.format("116927_20210217")),
+    ("2021-04-20", "Q1 2021 revenue (AMF record)", AMF_RECORD.format("119525_20210420")),
+    ("2021-07-27", "H1 2021 results (AMF record)", AMF_RECORD.format("118396_20210727")),
+    ("2021-10-19", "Q3 2021 revenue (AMF record)", AMF_RECORD.format("113143_20211019")),
+    ("2022-02-17", "FY 2021 results", AMF_PDF + "MKW/2022/02/FCMKW135387_20220217.pdf"),
+    ("2022-04-21", "Q1 2022 revenue", AMF_PDF + "MKW/2022/04/FCMKW138204_20220421.pdf"),
+    ("2022-07-27", "H1 2022 results", AMF_PDF + "MKW/2022/07/FCMKW136712_20220727.pdf"),
+    ("2022-10-20", "Q3 2022 revenue", AMF_PDF + "MKW/2022/10/FCMKW132061_20221020.pdf"),
+    ("2023-02-15", "FY 2022 results", AMF_PDF + "MKW/2023/02/FCMKW132751_20230215.pdf"),
+    ("2023-04-25", "Q1 2023 revenue", AMF_PDF + "MKW/2023/04/FCMKW136047_20230425.pdf"),
+    ("2023-07-27", "H1 2023 results", AMF_PDF + "MKW/2023/07/FCMKW131922_20230727.pdf"),
+    ("2023-10-24", "Q3 2023 revenue", AMF_PDF + "MKW/2023/10/FCMKW135679_20231024.pdf"),
+    ("2024-02-08", "FY 2023 results", AMF_PDF + "MKW/2024/02/FCMKW132660_20240208.pdf"),
+    ("2024-03-19", "preliminary Q1 2024 revenue", AMF_PDF + "MKW/2024/03/FCMKW130088_20240319.pdf"),
+    ("2024-04-23", "Q1 2024 revenue", AMF_PDF + "MKW/2024/04/FCMKW136369_20240423.pdf"),
+    ("2024-07-24", "H1 2024 results", AMF_PDF + "MKW/2024/07/FCMKW133116_20240724.pdf"),
+    ("2024-10-23", "Q3 2024 revenue", AMF_PDF + "MKW/2024/10/FCMKW139136_20241023.pdf"),
+    ("2025-02-11", "FY 2024 results", AMF_PDF + "MKW/2025/02/FCMKW137788_20250211.pdf"),
+    ("2025-04-23", "Q1 2025 revenue", AMF_PDF + "MKW/2025/04/FCMKW131885_20250423.pdf"),
+    ("2025-07-29", "H1 2025 results", AMF_PDF + "MKW/2025/07/FCMKW130294_20250729.pdf"),
+    ("2025-10-22", "Q3 2025 revenue", AMF_PDF + "MKW/2025/10/FCMKW134506_20251022.pdf"),
+]
+
+
+def kering_records() -> list[dict]:
+    return [{"company_id": "KER", "url": url, "seen": url, "status": 200, "date": d,
+             "label": f"{d[:4]} Kering {label}"}
+            for d, label, url in KERING_RELEASES]
+
+
+SOURCES = {"MC": (lvmh_pages, lvmh_date), "STLAM": None, "KER": None}
 
 
 def collect(company_id: str) -> list[dict]:
     if company_id == "STLAM":
         return fca_records() + stellantis_records()
+    if company_id == "KER":
+        return kering_records()
     pages, parse = SOURCES[company_id]
     cache_path = raw_dir("earnings_pages") / f"{company_id}.json"
     cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
