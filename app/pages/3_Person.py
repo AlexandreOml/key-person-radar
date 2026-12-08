@@ -122,8 +122,8 @@ fig.update_layout(height=200, showlegend=False, xaxis_title="% of market value (
 st.plotly_chart(fig, width="stretch", theme=None)
 
 if r.s_minus != r.s_minus and r.s_plus != r.s_plus:
-    st.caption("Sensitivity to bad and good news (S⁻ / S⁺) is not shown: it needs the tone of "
-               "the press, which is not available for these shocks yet.")
+    st.caption("Sensitivity to bad and good news (S⁻ / S⁺) is not estimable yet: it needs the "
+               "tone of the press, which these shocks do not have.")
 else:
     s_cards = []
     for label, value, lo, hi in (("S⁻ · bad news", r.s_minus, r.s_minus_lo, r.s_minus_hi),
