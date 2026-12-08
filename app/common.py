@@ -14,6 +14,7 @@ import json
 import os
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from names import clean_name
 
@@ -163,6 +164,152 @@ def mean_car_curve(
     )
 
 
+# ---- labels and shock context (professor's feedback of 2026-12-08) -----------------------
+
+LOGO_DIR = Path(__file__).resolve().parent / "assets" / "logos"
+HEADLINE_COLUMNS = ("person_id", "date", "title", "source")  # + optional "url"
+
+
+def company_label(company_name: str, company_id: str) -> str:
+    """"Nvidia (NVDA)": the company always comes with its ticker-like id."""
+    return f"{company_name} ({company_id})"
+
+
+def person_label(person_name: str, company_name: str, company_id: str) -> str:
+    """"Jensen Huang — Nvidia (NVDA)": a leader is never shown without the company."""
+    return f"{person_name} — {company_label(company_name, company_id)}"
+
+
+def logo_path(company_id: str, logo_dir: Path | None = None) -> Path | None:
+    """app/assets/logos/<company_id>.png when the team has added it, else None."""
+    path = Path(logo_dir or LOGO_DIR) / f"{company_id}.png"
+    return path if path.exists() else None
+
+
+def _series(daily: pd.DataFrame, person_id: str, company_id: str) -> pd.DataFrame:
+    rows = daily[(daily["person_id"] == person_id) & (daily["company_id"] == company_id)]
+    return rows.drop_duplicates("date").sort_values("date").reset_index(drop=True)
+
+
+def shock_window(event, daily: pd.DataFrame, window: int = 10) -> pd.DataFrame:
+    """Daily rows from J-window to J+window around one shock, with k = day relative to J0.
+
+    The price is indexed to 100 on J-1 (the last close before the shock), so the reader sees
+    the move in percent. Empty frame when the series does not cover J0.
+    """
+    series = _series(daily, event["person_id"], event["company_id"])
+    pos = int(series["date"].searchsorted(pd.Timestamp(event["j0"])))
+    if series.empty or pos >= len(series):
+        return pd.DataFrame(columns=["k", "date", "views", "price", "ar"])
+    lo, hi = max(pos - window, 0), min(pos + window, len(series) - 1)
+    out = series.iloc[lo : hi + 1].copy()
+    out["k"] = range(lo - pos, hi - pos + 1)
+    base = series["close_adj"].iloc[pos - 1] if pos >= 1 else series["close_adj"].iloc[pos]
+    out["price"] = 100 * out["close_adj"] / base
+    return out[["k", "date", "views", "price", "ar"]].reset_index(drop=True)
+
+
+def shock_context(event, daily: pd.DataFrame, ref_days: int = 60, gap: int = 10) -> dict:
+    """The context the professor asked for, from app/data/daily.parquet alone.
+
+    - car: abnormal return J0..J+2 (the event's car_0_2, net of the market);
+    - before: abnormal return J-5..J-1 (did the move start before the attention?);
+    - raw: the stock's own log return over J0..J+2, and market = raw - car, the part the
+      market model expected from the market and the stock's beta;
+    - usual: typical size of a 3-session abnormal move, std of daily abnormal returns on the
+      ref_days sessions ending gap sessions before J0, times sqrt(3); ratio = |car| / usual;
+    - views_x: views on J0 over their median on the same reference sessions.
+    Values are NaN when the series is too short.
+    """
+    nan = float("nan")
+    out = {"car": float(event.get("car_0_2", nan)), "before": nan, "raw": nan, "market": nan,
+           "usual": nan, "ratio": nan, "views_x": nan}
+    series = _series(daily, event["person_id"], event["company_id"])
+    pos = int(series["date"].searchsorted(pd.Timestamp(event["j0"]))) if len(series) else 0
+    if series.empty or pos >= len(series):
+        return out
+    ar, close, views = series["ar"], series["close_adj"], series["views"]
+    if pos >= 5:
+        out["before"] = float(ar.iloc[pos - 5 : pos].sum())
+    if pos >= 1 and pos + 2 < len(series):
+        out["raw"] = float(np.log(close.iloc[pos + 2] / close.iloc[pos - 1]))
+        if out["car"] == out["car"]:
+            out["market"] = out["raw"] - out["car"]
+    ref = slice(max(pos - gap - ref_days, 0), max(pos - gap, 0))
+    if ref.stop - ref.start >= 20:
+        usual = float(ar.iloc[ref].std() * np.sqrt(3))
+        out["usual"] = usual
+        if usual > 0 and out["car"] == out["car"]:
+            out["ratio"] = abs(out["car"]) / usual
+        base = views.iloc[ref].median()
+        if base and base == base and views.iloc[pos] == views.iloc[pos]:
+            out["views_x"] = float(views.iloc[pos] / base)
+    return out
+
+
+def typical_three_day_move(daily: pd.DataFrame, company_id: str) -> float:
+    """Mean absolute abnormal return over 3 sessions on all days of one company's stock."""
+    series = (daily[daily["company_id"] == company_id].drop_duplicates("date")
+              .sort_values("date")["ar"])
+    if len(series) < 30:
+        return float("nan")
+    return float(series.rolling(3).sum().abs().mean())
+
+
+def plain_reading(person_name: str, company_name: str, events: pd.DataFrame,
+                  daily: pd.DataFrame, company_id: str) -> str:
+    """One sentence in plain English for the top of a person's page (no jargon, no ranking)."""
+    kept = events.dropna(subset=["car_0_2"])
+    if kept.empty:
+        return (f"We found no usable attention spike on {person_name} yet, so we cannot say "
+                f"how {company_name}'s stock reacts to news about them.")
+    shock = float(kept["car_0_2"].abs().mean())
+    usual = typical_three_day_move(daily, company_id)
+    text = (f"When public attention on {person_name} spikes ({len(kept)} times in our data), "
+            f"{company_name}'s stock moves on average {100 * shock:.1f}% over the next three "
+            f"trading days, after removing the market's own move")
+    if usual == usual and usual > 0:
+        text += f", against {100 * usual:.1f}% on an ordinary three-day stretch"
+    return text + ". This is an association: it does not prove that the person caused the move."
+
+
+def load_headlines(data_dir: Path | None = None) -> pd.DataFrame | None:
+    """Optional app/data/headlines.parquet (person_id, date, title, source[, url]), or None.
+
+    Written by the export once a news source with titles is available; the app shows the
+    shock without headlines until then.
+    """
+    path = Path(data_dir or DATA_DIR) / "headlines.parquet"
+    if not path.exists():
+        return None
+    df = pd.read_parquet(path)
+    if any(c not in df.columns for c in HEADLINE_COLUMNS):
+        return None
+    df["date"] = pd.to_datetime(df["date"])
+    if "url" not in df.columns:
+        df["url"] = ""
+    return df
+
+
+def headlines_for(headlines: pd.DataFrame | None, person_id: str, j0, days: int = 1,
+                  limit: int = 3) -> pd.DataFrame:
+    """Up to `limit` headlines on the person from J0 - days to J0 (UTC days), newest first."""
+    if headlines is None or headlines.empty:
+        return pd.DataFrame(columns=[*HEADLINE_COLUMNS, "url"])
+    day = pd.Timestamp(j0).normalize()
+    rows = headlines[(headlines["person_id"] == person_id)
+                     & headlines["date"].dt.normalize().between(day - pd.Timedelta(days=days),
+                                                                day)]
+    return rows.sort_values("date", ascending=False).head(limit)
+
+
+def fmt_pct(value: float, signed: bool = True, digits: int = 1) -> str:
+    """A return stored as a fraction, shown in percent (0.0123 -> "+1.2%")."""
+    if value is None or pd.isna(value):
+        return "n/a"
+    return f"{100 * value:{'+' if signed else ''}.{digits}f}%"
+
+
 # ---- formatting (honest display, dossier §12.4) -------------------------------------------
 
 
@@ -296,6 +443,11 @@ def cached_meta() -> dict:
 @_cache
 def cached_case_study() -> dict | None:
     return load_case_study()
+
+
+@_cache
+def cached_headlines() -> pd.DataFrame | None:
+    return load_headlines()
 
 
 def hide_test_rows(frames: dict[str, pd.DataFrame], meta: dict) -> dict[str, pd.DataFrame]:

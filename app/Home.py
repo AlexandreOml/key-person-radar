@@ -17,6 +17,7 @@ from common import (
     latest_year,
     load_all,
     page_header,
+    person_label,
 )
 from ui import (
     card_grid,
@@ -41,6 +42,17 @@ page_header(
     f"We follow {n_persons} CEOs, founders and chairs of {n_companies} large listed companies, "
     f"{y0}–{y1}, and measure how their stock reacts when public attention on them spikes.",
 )
+
+# ---- search: straight to a leader's page (professor's feedback, 2026-12-08) -------------------
+directory = latest_year(scores).sort_values("person_name").drop_duplicates("person_id")
+labels = {r.person_id: person_label(r.person_name, r.company_name, r.company_id)
+          for r in directory.itertuples()}
+found = st.selectbox("Search a leader or a company", list(labels), index=None,
+                     format_func=labels.get, key="home_search",
+                     placeholder="Type a name or a company, e.g. Huang or Nvidia")
+if found is not None:
+    st.session_state["person_id"] = found
+    st.switch_page("pages/3_Person.py")
 
 # ---- carousel (by surname, never sorted by V) ------------------------------------------------
 people = carousel_people(scores)
