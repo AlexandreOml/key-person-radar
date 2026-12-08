@@ -30,6 +30,23 @@ def test_page_without_local_version_has_zero_local_views():
     assert (df["views_local"] == 0).all() and (df["views_total"] == 5).all()
 
 
+def test_page_created_late_reads_missing_before_creation():
+    # English page only, created on day 3 (e.g. Brian Niccol, 2024-08-13): no zeros before.
+    pages = pd.DataFrame({"page_id": ["n"], "lang": ["en"], "title": ["N"]})
+    df = build_table(pages, {("n", "en"): _s([300, 400, 500], start="2020-01-03")}, START, END)
+    validate(df, "wiki_views")
+    assert df["views_total"].isna().tolist() == [True, True, False, False, False]
+    assert (df["views_local"] == 0).all()  # still 0: there is no local page at all
+    assert df["views_total"].tolist()[2:] == [300.0, 400.0, 500.0]
+
+
+def test_local_only_page_reads_missing_when_local_has_no_data():
+    pages = pd.DataFrame({"page_id": ["l"], "lang": ["fr"], "title": ["L"]})
+    df = build_table(pages, {("l", "fr"): _s([7, np.nan, 9, 9, 9])}, START, END)
+    assert (df["views_en"] == 0).all()
+    assert np.isnan(df.loc[1, "views_total"]) and df.loc[0, "views_total"] == 7.0
+
+
 def test_page_list_covers_persons_and_companies():
     pages = page_list()
     assert pages["page_id"].str.startswith("company_").sum() >= 60
