@@ -283,15 +283,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--association-only", action="store_true",
                         help="only refresh the headline comparison in meta.json")
     args = parser.parse_args(argv)
-    scar_path = data_dir() / "processed" / "validation" / "scar_robustness.csv"
-    association = None if use_fixtures() else association_from_quant(scar_path)
+    # Fixture guard first: a fixture run never needs KPR_DATA_DIR nor touches app/data.
+    if use_fixtures() and args.out is None:
+        log.error("fixture run: pass --out so the app's data folder is not overwritten")
+        return 2
+    association = None if use_fixtures() else association_from_quant(
+        data_dir() / "processed" / "validation" / "scar_robustness.csv")
     if args.association_only:
         meta = refresh_association(args.out or APP_DATA, association)
         log.info("meta.json association: %s", meta.get("association"))
         return 0
-    if use_fixtures() and args.out is None:
-        log.error("fixture run: pass --out so the app's data folder is not overwritten")
-        return 2
     tables = {n: read_table(n) for n in ("scores", "events", "mandates", "panel", "prices",
                                          "market")}
     case_path = None if use_fixtures() else (

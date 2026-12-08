@@ -83,3 +83,14 @@ def test_home_shows_the_corrected_headline():
     assert not at.exception
     card = next(m.value for m in at.markdown if "What we found" in m.value)
     assert "0.84 vs 0.72" in card and "0.04 to 0.21" in card and "0.74" not in card
+
+
+def test_fixture_runs_never_need_kpr_data_dir(monkeypatch, tmp_path):
+    """Regression (#92): main() read KPR_DATA_DIR before the fixture guard, so CI failed."""
+    monkeypatch.delenv("KPR_DATA_DIR", raising=False)
+    monkeypatch.setenv("KPR_USE_FIXTURES", "1")
+    assert X.main([]) == 2  # refuses to overwrite app/data
+    assert X.main(["--association-only"]) == 2
+    (tmp_path / "meta.json").write_text(json.dumps({"demo": True}))
+    assert X.main(["--association-only", "--out", str(tmp_path)]) == 0
+    assert "association" not in json.loads((tmp_path / "meta.json").read_text())
