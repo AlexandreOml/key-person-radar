@@ -20,14 +20,11 @@ synthetic data, and every page shows a "demo mode" banner.
 
 ## Deploy on Streamlit Community Cloud (free)
 
-1. The GitHub repository must be public, with the exported files of `app/data/` committed
-   (a few MB at most; check the sizes printed by `export_app`).
-2. On share.streamlit.io: **New app**, repository `key-person-radar`, branch `main`,
-   main file path `app/Home.py`, Python 3.12.
-3. Dependencies come from `app/requirements.txt` (next to the entrypoint), not from the
-   root `requirements.txt`, so torch and the ML stack are not installed.
-4. After each data refresh: commit `app/data/`, push; the app redeploys by itself.
-5. Put the public URL in the README (task M13) and in `docs/final`.
+Step-by-step guide, checks and troubleshooting: [`docs/deploy.md`](../docs/deploy.md). In short:
+repository `MartinPosquier/key-person-radar`, branch `main`, main file path `app/Home.py`,
+Python 3.12, no secret. Dependencies come from `app/requirements.txt` (next to the entrypoint),
+not from the root `requirements.txt`, so torch and the ML stack are not installed. After each
+data refresh, commit `app/data/` and push: the app redeploys by itself.
 
 ## Honest-display rules (dossier §12.4), enforced in `app/common.py`
 
