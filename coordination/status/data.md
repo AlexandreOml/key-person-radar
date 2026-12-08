@@ -1,8 +1,15 @@
 # Status: data
-Updated: 2026-12-08 20:10
-Current: Nvidia 2026 case files (Q12 request) done, branch data/case-nvidia, PR open.
-  DR1 paused (GDELT DOC): no new request since 2026-11-29 00:49, waiting for the user's
-  choice of tone source; not to be restarted before.
+Updated: 2026-12-08 21:40
+Current: nothing running. GDELT BigQuery pass NOT run: the user declined it on 2026-12-08
+  (asked in the data session). Code ready in main (#99): exact per-year dry run 407.40 GB
+  (37.1 % of the free quota), per-year byte caps, cached years never requeried. raw/gdelt is
+  empty, the December quota is untouched. To run it later (user's go only):
+  python -m kpr.collect.gdelt --year 2015 ... 2025, then --build, clean, panel.
+  DR1 (GDELT DOC API) stopped: no process, no scheduled retry.
+EARNINGS CSV (merged #93, #96, #98): Kering restored (49 dates), OR, RNO, SU, UBI, ULVR
+  (AlexandreOml), BN, NESN, FCA (#96). The earnings table and the panel are NOT rebuilt with
+  them yet (the panel's earnings_window still uses the 2,467 dates of #86): waiting for the
+  planning session's word, since it changes quant's panel.
 
 NVIDIA CASE FILES (for quant, Q12): KPR_DATA_DIR/interim/case_nvidia/, outside the study
   tables, last complete day 2026-12-07 (rerun: python -m kpr.collect.case_nvidia).
@@ -23,11 +30,10 @@ HEADLINES (MR2): 540 FNSPID titles, 34 persons, 2015-08-09 .. 2023-12-08; none y
 Other tables (interim/): prices 170,550; market 6,029; vix 3,018; wiki_views 717,519;
   gdelt_daily 493,020 (FNSPID, to 2023-12-31); trends_ratio 1,547; earnings 2,467;
   mandates 149; ff_factors 6,149.
-Done: D1-D12, D14 merged; DR1 config (#55) and network-error fix (#75); DR2 (#59);
+Done: D1-D12, D14 merged; case files (#94); restore Kering (#98); BigQuery code (#99); DR1 config (#55) and network-error fix (#75); DR2 (#59);
   DR3 (#56, #58, #62, #63); views-filter exemption (#74); panel rebuild (#83); Kering
-  earnings (#86); status (#88). Open: Nvidia case files.
-Blocked: DR1 (GDELT DOC 2017-2025, tone) waits for the user's choice of tone source.
-Needs from others: user: tone source for DR1, then go or no-go for GDELT DOC article titles
-  (artlist). quant: rewrite events on the rebuilt panel; choose the case's market index.
-Next: after the tone decision: DR1, gdelt_daily, clean, panel, coverage here. Headlines for
+  earnings (#86); status (#88).
+Blocked: tone (GDELT) declined for now by the user; panel stays without tone_rel.
+Needs from others: planning: go or no-go for the earnings + panel rebuild with the new EU dates. quant: rewrite events on the rebuilt panel; choose the case's market index.
+Next: earnings + panel rebuild if asked; GDELT pass only with the user's go. Headlines for
   the new events (DR2 rerun) once quant rewrites events. D13 (docs/final/01) in week 4.
