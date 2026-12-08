@@ -1,52 +1,72 @@
-"""Case study, Nvidia 2026: what the model predicted, what happened (dossier §12.2, §11.6).
+"""Case study, Nvidia 2026: Jensen Huang's November crisis, day by day (dossier §11.6, §12.2).
 
-Reads app/data/case_study.json (written by the export from the quant session's Q12 results):
-{"title", "person_id", "company_id", "event_date", "story", "predicted_car", "actual_car",
- "demo"}.
+Reads app/data/case_study.json, written by the export (kpr.scores.case_study) from the
+hand-sourced events of config/case_nvidia_events.csv (quant, Q12) and data's 2026 prices.
 """
 
 from __future__ import annotations
 
-import pandas as pd
 import streamlit as st
-from common import cached_case_study, load_all, page_header
-from plotly.subplots import make_subplots
+from case_view import (
+    ILLUSTRATION,
+    events_table,
+    highlights,
+    is_timeline_case,
+    timeline_figure,
+)
+from common import cached_case_study, page_header
+from ui import card_grid, esc, html_block
 
 st.set_page_config(page_title="Case study · Key-Person Risk Radar", layout="wide")
-page_header("Case study: Nvidia 2026", "An out-of-sample test on a real event.")
+page_header("Case study: Nvidia 2026",
+            "Jensen Huang's November 2026 crisis, day by day, outside the study period.")
 
 case = cached_case_study()
-if case is None:
+if not is_timeline_case(case):
     st.info("This case study is being written. It will be published with the final results.")
     st.stop()
 
-data = load_all()
+st.warning(ILLUSTRATION, icon="⚠️")
 st.subheader(case["title"])
-st.markdown(case["story"])
+st.markdown(
+    "Each marker is a dated event: the **crisis** around Huang himself, a **control** (the "
+    "earnings call hosted without him) and **competing news** that is not a Huang statement. "
+    "The number above it is Nvidia's abnormal return on the reaction day, net of the market. "
+    "Below, the share price over the same days. Hover a marker for the details.")
+html_block(card_grid(highlights(case)))
+st.plotly_chart(timeline_figure(case), width="stretch")
 
-c1, c2 = st.columns(2)
-c1.metric("Predicted abnormal return J0 to J+2", f"{case['predicted_car']:.1%}")
-c2.metric("Actual abnormal return J0 to J+2", f"{case['actual_car']:.1%}")
+ref = esc(case["reference"])
+lo, hi = case.get("estimation_window", [-250, -30])
+st.caption(
+    f"Abnormal return: Nvidia's return minus what the market model expects from {ref} "
+    f"(equal-weight S&P 500, where Nvidia weighs about 0.2 % rather than about 10 %), fitted "
+    f"on sessions {lo} to {hi} before each date. The reaction day is the same day before "
+    "16:00 New York time, else the next session. An open marker (≈) means the date is "
+    "approximate. Shaded: the days Huang was away as CEO.")
 
-event_date = pd.Timestamp(case["event_date"])
-daily = data["daily"]
-around = daily[
-    (daily["person_id"] == case["person_id"])
-    & (daily["date"].between(event_date - pd.DateOffset(days=45),
-                             event_date + pd.DateOffset(days=45)))
-].sort_values("date")
+st.subheader("The events")
+st.dataframe(
+    events_table(case), hide_index=True, width="stretch",
+    column_config={
+        "Abnormal return (%)": st.column_config.NumberColumn(format="%+.1f"),
+        "Raw return (%)": st.column_config.NumberColumn(format="%+.1f"),
+        "Source": st.column_config.LinkColumn(display_text="link", width="small"),
+    })
+by_day: dict[str, list[str]] = {}
+for e in case["events"]:
+    if e["same_day_as"]:
+        by_day.setdefault(e["session"], []).append(f"“{e['event']}”")
+for day, names in by_day.items():
+    st.caption(f"{' and '.join(names)} share the reaction day {day}: their effects cannot be "
+               "separated, so the same abnormal return is shown for each.")
 
-if around.empty:
-    st.info("No daily series around this date.")
-    st.stop()
+st.subheader("What the model said")
+st.markdown(esc(case["verdict"]))
 
-fig = make_subplots(specs=[[{"secondary_y": True}]])
-fig.add_scatter(x=around["date"], y=around["close_adj"], name="Share price (adjusted)")
-fig.add_bar(x=around["date"], y=around["views"], name="Wikipedia views", opacity=0.4,
-            secondary_y=True)
-fig.add_vline(x=event_date, line_dash="dash", line_color="grey")
-fig.update_yaxes(title_text="Share price", secondary_y=False)
-fig.update_yaxes(title_text="Wikipedia views", secondary_y=True)
-st.plotly_chart(fig, width="stretch", theme=None)
-st.caption("The abnormal return is net of the market. Other news on the same days may "
-           "contribute to it; the report discusses competing news.")
+st.subheader("How to read this page")
+st.markdown(f"**{esc(ILLUSTRATION)}** The large moves of these weeks are consistent with "
+            "the idea that a key person matters to the share price, but one stock cannot "
+            "tell a key-person effect from the news that came with it (a probe, earnings, a "
+            "delayed filing). The project's evidence is the comparison over all leaders, "
+            "reported on the Home page; this page only shows what such an event looks like.")

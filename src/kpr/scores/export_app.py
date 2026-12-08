@@ -10,7 +10,7 @@ needs into app/data/, in the format checked by app/common.py:
   benchmark.parquet V, its volatility-only benchmark and the gap (kpr.scores.benchmark)
   entities.parquet  display names, role, founder, region, sector, group
   meta.json         origin, export date, and the sanity checks of §10.7
-  case_study.json   the Nvidia 2026 case (quant task Q12), when it exists
+  case_study.json   the Nvidia 2026 case (Q12 events + 2026 prices), when its data exists
 
 Run: python -m kpr.scores.export_app [--out DIR]
 """
@@ -132,22 +132,34 @@ def build_events(events: pd.DataFrame, car_pred: pd.Series | None) -> pd.DataFra
     return out
 
 
-def case_from_quant(case: dict) -> dict:
-    """Convert processed/validation/case_nvidia.json (Q12) into the app's case_study.json."""
-    model = case.get("model", {})
-    sign = -1.0 if model.get("sign", "negative") == "negative" else 1.0
-    actual = case.get("cars", {}).get(case["company"], {}).get("car_0_2")
-    news = case.get("news", {})
-    story = (f"On {case['date']}, attention on {case['person'].replace('_', ' ').title()} "
-             f"peaked ({case.get('date_source', '')}). The model's end-of-"
-             f"{model.get('year')} scores implied a reaction of about "
-             f"{100 * model.get('expected_abs_car', float('nan')):.1f}% in absolute value. "
-             f"Verdict: {case.get('verdict')}. Earnings dates nearby: "
-             f"{', '.join(news.get('earnings_dates', [])) or 'none'}.")
-    return {"title": f"{case['company']}, {case['date']}", "person_id": case["person"],
-            "company_id": case["company"], "event_date": case["j0"], "story": story,
-            "predicted_car": sign * model.get("expected_abs_car", float("nan")),
-            "actual_car": actual, "demo": False}
+def app_case_study(store: Path) -> dict | None:
+    """The Nvidia 2026 case for the app (kpr.scores.case_study), or None without its data.
+
+    Needs data's interim/case_nvidia/ prices and market files; quant's
+    processed/validation/case_nvidia.json is optional (it only adds the model verdict).
+    """
+    from kpr.scores.case_study import build_case_study
+    from kpr.validation.case_nvidia import load_case_events
+
+    case_dir = store / "interim" / "case_nvidia"
+    files = {n: case_dir / f"{n}_2025_2026.parquet" for n in ("prices", "market")}
+    if not all(f.exists() for f in files.values()):
+        log.info("no case data under %s: case study left out", case_dir)
+        return None
+    quant_path = store / "processed" / "validation" / "case_nvidia.json"
+    quant = (json.loads(quant_path.read_text(encoding="utf-8"))
+             if quant_path.exists() else None)
+    return build_case_study(load_case_events(), pd.read_parquet(files["prices"]),
+                            pd.read_parquet(files["market"]), quant_case=quant)
+
+
+def write_case_study(out_dir: Path, case: dict | None) -> None:
+    case_path = out_dir / "case_study.json"
+    if case is not None:
+        case_path.write_text(json.dumps(case, indent=2) + "\n", encoding="utf-8",
+                             newline="\n")
+    elif case_path.exists():
+        case_path.unlink()  # never leave the demo case next to real results
 
 
 # Headline comparison of the quant session (decisions/quant/2026-12-08-scar-robustness.md,
@@ -244,11 +256,7 @@ def export(out_dir: Path, tables: dict[str, pd.DataFrame], persons: list[dict],
     if association:
         meta["association"] = association
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
-    case_path = out_dir / "case_study.json"
-    if case is not None:
-        case_path.write_text(json.dumps(case_from_quant(case), indent=2), encoding="utf-8")
-    elif case_path.exists():
-        case_path.unlink()  # never leave the demo case next to real results
+    write_case_study(out_dir, case)
     sizes = {n: f"{(out_dir / f'{n}.parquet').stat().st_size / 1e6:.2f} MB" for n in frames}
     log.info("exported to %s: %s", out_dir, sizes)
     return meta
@@ -282,6 +290,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="events snapshot behind the published V (keeps its car_pred)")
     parser.add_argument("--association-only", action="store_true",
                         help="only refresh the headline comparison in meta.json")
+    parser.add_argument("--case-only", action="store_true",
+                        help="only rebuild case_study.json (Nvidia 2026 case)")
     args = parser.parse_args(argv)
     # Fixture guard first: a fixture run never needs KPR_DATA_DIR nor touches app/data.
     if use_fixtures() and args.out is None:
@@ -293,12 +303,13 @@ def main(argv: list[str] | None = None) -> int:
         meta = refresh_association(args.out or APP_DATA, association)
         log.info("meta.json association: %s", meta.get("association"))
         return 0
+    case = None if use_fixtures() else app_case_study(data_dir())
+    if args.case_only:
+        write_case_study(args.out or APP_DATA, case)
+        log.info("case_study.json: %s", "written" if case else "removed (no case data)")
+        return 0
     tables = {n: read_table(n) for n in ("scores", "events", "mandates", "panel", "prices",
                                          "market")}
-    case_path = None if use_fixtures() else (
-        data_dir() / "processed" / "validation" / "case_nvidia.json")
-    case = (json.loads(case_path.read_text(encoding="utf-8"))
-            if case_path is not None and case_path.exists() else None)
     if args.events:
         tables["events"] = pd.read_parquet(args.events)
     car_pred = (None if use_fixtures() or args.events
