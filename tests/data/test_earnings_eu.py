@@ -21,3 +21,17 @@ def test_fca_records_carry_their_source_url():
     recs = mod.fca_records()
     assert all(r["date"] in r["url"] or r["url"].endswith(".pdf") for r in recs)
     assert {r["company_id"] for r in recs} == {"STLAM"}
+
+
+def test_kering_has_every_release_2014_2025_with_a_source():
+    import pandas as pd
+
+    recs = mod.kering_records()
+    dates = pd.to_datetime([r["date"] for r in recs])
+    assert dates.is_monotonic_increasing and dates.is_unique
+    per_year = pd.Series(dates.year).value_counts().sort_index()
+    assert per_year.index.tolist() == list(range(2014, 2026))
+    # FY, Q1, H1, Q3 every year; 2024 also has the preliminary Q1 revenue of 2024-03-19
+    assert per_year.drop(2024).eq(4).all() and per_year[2024] == 5
+    assert all(r["url"].startswith("https://") and r["label"][:4] == r["date"][:4]
+               for r in recs)
