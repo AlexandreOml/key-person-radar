@@ -281,55 +281,18 @@ DBK,2025-01-30,Q4,yfinance,,"pre-filled from yfinance, to confirm"
 DBK,2025-04-29,Q1,yfinance,,"pre-filled from yfinance, to confirm"
 DBK,2025-07-24,Q2,yfinance,,"pre-filled from yfinance, to confirm"
 DBK,2025-10-29,Q3,yfinance,,"pre-filled from yfinance, to confirm"
-KER,2014-02-21,Q4,company_calendar,claude-data,Kering FY 2013 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/CNS/2014/02/FCCNS123535_20140221.pdf
-KER,2014-04-24,Q1,company_calendar,claude-data,Kering Q1 2014 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/CNS/2014/04/FCCNS125066_20140424.pdf
-KER,2014-07-30,Q2,company_calendar,claude-data,Kering H1 2014 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/CNS/2014/07/FCCNS127720_20140730.pdf
-KER,2014-10-23,Q3,company_calendar,claude-data,Kering Q3 2014 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/CNS/2014/10/FCCNS129757_20141023.pdf
-KER,2015-02-17,Q4,company_calendar,claude-data,Kering FY 2014 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2015/02/FCBWR083316_20150217.pdf
-KER,2015-04-21,Q1,company_calendar,claude-data,Kering Q1 2015 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2015/04/FCBWR084750_20150421.pdf
-KER,2015-07-27,Q2,company_calendar,claude-data,Kering H1 2015 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2015/07/FCBWR086906_20150727.pdf
-KER,2015-10-22,Q3,company_calendar,claude-data,Kering Q3 2015 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2015/10/FCBWR088693_20151022.pdf
-KER,2016-02-19,Q4,company_calendar,claude-data,Kering FY 2015 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2016/02/FCBWR091026_20160219.pdf
-KER,2016-04-21,Q1,company_calendar,claude-data,Kering Q1 2016 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2016/04/FCBWR092359_20160421.pdf
-KER,2016-07-28,Q2,company_calendar,claude-data,Kering H1 2016 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2016/07/FCBWR094658_20160728.pdf
-KER,2016-10-25,Q3,company_calendar,claude-data,Kering Q3 2016 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2016/10/FCBWR096419_20161025.pdf
-KER,2017-02-10,Q4,company_calendar,claude-data,Kering FY 2016 results; source: https://web.archive.org/web/20170617133708id_/http://www.kering.com/sites/default/files/kering_press_release_-_2016_full_year_results_-_10.02.2017.pdf
-KER,2017-04-25,Q1,company_calendar,claude-data,Kering Q1 2017 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2017/04/FCBWR100377_20170425.pdf
-KER,2017-07-27,Q2,company_calendar,claude-data,Kering H1 2017 results; source: https://web.archive.org/web/20180122202604id_/http://www.kering.com/sites/default/files/kering_press_release_-_2017_half-year_results_-_27.07.2017.pdf
-KER,2017-10-24,Q3,company_calendar,claude-data,Kering Q3 2017 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2017/10/FCBWR104910_20171024.pdf
-KER,2018-02-13,Q4,company_calendar,claude-data,Kering FY 2017 results; source: https://web.archive.org/web/20180923200348id_/http://www.kering.com/sites/default/files/press_release_-_2017_annual_results_-_02_13_2018.pdf
-KER,2018-04-24,Q1,company_calendar,claude-data,Kering Q1 2018 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2018/04/FCBWR109044_20180424.pdf
-KER,2018-07-26,Q2,company_calendar,claude-data,Kering H1 2018 results (results presentation); source: https://web.archive.org/web/20180826225620id_/http://www.kering.com/sites/default/files/20180726_h118results_vdef.pdf
-KER,2018-10-23,Q3,company_calendar,claude-data,Kering Q3 2018 revenue; source: https://web.archive.org/web/20181105101244id_/http://www.kering.com/sites/default/files/press_release/communique_-_chiffre_daffaires_du_troisieme_trimestre_2018_-_23_10_2018.pdf
-KER,2019-02-12,Q4,company_calendar,claude-data,Kering FY 2018 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2019/02/FCBWR115567_20190212.pdf
-KER,2019-04-17,Q1,company_calendar,claude-data,Kering Q1 2019 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2019/04/FCBWR117121_20190417.pdf
-KER,2019-07-25,Q2,company_calendar,claude-data,Kering H1 2019 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2019/07/FCBWR119577_20190725.pdf
-KER,2019-10-24,Q3,company_calendar,claude-data,Kering Q3 2019 revenue (filed with the AMF on 2019-10-25); source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2019/10/FCBWR121460_20191024.pdf
-KER,2020-02-12,Q4,company_calendar,claude-data,Kering FY 2019 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2020/02/FCBWR123516_20200212.pdf
-KER,2020-04-21,Q1,company_calendar,claude-data,Kering Q1 2020 revenue; source: https://web.archive.org/web/20200520182322/https://www.kering.com/fr/news/kering-demontre-sa-solidite-dans-un-trimestre-tres-affecte-par-lepidemie-de-covid-19
-KER,2020-07-28,Q2,company_calendar,claude-data,Kering H1 2020 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2020/07/FCBWR127457_20200728.pdf
-KER,2020-10-22,Q3,company_calendar,claude-data,Kering Q3 2020 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2020/10/FCBWR129300_20201022.pdf
-KER,2021-02-17,Q4,company_calendar,claude-data,Kering FY 2020 results (AMF record); source: https://www.info-financiere.fr/api/explore/v2.1/catalog/datasets/flux-amf-new-prod/records?where=uin_idt_uin%3D%22116927_20210217%22
-KER,2021-04-20,Q1,company_calendar,claude-data,Kering Q1 2021 revenue (AMF record); source: https://www.info-financiere.fr/api/explore/v2.1/catalog/datasets/flux-amf-new-prod/records?where=uin_idt_uin%3D%22119525_20210420%22
-KER,2021-07-27,Q2,company_calendar,claude-data,Kering H1 2021 results (AMF record); source: https://www.info-financiere.fr/api/explore/v2.1/catalog/datasets/flux-amf-new-prod/records?where=uin_idt_uin%3D%22118396_20210727%22
-KER,2021-10-19,Q3,company_calendar,claude-data,Kering Q3 2021 revenue (AMF record); source: https://www.info-financiere.fr/api/explore/v2.1/catalog/datasets/flux-amf-new-prod/records?where=uin_idt_uin%3D%22113143_20211019%22
-KER,2022-02-17,Q4,company_calendar,claude-data,Kering FY 2021 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2022/02/FCMKW135387_20220217.pdf
-KER,2022-04-21,Q1,company_calendar,claude-data,Kering Q1 2022 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2022/04/FCMKW138204_20220421.pdf
-KER,2022-07-27,Q2,company_calendar,claude-data,Kering H1 2022 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2022/07/FCMKW136712_20220727.pdf
-KER,2022-10-20,Q3,company_calendar,claude-data,Kering Q3 2022 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2022/10/FCMKW132061_20221020.pdf
-KER,2023-02-15,Q4,company_calendar,claude-data,Kering FY 2022 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2023/02/FCMKW132751_20230215.pdf
-KER,2023-04-25,Q1,company_calendar,claude-data,Kering Q1 2023 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2023/04/FCMKW136047_20230425.pdf
-KER,2023-07-27,Q2,company_calendar,claude-data,Kering H1 2023 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2023/07/FCMKW131922_20230727.pdf
-KER,2023-10-24,Q3,company_calendar,claude-data,Kering Q3 2023 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2023/10/FCMKW135679_20231024.pdf
-KER,2024-02-08,Q4,company_calendar,claude-data,Kering FY 2023 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2024/02/FCMKW132660_20240208.pdf
-KER,2024-03-19,Q1,company_calendar,claude-data,Kering preliminary Q1 2024 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2024/03/FCMKW130088_20240319.pdf
-KER,2024-04-23,Q1,company_calendar,claude-data,Kering Q1 2024 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2024/04/FCMKW136369_20240423.pdf
-KER,2024-07-24,Q2,company_calendar,claude-data,Kering H1 2024 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2024/07/FCMKW133116_20240724.pdf
-KER,2024-10-23,Q3,company_calendar,claude-data,Kering Q3 2024 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2024/10/FCMKW139136_20241023.pdf
-KER,2025-02-11,Q4,company_calendar,claude-data,Kering FY 2024 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2025/02/FCMKW137788_20250211.pdf
-KER,2025-04-23,Q1,company_calendar,claude-data,Kering Q1 2025 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2025/04/FCMKW131885_20250423.pdf
-KER,2025-07-29,Q2,company_calendar,claude-data,Kering H1 2025 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2025/07/FCMKW130294_20250729.pdf
-KER,2025-10-22,Q3,company_calendar,claude-data,Kering Q3 2025 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2025/10/FCMKW134506_20251022.pdf
+KER,,,manual,,2014: add every release of this year
+KER,,,manual,,2015: add every release of this year
+KER,,,manual,,2016: add every release of this year
+KER,,,manual,,2017: add every release of this year
+KER,,,manual,,2018: add every release of this year
+KER,,,manual,,2019: add every release of this year
+KER,,,manual,,2020: add every release of this year
+KER,,,manual,,2021: add every release of this year
+KER,,,manual,,2022: add every release of this year
+KER,,,manual,,2023: add every release of this year
+KER,,,manual,,2024: add every release of this year
+KER,,,manual,,2025: add every release of this year
 MC,2014-04-09,Q1,company_calendar,claude-data,Q1; source: https://www.lvmh.com/en/financial-calendar/2014-q1-revenue
 MC,2014-07-24,Q2,company_calendar,claude-data,Q2; source: https://www.lvmh.com/en/financial-calendar/2014-first-half-results
 MC,2014-10-14,Q3,company_calendar,claude-data,Q3; source: https://www.lvmh.com/en/financial-calendar/2014-q3-revenue
@@ -437,30 +400,104 @@ NOVO,2025-02-05,Q4,yfinance,,"pre-filled from yfinance, to confirm"
 NOVO,2025-05-07,Q1,yfinance,,"pre-filled from yfinance, to confirm"
 NOVO,2025-08-06,Q2,yfinance,,"pre-filled from yfinance, to confirm"
 NOVO,2025-11-05,Q3,yfinance,,"pre-filled from yfinance, to confirm"
-OR,,,manual,,2014: add every release of this year
-OR,2015-02-12,Q4,yfinance,,"pre-filled from yfinance, to confirm"
-OR,,,manual,,2016: add every release of this year
-OR,,,manual,,2017: add every release of this year
-OR,,,manual,,2018: add every release of this year
-OR,,,manual,,2019: add every release of this year
-OR,,,manual,,2020: add every release of this year
-OR,2021-04-15,Q1,yfinance,,"pre-filled from yfinance, to confirm"
-OR,,,manual,,2022: add every release of this year
-OR,,,manual,,2023: add every release of this year
-OR,,,manual,,2024: add every release of this year
-OR,,,manual,,2025: add every release of this year
-RNO,,,manual,,2014: add every release of this year
-RNO,,,manual,,2015: add every release of this year
-RNO,,,manual,,2016: add every release of this year
-RNO,,,manual,,2017: add every release of this year
-RNO,,,manual,,2018: add every release of this year
-RNO,,,manual,,2019: add every release of this year
-RNO,,,manual,,2020: add every release of this year
-RNO,,,manual,,2021: add every release of this year
-RNO,2022-02-18,Q4,yfinance,,"pre-filled from yfinance, to confirm"
-RNO,,,manual,,2023: add every release of this year
-RNO,,,manual,,2024: add every release of this year
-RNO,,,manual,,2025: add every release of this year
+OR,2014-02-10,Q4,manual,claude-alexandre,Q4; source: https://www.loreal.com/en/news/finance/2013-annual-results-/
+OR,2014-04-14,Q1,manual,claude-alexandre,Q1; source: https://www.loreal-finance.com/eng/news-release/first-quarter-2014-sales
+OR,2014-07-31,Q2,manual,claude-alexandre,Q2; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2014/07/FCCNS127936_20140731.pdf
+OR,2014-11-03,Q3,manual,claude-alexandre,Q3; source: https://www.loreal-finance.com/eng/news-releases?page=14
+OR,2015-02-12,Q4,manual,claude-alexandre,Q4; confirms yfinance; source: https://www.loreal-finance.com/eng/news-releases?page=14
+OR,2015-04-20,Q1,manual,claude-alexandre,Q1; source: https://www.loreal-finance.com/eng/news-releases?page=13
+OR,2015-07-30,Q2,manual,claude-alexandre,Q2; source: https://www.loreal-finance.com/eng/news-releases?page=13
+OR,2015-10-29,Q3,manual,claude-alexandre,Q3; source: https://www.loreal-finance.com/eng/news-releases?page=13
+OR,2016-02-11,Q4,manual,claude-alexandre,Q4; source: https://www.loreal-finance.com/eng/news-releases?page=13
+OR,2016-04-18,Q1,manual,claude-alexandre,Q1; source: https://www.loreal-finance.com/eng/news-releases?page=12
+OR,2016-07-28,Q2,manual,claude-alexandre,Q2; source: https://www.loreal-finance.com/eng/news-releases?page=12
+OR,2016-11-03,Q3,manual,claude-alexandre,Q3; source: https://www.loreal-finance.com/eng/news-releases?page=12
+OR,2017-02-09,Q4,manual,claude-alexandre,Q4; source: https://www.loreal-finance.com/eng/news-releases?page=11
+OR,2017-04-18,Q1,manual,claude-alexandre,Q1; source: https://www.loreal-finance.com/eng/news-releases?page=11
+OR,2017-07-27,Q2,manual,claude-alexandre,Q2; source: https://www.globenewswire.com/news-release/2017/07/27/1063631/0/en/L-Or%C3%A9al-News-Release-First-half-2017-results.html
+OR,2017-11-02,Q3,manual,claude-alexandre,Q3; source: https://loreal-finance.com/system/files/migrate-files/LOREAL_CA_T3_2017_EN.pdf
+OR,2018-02-08,Q4,manual,claude-alexandre,Q4; source: https://www.loreal-finance.com/eng/news-releases?page=10
+OR,2018-04-12,Q1,manual,claude-alexandre,Q1; source: https://www.loreal-finance.com/eng/news-release/first-quarter-2018-sales-1249.htm
+OR,2018-07-26,Q2,manual,claude-alexandre,Q2; source: https://www.loreal-finance.com/eng/news-releases?page=9
+OR,2018-10-30,Q3,manual,claude-alexandre,Q3; source: https://www.loreal-finance.com/eng/news-releases?page=9
+OR,2019-02-07,Q4,manual,claude-alexandre,Q4; source: https://www.loreal-finance.com/eng/news-releases?page=8
+OR,2019-04-16,Q1,manual,claude-alexandre,Q1; source: https://www.loreal-finance.com/eng/news-releases?page=8
+OR,2019-07-30,Q2,manual,claude-alexandre,Q2; source: https://www.loreal-finance.com/eng/news-releases?page=7
+OR,2019-10-29,Q3,manual,claude-alexandre,Q3; source: https://www.loreal-finance.com/eng/news-releases?page=7
+OR,2020-02-06,Q4,manual,claude-alexandre,Q4; source: https://www.loreal-finance.com/eng/news-releases?page=7
+OR,2020-04-16,Q1,manual,claude-alexandre,Q1; source: https://www.loreal-finance.com/eng/news-releases?page=6
+OR,2020-07-30,Q2,manual,claude-alexandre,Q2; source: https://www.loreal-finance.com/eng/news-releases?page=6
+OR,2020-10-22,Q3,manual,claude-alexandre,Q3; source: https://www.loreal-finance.com/eng/news-release/sales-30-september-2020
+OR,2021-02-11,Q4,manual,claude-alexandre,Q4; source: https://www.loreal-finance.com/eng/news-releases?page=5
+OR,2021-04-15,Q1,manual,claude-alexandre,Q1; confirms yfinance; source: https://www.loreal-finance.com/eng/news-releases?page=5
+OR,2021-07-29,Q2,manual,claude-alexandre,Q2; source: https://www.loreal-finance.com/eng/news-releases?page=5
+OR,2021-10-21,Q3,manual,claude-alexandre,Q3; source: https://www.loreal-finance.com/eng/news-releases?page=5
+OR,2022-02-09,Q4,manual,claude-alexandre,Q4; source: https://www.loreal-finance.com/eng/news-releases?page=4
+OR,2022-04-19,Q1,manual,claude-alexandre,Q1; source: https://www.loreal-finance.com/eng/news-releases?page=4
+OR,2022-07-28,Q2,manual,claude-alexandre,Q2; source: https://www.loreal-finance.com/eng/news-releases?page=4
+OR,2022-10-20,Q3,manual,claude-alexandre,Q3; source: https://www.loreal-finance.com/eng/news-releases?page=4
+OR,2023-02-09,Q4,manual,claude-alexandre,Q4; source: https://www.loreal-finance.com/eng/news-releases?page=3
+OR,2023-04-19,Q1,manual,claude-alexandre,Q1; source: https://www.loreal-finance.com/eng/news-releases?page=3
+OR,2023-07-27,Q2,manual,claude-alexandre,Q2; source: https://www.loreal-finance.com/eng/news-releases?page=3
+OR,2023-10-19,Q3,manual,claude-alexandre,Q3; source: https://www.loreal-finance.com/eng/news-releases?page=2
+OR,2024-02-08,Q4,manual,claude-alexandre,Q4; source: https://www.loreal-finance.com/eng/news-releases?page=2
+OR,2024-04-18,Q1,manual,claude-alexandre,Q1; source: https://www.loreal-finance.com/eng/news-releases?page=2
+OR,2024-07-30,Q2,manual,claude-alexandre,Q2; source: https://www.loreal-finance.com/eng/news-release/2024-half-year-results
+OR,2024-10-22,Q3,manual,claude-alexandre,Q3; source: https://www.loreal-finance.com/eng/news-release/sales-30-september-2024
+OR,2025-02-06,Q4,manual,claude-alexandre,Q4; source: https://loreal-finance.com/eng/news-release/2024-annual-results
+OR,2025-04-17,Q1,manual,claude-alexandre,Q1; source: https://live.euronext.com/en/products/equities/company-news/2025-04-17-first-quarter-2025-sales
+OR,2025-07-29,Q2,manual,claude-alexandre,Q2; source: https://www.loreal-finance.com/eng/news-release/2025-half-year-results
+OR,2025-10-21,Q3,manual,claude-alexandre,Q3; source: https://live.euronext.com/en/products/equities/company-news/2025-10-21-sales-30-september-2025
+RNO,2014-02-13,Q4,manual,claude-alexandre,Q4; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/281/2014/02/FC281051093_20140213.pdf
+RNO,2014-04-24,Q1,manual,claude-alexandre,Q1; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2014/04/FCCNS125075_20140424.pdf
+RNO,2014-07-29,Q2,manual,claude-alexandre,Q2; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2014/07/FCCNS127635_20140729.pdf
+RNO,2014-10-29,Q3,manual,claude-alexandre,"Q3; 17:45, after the close; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2014/10/FCCNS129910_20141029.pdf"
+RNO,2015-02-12,Q4,manual,claude-alexandre,Q4; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2015/02/FCCNS132302_20150212.pdf
+RNO,2015-04-23,Q1,manual,claude-alexandre,"Q1; 17:45, after the close; source: https://media.renaultgroup.com/?p=86605"
+RNO,2015-07-30,Q2,manual,claude-alexandre,Q2; source: https://media.renaultgroup.com/?p=86773
+RNO,2015-10-29,Q3,manual,claude-alexandre,Q3; source: https://assets.renaultgroup.com/uploads/2024/09/2nd-supplement-visa-15-559.pdf
+RNO,2016-02-12,Q4,manual,claude-alexandre,Q4; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2016/02/FCCNS141970_20160212.pdf
+RNO,2016-04-21,Q1,manual,claude-alexandre,"Q1; 17:45, after the close; source: https://media.renaultgroup.com/?p=76099"
+RNO,2016-07-28,Q2,manual,claude-alexandre,Q2; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2016/07/FCCNS146851_20160728.pdf
+RNO,2016-10-25,Q3,manual,claude-alexandre,Q3; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2016/10/FCCNS149048_20161025.pdf
+RNO,2017-02-10,Q4,manual,claude-alexandre,Q4; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2017/02/FCCNS151656_20170210.pdf
+RNO,2017-04-27,Q1,manual,claude-alexandre,"Q1; 17:45, after the close; source: https://media.renaultgroup.com/?p=75454"
+RNO,2017-07-28,Q2,manual,claude-alexandre,Q2; source: https://media.renaultgroup.com/?p=75283
+RNO,2017-10-24,Q3,manual,claude-alexandre,Q3; date of the Q3 release as cited in the EMTN supplement; source: https://assets.renaultgroup.com/uploads/2024/09/emtn-2nd-supplement-2017-renault-sa-visa-n17-581.pdf
+RNO,2018-02-16,Q4,manual,claude-alexandre,Q4; source: https://www.globenewswire.com/de/news-release/2018/02/16/1357293/0/en/RENAULT-PRESS-RELEASE-FINANCIAL-RESULTS-FY17.html
+RNO,2018-04-27,Q1,manual,claude-alexandre,Q1; source: https://media.renaultgroup.com/?p=74230
+RNO,2018-07-27,Q2,manual,claude-alexandre,Q2; source: https://media.renaultgroup.com/?p=74062
+RNO,2018-10-23,Q3,manual,claude-alexandre,Q3; source: https://media.renaultgroup.com/?p=73789
+RNO,2019-02-14,Q4,manual,claude-alexandre,Q4; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2019/02/FCCNS170505_20190214.pdf
+RNO,2019-04-26,Q1,manual,claude-alexandre,Q1; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2019/04/FCCNS171475_20190426.pdf
+RNO,2019-07-26,Q2,manual,claude-alexandre,Q2; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2019/07/FCMKW114266_20190726.pdf
+RNO,2019-10-17,Q3,manual,claude-alexandre,"Q3; guidance cut and Q3 revenue pre-announced, 18:10 after the close; source: https://media.renaultgroup.com/?p=71353"
+RNO,2019-10-25,Q3,manual,claude-alexandre,Q3; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2019/10/FCMKW119727_20191025.pdf
+RNO,2020-02-14,Q4,manual,claude-alexandre,Q4; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2020/02/FCMKW118647_20200214.pdf
+RNO,2020-04-23,Q1,manual,claude-alexandre,Q1; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2020/04/FCMKW112532_20200423.pdf
+RNO,2020-07-30,Q2,manual,claude-alexandre,Q2; source: https://media.renaultgroup.com/?p=100106
+RNO,2020-10-23,Q3,manual,claude-alexandre,Q3; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2020/10/FCMKW113923_20201023.pdf
+RNO,2021-02-19,Q4,manual,claude-alexandre,Q4; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2021/02/FCMKW117402_20210219.pdf
+RNO,2021-04-22,Q1,manual,claude-alexandre,Q1; official 2021 financial calendar; source: https://www.renaultgroup.com/en/2020-Universal-Registration-Document/453/
+RNO,2021-07-30,Q2,manual,claude-alexandre,Q2; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/281/2021/07/FC281398419_20210730.pdf
+RNO,2021-10-22,Q3,manual,claude-alexandre,Q3; official 2021 financial calendar; source: https://www.renaultgroup.com/en/2020-Universal-Registration-Document/453/
+RNO,2022-02-18,Q4,manual,claude-alexandre,Q4; confirms yfinance; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2022/02/FCMKW115586_20220218.pdf
+RNO,2022-04-22,Q1,manual,claude-alexandre,Q1; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2022/04/FCMKW118289_20220422.pdf
+RNO,2022-07-29,Q2,manual,claude-alexandre,Q2; source: https://live.euronext.com/fr/listview/company-press-release/002953?page=5
+RNO,2022-10-21,Q3,manual,claude-alexandre,Q3; source: https://www.globenewswire.com/news-release/2022/10/21/2538952/0/en/2022-Q3-20-5-increase-in-revenue-success-of-new-launches.html
+RNO,2023-02-16,Q4,manual,claude-alexandre,Q4; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2023/02/FCMKW112963_20230216.pdf
+RNO,2023-04-20,Q1,manual,claude-alexandre,Q1; source: https://www.marketscreener.com/quote/stock/RENAULT-SA-19156991/calendar/
+RNO,2023-07-27,Q2,manual,claude-alexandre,Q2; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2023/07/FCMKW111698_20230727.pdf
+RNO,2023-10-19,Q3,manual,claude-alexandre,Q3; source: https://media.renaultgroup.com/?p=171478
+RNO,2024-02-15,Q4,manual,claude-alexandre,Q4; source: https://www.marketscreener.com/quote/stock/RENAULT-SA-19156991/calendar/
+RNO,2024-04-23,Q1,manual,claude-alexandre,Q1; source: https://www.marketscreener.com/quote/stock/RENAULT-SA-19156991/calendar/
+RNO,2024-07-24,Q2,manual,claude-alexandre,"Q2; 18:00, after the close; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2024/07/FCMKW113120_20240724.pdf"
+RNO,2024-10-24,Q3,manual,claude-alexandre,Q3; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2024/10/FCMKW119184_20241024.pdf
+RNO,2025-02-20,Q4,manual,claude-alexandre,Q4; source: https://live.euronext.com/en/products/equities/company-news/2025-02-20-2024-results-solid-growth-record-operating-profit-and-net
+RNO,2025-04-24,Q1,manual,claude-alexandre,Q1; source: https://live.euronext.com/en/products/equities/company-news/2025-04-24-2025-q1-group-revenue-eu117-billion-driven-strong-product
+RNO,2025-07-15,Q2,manual,claude-alexandre,"Q2; H1 preliminary figures and guidance cut, 18:00 after the close; source: https://live.euronext.com/en/products/equities/company-news/2025-07-15-h1-2025-financial-figures-and-fy-2025-financial-outlook"
+RNO,2025-07-31,Q2,manual,claude-alexandre,Q2; source: https://live.euronext.com/en/products/equities/company-news/2025-07-31-strong-fundamentals-successful-line-and-resilience-set
+RNO,2025-10-23,Q3,manual,claude-alexandre,Q3; source: https://live.euronext.com/en/products/equities/company-news/2025-10-23-renault-group-2025-q3-revenue-68-2025-financial-outlook
 RYA,2014-02-03,Q4,yfinance,,"pre-filled from yfinance, to confirm"
 RYA,2014-07-28,Q2,yfinance,,"pre-filled from yfinance, to confirm"
 RYA,2014-07-30,Q2,yfinance,,"pre-filled from yfinance, to confirm"
@@ -767,18 +804,54 @@ STLAM,2026-02-26,Q4,company_calendar,claude-data,Full Year 2025 Results (date st
 STLAM,2026-04-30,Q1,company_calendar,claude-data,First Quarter 2026 Financial Results (release listed); source: https://www.stellantis.com/en/news/press-releases
 STLAM,2026-07-30,Q2,company_calendar,claude-data,Second Quarter 2026 Financial Results (release listed); source: https://www.stellantis.com/en/news/press-releases
 STLAM,2026-10-28,Q3,company_calendar,claude-data,Third Quarter 2026 Financial Results (release listed); source: https://www.stellantis.com/en/news/press-releases
-SU,2014-02-20,Q4,yfinance,,"pre-filled from yfinance, to confirm"
-SU,,,manual,,2015: add every release of this year
-SU,,,manual,,2016: add every release of this year
-SU,,,manual,,2017: add every release of this year
-SU,2018-10-25,Q3,yfinance,,"pre-filled from yfinance, to confirm"
-SU,,,manual,,2019: add every release of this year
-SU,2020-07-29,Q2,yfinance,,"pre-filled from yfinance, to confirm"
-SU,,,manual,,2021: add every release of this year
-SU,,,manual,,2022: add every release of this year
-SU,,,manual,,2023: add every release of this year
-SU,,,manual,,2024: add every release of this year
-SU,,,manual,,2025: add every release of this year
+SU,2014-02-20,Q4,manual,claude-alexandre,Q4; confirms yfinance; source: https://financialfilings.com/companies/schneider-electric-se/2014/
+SU,2014-04-24,Q1,manual,claude-alexandre,Q1; source: https://financialfilings.com/companies/schneider-electric-se/2014/
+SU,2014-07-30,Q2,manual,claude-alexandre,Q2; source: https://financialfilings.com/companies/schneider-electric-se/2014/
+SU,2014-10-29,Q3,manual,claude-alexandre,Q3; source: https://financialfilings.com/companies/schneider-electric-se/2014/
+SU,2015-02-19,Q4,manual,claude-alexandre,Q4; source: https://financialfilings.com/companies/schneider-electric-se/2015/
+SU,2015-04-21,Q1,manual,claude-alexandre,Q1; source: https://financialfilings.com/companies/schneider-electric-se/2015/
+SU,2015-07-29,Q2,manual,claude-alexandre,Q2; source: https://financialfilings.com/companies/schneider-electric-se/2015/
+SU,2015-10-29,Q3,manual,claude-alexandre,Q3; source: https://financialfilings.com/companies/schneider-electric-se/2015/
+SU,2016-02-17,Q4,manual,claude-alexandre,Q4; source: https://financialfilings.com/companies/schneider-electric-se/2016/
+SU,2016-04-21,Q1,manual,claude-alexandre,Q1; source: https://financialfilings.com/companies/schneider-electric-se/2016/
+SU,2016-07-28,Q2,manual,claude-alexandre,Q2; filing date; the 2016 calendar said July 27; source: https://financialfilings.com/companies/schneider-electric-se/2016/
+SU,2016-10-27,Q3,manual,claude-alexandre,Q3; source: https://financialfilings.com/companies/schneider-electric-se/2016/
+SU,2017-02-16,Q4,manual,claude-alexandre,Q4; date from the official 2017 financial calendar; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/BWR/2016/07/FCBWR094154_20160707.pdf
+SU,2017-04-20,Q1,manual,claude-alexandre,Q1; source: https://financialfilings.com/companies/schneider-electric-se/2017/
+SU,2017-07-27,Q2,manual,claude-alexandre,Q2; source: https://financialfilings.com/companies/schneider-electric-se/2017/
+SU,2017-10-26,Q3,manual,claude-alexandre,Q3; source: https://financialfilings.com/companies/schneider-electric-se/2017/
+SU,2018-02-15,Q4,manual,claude-alexandre,Q4; source: https://financialfilings.com/companies/schneider-electric-se/2018/
+SU,2018-04-19,Q1,manual,claude-alexandre,Q1; source: https://financialfilings.com/companies/schneider-electric-se/2018/
+SU,2018-07-26,Q2,manual,claude-alexandre,Q2; official 2018 financial calendar; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/ECO/2018/01/FCECO045516_20180105.pdf
+SU,2018-10-25,Q3,manual,claude-alexandre,Q3; official 2018 financial calendar; confirms yfinance; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/ECO/2018/01/FCECO045516_20180105.pdf
+SU,2019-02-14,Q4,manual,claude-alexandre,Q4; source: https://financialfilings.com/companies/schneider-electric-se/2019/
+SU,2019-04-18,Q1,manual,claude-alexandre,Q1; source: https://financialfilings.com/companies/schneider-electric-se/2019/
+SU,2019-07-25,Q2,manual,claude-alexandre,Q2; source: https://financialfilings.com/companies/schneider-electric-se/2019/
+SU,2019-10-24,Q3,manual,claude-alexandre,Q3; source: https://financialfilings.com/companies/schneider-electric-se/2019/
+SU,2020-02-20,Q4,manual,claude-alexandre,Q4; source: https://financialfilings.com/companies/schneider-electric-se/2020/
+SU,2020-04-23,Q1,manual,claude-alexandre,Q1; source: https://financialfilings.com/companies/schneider-electric-se/2020/
+SU,2020-07-29,Q2,manual,claude-alexandre,Q2; confirms yfinance; source: https://financialfilings.com/companies/schneider-electric-se/2020/
+SU,2020-10-22,Q3,manual,claude-alexandre,Q3; source: https://financialfilings.com/companies/schneider-electric-se/2020/
+SU,2021-02-11,Q4,manual,claude-alexandre,Q4; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/ECO/2021/02/FCECO057790_20210211.pdf
+SU,2021-04-27,Q1,manual,claude-alexandre,Q1; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/ECO/2021/04/FCECO058703_20210427.pdf
+SU,2021-07-30,Q2,manual,claude-alexandre,Q2; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/ECO/2021/07/FCECO059855_20210730.pdf
+SU,2021-10-27,Q3,manual,claude-alexandre,Q3; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/ECO/2021/10/FCECO060677_20211027.pdf
+SU,2022-02-17,Q4,manual,claude-alexandre,Q4; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/ECO/2022/02/FCECO062185_20220217.pdf
+SU,2022-04-27,Q1,manual,claude-alexandre,Q1; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/ECO/2022/04/FCECO067005_20220427.pdf
+SU,2022-07-28,Q2,manual,claude-alexandre,Q2; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/ECO/2022/07/FCECO068075_20220728.pdf
+SU,2022-10-27,Q3,manual,claude-alexandre,Q3; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/ECO/2022/10/FCECO069061_20221027.pdf
+SU,2023-02-16,Q4,manual,claude-alexandre,Q4; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/ECO/2023/02/FCECO070106_20230216.pdf
+SU,2023-04-27,Q1,manual,claude-alexandre,Q1; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/ECO/2023/04/FCECO070923_20230427.pdf
+SU,2023-07-27,Q2,manual,claude-alexandre,Q2; source: https://financialfilings.com/companies/schneider-electric-se/2023/
+SU,2023-10-26,Q3,manual,claude-alexandre,Q3; source: https://financialfilings.com/companies/schneider-electric-se/2023/
+SU,2024-02-15,Q4,manual,claude-alexandre,Q4; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/ECO/2024/02/FCECO073782_20240215.pdf
+SU,2024-04-25,Q1,manual,claude-alexandre,Q1; source: https://financialfilings.com/companies/schneider-electric-se/2024/
+SU,2024-07-31,Q2,manual,claude-alexandre,Q2; source: https://financialfilings.com/companies/schneider-electric-se/2024/
+SU,2024-10-30,Q3,manual,claude-alexandre,Q3; source: https://financialfilings.com/companies/schneider-electric-se/2024/
+SU,2025-02-20,Q4,manual,claude-alexandre,Q4; source: https://financialfilings.com/companies/schneider-electric-se/2025/
+SU,2025-04-28,Q1,manual,claude-alexandre,Q1; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/ECO/2025/04/FCECO078329_20250428.pdf
+SU,2025-07-31,Q2,manual,claude-alexandre,Q2; source: https://financialfilings.com/companies/schneider-electric-se/2025/
+SU,2025-10-30,Q3,manual,claude-alexandre,Q3; source: https://financialfilings.com/companies/schneider-electric-se/2025/
 TTE,2014-02-12,Q4,yfinance,,"pre-filled from yfinance, to confirm"
 TTE,2014-04-30,Q1,yfinance,,"pre-filled from yfinance, to confirm"
 TTE,2014-07-30,Q2,yfinance,,"pre-filled from yfinance, to confirm"
@@ -827,19 +900,54 @@ TTE,2025-02-05,Q4,yfinance,,"pre-filled from yfinance, to confirm"
 TTE,2025-04-30,Q1,yfinance,,"pre-filled from yfinance, to confirm"
 TTE,2025-07-24,Q2,yfinance,,"pre-filled from yfinance, to confirm"
 TTE,2025-10-30,Q3,yfinance,,"pre-filled from yfinance, to confirm"
-UBI,2014-05-15,Q1,yfinance,,"pre-filled from yfinance, to confirm"
-UBI,2014-10-30,Q3,yfinance,,"pre-filled from yfinance, to confirm"
-UBI,2015-07-03,Q2,yfinance,,"pre-filled from yfinance, to confirm"
-UBI,2016-05-12,Q1,yfinance,,"pre-filled from yfinance, to confirm"
-UBI,,,manual,,2017: add every release of this year
-UBI,2018-05-17,Q1,yfinance,,"pre-filled from yfinance, to confirm"
-UBI,,,manual,,2019: add every release of this year
-UBI,,,manual,,2020: add every release of this year
-UBI,,,manual,,2021: add every release of this year
-UBI,,,manual,,2022: add every release of this year
-UBI,,,manual,,2023: add every release of this year
-UBI,,,manual,,2024: add every release of this year
-UBI,,,manual,,2025: add every release of this year
+UBI,2014-02-10,Q4,manual,claude-alexandre,Q4; Q3 FY2013-14; source: https://financialreports.eu/filings/ubisoft-entertainment/earnings-release/2014/1191007/
+UBI,2014-05-15,Q1,manual,claude-alexandre,Q1; FY2013-14; confirms yfinance; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2014/05/FCCNS125944_20140515.pdf
+UBI,2014-07-10,Q2,manual,claude-alexandre,Q2; Q1 FY2014-15; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2014/07/FCCNS127251_20140710.pdf
+UBI,2014-10-30,Q3,manual,claude-alexandre,Q3; H1 FY2014-15; confirms yfinance; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2014/10/FCCNS129941_20141030.pdf
+UBI,2015-02-12,Q4,manual,claude-alexandre,Q4; Q3 FY2014-15; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2015/02/FCCNS132328_20150212.pdf
+UBI,2015-05-12,Q1,manual,claude-alexandre,Q1; FY2014-15; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2015/05/FCCNS135063_20150512.pdf
+UBI,2015-07-09,Q2,manual,claude-alexandre,Q2; Q1 FY2015-16; replaces yfinance 2015-07-03; source: https://www.globenewswire.com/en/news-release/2015/07/09/1785331/0/en/UBISOFT-REPORTS-FIRST-QUARTER-2015-16-SALES.html
+UBI,2015-11-04,Q3,manual,claude-alexandre,Q3; H1 FY2015-16; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2015/11/FCCNS139633_20151104.pdf
+UBI,2016-02-11,Q4,manual,claude-alexandre,Q4; Q3 FY2015-16; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2016/02/FCCNS141945_20160211.pdf
+UBI,2016-05-12,Q1,manual,claude-alexandre,Q1; FY2015-16; confirms yfinance; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2016/05/FCCNS144887_20160512.pdf
+UBI,2016-07-19,Q2,manual,claude-alexandre,Q2; Q1 FY2016-17; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2016/07/FCCNS146568_20160719.pdf
+UBI,2016-11-03,Q3,manual,claude-alexandre,Q3; H1 FY2016-17; source: https://globenewswire.com/news-release/2016/11/03/886482/0/en/UBISOFT-REPORTS-FIRST-HALF-2016-17-SALES-AND-EARNINGS-FIGURES.html
+UBI,2017-02-09,Q4,manual,claude-alexandre,Q4; Q3 FY2016-17; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2017/02/FCCNS151615_20170209.pdf
+UBI,2017-05-16,Q1,manual,claude-alexandre,Q1; FY2016-17; source: https://www.globenewswire.com/news-release/2017/5/16/985602/0/en/UBISOFT-REPORTS-FULL-YEAR-2016-17-SALES-AND-EARNINGS-FIGURES.html
+UBI,2017-07-18,Q2,manual,claude-alexandre,Q2; Q1 FY2017-18; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2017/07/FCCNS156308_20170718.pdf
+UBI,2017-11-07,Q3,manual,claude-alexandre,Q3; H1 FY2017-18; source: https://www.globenewswire.com/news-release/2017/11/07/1176687/0/en/UBISOFT-REPORTS-FIRST-HALF-2017-18-SALES-AND-EARNINGS-FIGURES.html
+UBI,2018-02-12,Q4,manual,claude-alexandre,Q4; Q3 FY2017-18; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2018/02/FCCNS161323_20180212.pdf
+UBI,2018-05-17,Q1,manual,claude-alexandre,Q1; FY2017-18; confirms yfinance; source: https://www.globenewswire.com/news-release/2018/05/17/1508389/0/en/UBISOFT-REPORTS-FULL-YEAR-2017-18-SALES-AND-EARNINGS-FIGURES.html
+UBI,2018-07-17,Q2,manual,claude-alexandre,Q2; Q1 FY2018-19; source: https://www.marketscreener.com/UBISOFT-ENTERTAINMENT-4719/news/UBISOFT-ENTERTAINMENT-Ubisoft-reports-first-quarter-2018-19-sales-26943549/
+UBI,2018-10-30,Q3,manual,claude-alexandre,Q3; H1 FY2018-19; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2018/10/FCCNS168363_20181030.pdf
+UBI,2019-02-14,Q4,manual,claude-alexandre,Q4; Q3 FY2018-19; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2019/02/FCCNS170521_20190214.pdf
+UBI,2019-05-15,Q1,manual,claude-alexandre,Q1; FY2018-19; source: https://finance.yahoo.com/news/ubisoft-entertainment-ubisoft-reports-full-154203666.html
+UBI,2019-07-17,Q2,manual,claude-alexandre,Q2; Q1 FY2019-20; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2019/07/FCMKW112926_20190717.pdf
+UBI,2019-10-30,Q3,manual,claude-alexandre,Q3; H1 FY2019-20; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2019/10/FCMKW110762_20191030.pdf
+UBI,2020-02-06,Q4,manual,claude-alexandre,Q4; Q3 FY2019-20; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2020/02/FCMKW117357_20200206.pdf
+UBI,2020-05-14,Q1,manual,claude-alexandre,Q1; FY2019-20; source: https://www.globenewswire.com/news-release/2020/05/14/2033699/0/en/UBISOFT-REPORTS-FULL-YEAR-2019-20-SALES-AND-EARNINGS-FIGURES.html
+UBI,2020-07-22,Q2,manual,claude-alexandre,Q2; Q1 FY2020-21; source: https://www.globenewswire.com/news-release/2020/07/22/2066007/0/en/UBISOFT-REPORTS-FIRST-QUARTER-2020-21-SALES.html
+UBI,2020-10-29,Q3,manual,claude-alexandre,Q3; H1 FY2020-21; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2020/10/FCMKW115164_20201029.pdf
+UBI,2021-02-09,Q4,manual,claude-alexandre,Q4; Q3 FY2020-21; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2021/02/FCMKW115459_20210209.pdf
+UBI,2021-05-11,Q1,manual,claude-alexandre,Q1; FY2020-21; source: https://ca.finance.yahoo.com/news/ubisoft-reports-full-2020-21-154000404.html
+UBI,2021-07-20,Q2,manual,claude-alexandre,Q2; Q1 FY2021-22; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2021/07/FCMKW117201_20210720.pdf
+UBI,2021-10-28,Q3,manual,claude-alexandre,Q3; H1 FY2021-22; source: https://mfn.se/one/a/ubisoft-entertainment-sa/ubisoft-reports-full-year-2022-23-earnings-figures-782a53d5
+UBI,2022-02-17,Q4,manual,claude-alexandre,Q4; Q3 FY2021-22; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2022/02/FCMKW115513_20220217.pdf
+UBI,2022-05-11,Q1,manual,claude-alexandre,Q1; FY2021-22; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2022/05/FCMKW112757_20220511.pdf
+UBI,2022-07-21,Q2,manual,claude-alexandre,Q2; Q1 FY2022-23; source: https://in.marketscreener.com/quote/stock/UBISOFT-ENTERTAINMENT-4719/calendar/
+UBI,2022-10-27,Q3,manual,claude-alexandre,Q3; H1 FY2022-23; source: https://in.marketscreener.com/quote/stock/UBISOFT-ENTERTAINMENT-4719/calendar/
+UBI,2023-02-16,Q4,manual,claude-alexandre,Q4; Q3 FY2022-23; source: https://live.euronext.com/en/products/equities/company-news/2023-02-16-ubisoft-reports-third-quarter-2022-23-sales
+UBI,2023-05-16,Q1,manual,claude-alexandre,Q1; FY2022-23; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2023/05/FCMKW110437_20230516.pdf
+UBI,2023-07-20,Q2,manual,claude-alexandre,Q2; Q1 FY2023-24; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2023/07/FCMKW110854_20230720.pdf
+UBI,2023-10-26,Q3,manual,claude-alexandre,Q3; H1 FY2023-24; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2023/10/FCMKW116142_20231026.pdf
+UBI,2024-02-08,Q4,manual,claude-alexandre,Q4; Q3 FY2023-24; source: https://www.nasdaq.com/press-release/ubisoft-reports-third-quarter-2023-24-sales-2024-02-08
+UBI,2024-05-15,Q1,manual,claude-alexandre,Q1; FY2023-24; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2024/05/FCMKW111034_20240515.pdf
+UBI,2024-07-18,Q2,manual,claude-alexandre,Q2; Q1 FY2024-25; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2024/07/FCMKW112242_20240718.pdf
+UBI,2024-10-30,Q3,manual,claude-alexandre,Q3; H1 FY2024-25; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2024/10/FCMKW110423_20241030.pdf
+UBI,2025-02-13,Q4,manual,claude-alexandre,Q4; Q3 FY2024-25; official FY calendar; source: https://www.ubisoft.com/en-us/company/investor_center/index.aspx
+UBI,2025-05-14,Q1,manual,claude-alexandre,Q1; FY2024-25; source: https://www.marketscreener.com/quote/stock/UBISOFT-ENTERTAINMENT-4719/calendar/
+UBI,2025-07-22,Q2,manual,claude-alexandre,Q2; Q1 FY2025-26; source: https://live.euronext.com/en/products/equities/company-news/2025-07-22-ubisoft-reports-first-quarter-2025-26-sales
+UBI,2025-11-21,Q3,manual,claude-alexandre,Q3; H1 FY2025-26; moved from Nov 13 in the calendar; source: https://www.ubisoft.com/en-us/company/investor_center/earnings_sales.aspx
 UBSG,,,manual,,2014: add every release of this year
 UBSG,2015-02-10,Q4,yfinance,,"pre-filled from yfinance, to confirm"
 UBSG,2015-05-05,Q1,yfinance,,"pre-filled from yfinance, to confirm"
@@ -886,18 +994,53 @@ UBSG,2025-04-30,Q1,yfinance,,"pre-filled from yfinance, to confirm"
 UBSG,2025-07-30,Q2,yfinance,,"pre-filled from yfinance, to confirm"
 UBSG,2025-10-29,Q3,yfinance,,"pre-filled from yfinance, to confirm"
 ULVR,2014-01-21,Q4,yfinance,,"pre-filled from yfinance, to confirm"
+ULVR,2014-04-24,Q1,manual,claude-alexandre,Q1; source: https://www.unilever.com/files/origin/dce12a29fd76afba6411a82e5647bf4967a78dbf.pdf/ir-q12014-presentation.pdf
+ULVR,2014-07-24,Q2,manual,claude-alexandre,Q2; source: https://www.sec.gov/Archives/edgar/data/217410/000119163814001058/ulvr201407246k.htm
+ULVR,2014-10-23,Q3,manual,claude-alexandre,Q3; source: https://www.unilever.com/files/origin/aed73935b8642589f2584dab8586aaab94924520.pdf/Q3-2014-Results-Presentation.pdf
+ULVR,2015-01-20,Q4,manual,claude-alexandre,Q4; source: https://www.investegate.co.uk/announcement/rns/unilever--ulvr/final-results/3772733
 ULVR,2015-04-16,Q1,yfinance,,"pre-filled from yfinance, to confirm"
 ULVR,2015-07-23,Q2,yfinance,,"pre-filled from yfinance, to confirm"
-ULVR,,,manual,,2016: add every release of this year
-ULVR,2017-01-26,Q4,yfinance,,"pre-filled from yfinance, to confirm"
-ULVR,,,manual,,2018: add every release of this year
-ULVR,,,manual,,2019: add every release of this year
-ULVR,,,manual,,2020: add every release of this year
-ULVR,,,manual,,2021: add every release of this year
-ULVR,,,manual,,2022: add every release of this year
-ULVR,,,manual,,2023: add every release of this year
-ULVR,,,manual,,2024: add every release of this year
-ULVR,,,manual,,2025: add every release of this year
+ULVR,2015-10-15,Q3,manual,claude-alexandre,Q3; source: https://www.investegate.co.uk/announcement/rns/unilever--ulvr/3rd-quarter-results/4210044
+ULVR,2016-01-19,Q4,manual,claude-alexandre,Q4; source: https://financialfilings.com/companies/unilever-plc/2016/
+ULVR,2016-04-14,Q1,manual,claude-alexandre,Q1; source: https://financialfilings.com/companies/unilever-plc/2016/
+ULVR,2016-07-21,Q2,manual,claude-alexandre,Q2; source: https://financialfilings.com/companies/unilever-plc/2016/
+ULVR,2016-10-13,Q3,manual,claude-alexandre,Q3; source: https://www.sec.gov/Archives/edgar/data/217410/000165495416002786/a4067m.htm
+ULVR,2017-01-26,Q4,manual,claude-alexandre,Q4; confirms yfinance; source: https://us.trendlyne.com/us/equity/board-meeting/UL/1405029/unilever-plc-adr-board_meeting
+ULVR,2017-04-20,Q1,manual,claude-alexandre,Q1; source: https://financialfilings.com/companies/unilever-plc/2017/
+ULVR,2017-07-20,Q2,manual,claude-alexandre,Q2; source: https://financialfilings.com/companies/unilever-plc/2017/
+ULVR,2017-10-19,Q3,manual,claude-alexandre,Q3; source: https://financialfilings.com/companies/unilever-plc/2017/
+ULVR,2018-02-01,Q4,manual,claude-alexandre,Q4; source: https://financialfilings.com/companies/unilever-plc/2018/
+ULVR,2018-04-19,Q1,manual,claude-alexandre,Q1; source: https://www.lse.co.uk/rns/trading-statement-1st-quarter-2018-pgoh3zz1lzsi82d.html
+ULVR,2018-07-19,Q2,manual,claude-alexandre,Q2; source: https://financialfilings.com/companies/unilever-plc/2018/
+ULVR,2018-10-18,Q3,manual,claude-alexandre,Q3; source: https://www.sec.gov/Archives/edgar/data/217410/000165495418011313/a4063e.htm
+ULVR,2019-01-31,Q4,manual,claude-alexandre,Q4; source: https://www.lse.co.uk/rns/final-results-nwpoonp3jtyab4a.html
+ULVR,2019-04-18,Q1,manual,claude-alexandre,Q1; source: https://financialfilings.com/companies/unilever-plc/2019/
+ULVR,2019-07-25,Q2,manual,claude-alexandre,Q2; source: https://financialfilings.com/companies/unilever-plc/2019/
+ULVR,2019-10-17,Q3,manual,claude-alexandre,Q3; source: https://financialfilings.com/companies/unilever-plc/2019/
+ULVR,2020-01-30,Q4,manual,claude-alexandre,Q4; source: https://www.lse.co.uk/rns/ULVR/final-results-9zl3ij5s3t5csri.html
+ULVR,2020-04-23,Q1,manual,claude-alexandre,Q1; source: https://financialfilings.com/companies/unilever-plc/2020/
+ULVR,2020-07-23,Q2,manual,claude-alexandre,Q2; source: https://financialfilings.com/companies/unilever-plc/2020/
+ULVR,2020-10-22,Q3,manual,claude-alexandre,Q3; source: https://financialfilings.com/companies/unilever-plc/2020/
+ULVR,2021-02-04,Q4,manual,claude-alexandre,Q4; source: https://financialfilings.com/companies/unilever-plc/2021/
+ULVR,2021-04-29,Q1,manual,claude-alexandre,Q1; source: https://www.lse.co.uk/rns/1st-quarter-2021-trading-statement-tsrtiaqck878hsg.html
+ULVR,2021-07-22,Q2,manual,claude-alexandre,Q2; source: https://www.lse.co.uk/rns/ULVR/half-year-report-oal7yojshm1q79i.html
+ULVR,2021-10-21,Q3,manual,claude-alexandre,Q3; source: https://financialfilings.com/companies/unilever-plc/2021/
+ULVR,2022-02-10,Q4,manual,claude-alexandre,Q4; source: https://www.sec.gov/Archives/edgar/data/217410/000165495422001398/a2276b-1.htm
+ULVR,2022-04-28,Q1,manual,claude-alexandre,Q1; source: https://financialfilings.com/companies/unilever-plc/2022/
+ULVR,2022-07-26,Q2,manual,claude-alexandre,Q2; source: https://www.lse.co.uk/rns/half-year-report-cas7dbj7myvaeoo.html
+ULVR,2022-10-27,Q3,manual,claude-alexandre,Q3; source: https://financialfilings.com/companies/unilever-plc/2022/
+ULVR,2023-02-09,Q4,manual,claude-alexandre,Q4; source: https://www.lse.co.uk/rns/final-results-0hk7eo129d5pxaf.html
+ULVR,2023-04-27,Q1,manual,claude-alexandre,Q1; source: https://financialfilings.com/companies/unilever-plc/2023/
+ULVR,2023-07-25,Q2,manual,claude-alexandre,Q2; source: https://financialfilings.com/companies/unilever-plc/2023/
+ULVR,2023-10-26,Q3,manual,claude-alexandre,Q3; source: https://financialfilings.com/companies/unilever-plc/2023/
+ULVR,2024-02-08,Q4,manual,claude-alexandre,Q4; source: https://sec.gov/Archives/edgar/data/217410/000165495424001469/a4104c.htm
+ULVR,2024-04-25,Q1,manual,claude-alexandre,Q1; source: https://unilever.com/investors/results-presentations-webcasts/financial-calendar
+ULVR,2024-07-25,Q2,manual,claude-alexandre,Q2; source: https://unilever.com/investors/results-presentations-webcasts/financial-calendar
+ULVR,2024-10-24,Q3,manual,claude-alexandre,Q3; source: https://unilever.com/investors/results-presentations-webcasts/financial-calendar
+ULVR,2025-02-13,Q4,manual,claude-alexandre,Q4; source: https://www.unilever.com/financial-calendar
+ULVR,2025-04-24,Q1,manual,claude-alexandre,Q1; source: https://financialfilings.com/companies/unilever-plc/2025/
+ULVR,2025-07-31,Q2,manual,claude-alexandre,Q2; source: https://financialfilings.com/companies/unilever-plc/2025/
+ULVR,2025-10-23,Q3,manual,claude-alexandre,Q3; source: https://financialfilings.com/companies/unilever-plc/2025/
 VOW3,2014-03-14,Q4,yfinance,,"pre-filled from yfinance, to confirm"
 VOW3,2014-05-20,Q1,yfinance,,"pre-filled from yfinance, to confirm"
 VOW3,2014-07-31,Q2,yfinance,,"pre-filled from yfinance, to confirm"
