@@ -212,6 +212,28 @@ def v_reading(meta: dict) -> str:
     return text
 
 
+def association_text(assoc: dict | None) -> str:
+    """Home "What we found": the quant session's headline comparison, read from meta.json.
+
+    Written by export_app from processed/validation/scar_robustness.csv (random dates, window
+    [0,2]; decisions/quant/2026-12-08-scar-robustness.md). Always says "association".
+    """
+    lead = ("Once each stock's own volatility is removed, attention shocks on a company's leader "
+            "come with more abnormal price movement than random dates")
+    tail = ("This is an association, not causation: company news can drive both the attention "
+            "and the price.")
+    if not assoc:
+        return f"{lead}. {tail}"
+    days = assoc.get("window", "[0,2]").strip("[]").split(",")
+    span = f"J{days[0]}–J+{days[1]}" if len(days) == 2 else "the event"
+    return (f"{lead}: mean absolute standardised abnormal return over {span}, "
+            f"{assoc['real']:.2f} vs {assoc['placebo_mean']:.2f} per company, a gap of "
+            f"{assoc['gap']:.2f} (95% company-bootstrap interval {assoc['gap_lo']:.2f} to "
+            f"{assoc['gap_hi']:.2f}; {assoc['companies']} companies, two-sided paired test "
+            f"p = {assoc['p_two_sided']:.3f}, nominal), training and validation years only. "
+            f"{tail}")
+
+
 def fmt_usd(value: float) -> str:
     if pd.isna(value):
         return "n/a"

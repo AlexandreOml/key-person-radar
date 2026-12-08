@@ -150,6 +150,46 @@ def case_from_quant(case: dict) -> dict:
             "actual_car": actual, "demo": False}
 
 
+# Headline comparison of the quant session (decisions/quant/2026-12-08-scar-robustness.md,
+# line B): mean |SCAR| per company, real attention shocks against random dates.
+ASSOCIATION_PLACEBO, ASSOCIATION_WINDOW = "random_dates", "[0,2]"
+
+
+def association_from_quant(path: Path) -> dict | None:
+    """Headline row of processed/validation/scar_robustness.csv for the Home page, or None.
+
+    The row is (placebo random_dates, window [0,2]); both sides use train + validation only.
+    """
+    if not path.exists():
+        return None
+    table = pd.read_csv(path, dtype={"window": str})
+    row = table[(table["placebo"] == ASSOCIATION_PLACEBO)
+                & (table["window"] == ASSOCIATION_WINDOW)]
+    if len(row) != 1:
+        log.warning("%s has no single %s %s row", path, ASSOCIATION_PLACEBO, ASSOCIATION_WINDOW)
+        return None
+    r = row.iloc[0]
+    return {"placebo": ASSOCIATION_PLACEBO, "window": ASSOCIATION_WINDOW,
+            "companies": int(r["n_companies"]), "n_real": int(r["n_real"]),
+            "n_placebo": int(r["n_placebo"]), "real": float(r["real_mean"]),
+            "placebo_mean": float(r["placebo_mean"]), "gap": float(r["gap"]),
+            "gap_lo": float(r["gap_lo"]), "gap_hi": float(r["gap_hi"]),
+            "p_two_sided": float(r["p_wilcoxon"]),
+            "source": "processed/validation/scar_robustness.csv"}
+
+
+def refresh_association(out_dir: Path, association: dict | None) -> dict:
+    """Rewrite only the "association" key of an existing meta.json (no full re-export)."""
+    path = out_dir / "meta.json"
+    meta = json.loads(path.read_text(encoding="utf-8"))
+    if association is None:
+        meta.pop("association", None)
+    else:
+        meta["association"] = association
+    path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    return meta
+
+
 def sanity_checks(scores: pd.DataFrame, entities: pd.DataFrame) -> dict:
     """§10.7 checks, recorded in meta.json and logged (never silently 'fixed')."""
     latest = scores.loc[scores.groupby(["person_id", "company_id"])["year"].idxmax()]
@@ -175,7 +215,8 @@ def export(out_dir: Path, tables: dict[str, pd.DataFrame], persons: list[dict],
            companies: list[dict], car_pred: pd.Series | None, case: dict | None,
            source: str, demo: bool = False, calibration: dict | None = None,
            bench: pd.DataFrame | None = None,
-           hidden_from: pd.Timestamp | None = None) -> dict:
+           hidden_from: pd.Timestamp | None = None,
+           association: dict | None = None) -> dict:
     scores = tables["scores"]
     entities = build_entities(scores, tables["mandates"], persons, companies)
     frames = {
@@ -200,6 +241,8 @@ def export(out_dir: Path, tables: dict[str, pd.DataFrame], persons: list[dict],
         meta["hidden_from"] = hidden_from.date().isoformat()
     if stats := summary(frames["benchmark"]):
         meta["v_benchmark"] = stats
+    if association:
+        meta["association"] = association
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     case_path = out_dir / "case_study.json"
     if case is not None:
@@ -237,7 +280,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=None, help="default: app/data/")
     parser.add_argument("--events", type=Path, default=None,
                         help="events snapshot behind the published V (keeps its car_pred)")
+    parser.add_argument("--association-only", action="store_true",
+                        help="only refresh the headline comparison in meta.json")
     args = parser.parse_args(argv)
+    scar_path = data_dir() / "processed" / "validation" / "scar_robustness.csv"
+    association = None if use_fixtures() else association_from_quant(scar_path)
+    if args.association_only:
+        meta = refresh_association(args.out or APP_DATA, association)
+        log.info("meta.json association: %s", meta.get("association"))
+        return 0
     if use_fixtures() and args.out is None:
         log.error("fixture run: pass --out so the app's data folder is not overwritten")
         return 2
@@ -265,7 +316,7 @@ def main(argv: list[str] | None = None) -> int:
            _yaml_list("universe.yaml", "companies"), car_pred, case,
            source="synthetic test fixtures" if use_fixtures() else "pipeline results",
            demo=use_fixtures(), calibration=calibration, bench=bench,
-           hidden_from=test_start())
+           hidden_from=test_start(), association=association)
     return 0
 
 

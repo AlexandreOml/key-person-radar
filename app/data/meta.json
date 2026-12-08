@@ -32,5 +32,19 @@
     "median_gap_pct": -0.04,
     "gap_interval_excludes_zero": 86,
     "gap_size_interval_excludes_zero": 65
+  },
+  "association": {
+    "placebo": "random_dates",
+    "window": "[0,2]",
+    "companies": 41,
+    "n_real": 1240,
+    "n_placebo": 978,
+    "real": 0.8434278094338225,
+    "placebo_mean": 0.7176209797969614,
+    "gap": 0.1258068296368611,
+    "gap_lo": 0.0416536080854905,
+    "gap_hi": 0.2085061408712301,
+    "p_two_sided": 0.0031457007735298,
+    "source": "processed/validation/scar_robustness.csv"
   }
 }
