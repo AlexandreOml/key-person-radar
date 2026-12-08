@@ -8,16 +8,17 @@ from the companies' own releases (follow-up of decisions/data/2026-11-28-earning
 - Danone: date printed on each release, read from the AMF regulated-information archive
   (echanges.dila.gouv.fr, same source as Kering) or, where that copy was not found, from the
   release as distributed by GlobeNewswire / Euronext / danone.com. 48 releases. One date
-  rests only on press coverage, not on an official copy: Q1 2018 sales, 2018-04-18 (source
-  `manual`, flagged "to check" in the note). Q3 2022 sales came out at 17:45 CEST, after the
+  rests on press coverage, not on an official copy: Q1 2018 sales, 2018-04-18 (source
+  `manual`); several reports dated that morning agree (The Grocer 08:53, Bloomberg). Q3 2022 sales came out at 17:45 CEST, after the
   close (noted; the +-1 session filter covers the next day).
 - FCA: Stellantis' archive of FCA analyst presentations (stellantis.com/en/fca-psa-archives/
   fca/analyst-presentations) dates every quarterly results release 2014 Q3 - 2020 Q3; it
   agrees with all 9 FCA dates already in the file. 2014 Q4, Q1, Q2 (Fiat S.p.A.) come from
   the Fiat releases in the Stellantis media archive. Q1 2014 came out with the business plan
   in Auburn Hills on 2014-05-06 (US afternoon, Milan reacted on 2014-05-07): noted. Q3 2018
-  is 2018-10-30 per the presentation list, while one media page shows 29 Oct (US time):
-  noted "to check".
+  is 2018-10-30: the presentation list, FCA's own announcement of 2018-10-09 ("will be
+  released on Tuesday, October 30") and its 6-K dated 2018-10-30 agree; one regional media
+  page shows 29 Oct, an archive artefact.
 - Rows carry `checked_by: claude-nhu` and the source URL in `note`, until a team member
   checks them. The empty "add every release" placeholders of these companies and the two
   yfinance rows "to confirm" (BN 2019-10-18, NESN 2021-02-18, both confirmed) are replaced.

@@ -160,7 +160,7 @@ BN,2017-04-20,Q1,company_calendar,claude-nhu,Danone Q1 2017 sales; source: https
 BN,2017-07-27,Q2,company_calendar,claude-nhu,Danone H1 2017 results; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2017/07/FCCNS156586_20170727.pdf
 BN,2017-10-17,Q3,company_calendar,claude-nhu,Danone Q3 2017 sales; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/CNS/2017/10/FCCNS158581_20171017.pdf
 BN,2018-02-16,Q4,company_calendar,claude-nhu,Danone FY 2017 results; source: https://www.globenewswire.com/news-release/2018/02/16/1357294/0/en/DANONE-Strong-results-in-2017-with-solid-progress-on-growth-and-efficiency.html
-BN,2018-04-18,Q1,manual,claude-nhu,"Danone Q1 2018 sales; date from press coverage (Bloomberg, FoodIngredientsFirst), official copy not found: to check"
+BN,2018-04-18,Q1,manual,claude-nhu,"Danone Q1 2018 sales; official copy not found, date confirmed by press reports of the release morning (The Grocer 2018-04-18 08:53, Bloomberg, FoodIngredientsFirst)"
 BN,2018-07-27,Q2,company_calendar,claude-nhu,Danone H1 2018 results; source: https://www.globenewswire.com/news-release/2018/07/27/1543172/0/en/DANONE-Strong-set-of-results-in-a-volatile-context.html
 BN,2018-10-17,Q3,company_calendar,claude-nhu,"Danone Q3 2018 sales; source: Danone release 'Paris, October 17, 2018' (MarketScreener copy)"
 BN,2019-02-19,Q4,company_calendar,claude-nhu,Danone FY 2018 results; source: https://echanges.dila.gouv.fr/OPENDATA/AMF/MKW/2019/02/FCMKW118767_20190219.pdf
@@ -859,7 +859,7 @@ STLAM,2017-10-24,Q3,company_calendar,claude-nhu,FCA Q3 2017 results; source: htt
 STLAM,2018-01-25,Q4,company_calendar,claude-nhu,FCA FY 2017 results; source: https://www.stellantis.com/en/fca-psa-archives/fca/analyst-presentations
 STLAM,2018-04-26,Q1,company_calendar,claude-nhu,FCA Q1 2018 results; source: https://www.stellantis.com/en/fca-psa-archives/fca/analyst-presentations
 STLAM,2018-07-25,Q2,company_calendar,claude-nhu,FCA Q2 2018 results; source: https://www.stellantis.com/en/fca-psa-archives/fca/analyst-presentations
-STLAM,2018-10-30,Q3,company_calendar,claude-nhu,"FCA Q3 2018 results (the media page shows 29 Oct 2018: US time, to check); source: https://www.stellantis.com/en/fca-psa-archives/fca/analyst-presentations"
+STLAM,2018-10-30,Q3,company_calendar,claude-nhu,"FCA Q3 2018 results (confirmed by FCA's announcement of 2018-10-09 and its 6-K dated 2018-10-30); source: https://www.stellantis.com/en/fca-psa-archives/fca/analyst-presentations"
 STLAM,2019-02-07,Q4,company_calendar,claude-nhu,FCA FY 2018 results; source: https://www.stellantis.com/en/fca-psa-archives/fca/analyst-presentations
 STLAM,2019-05-03,Q1,company_calendar,claude-nhu,FCA Q1 2019 results; source: https://www.stellantis.com/en/fca-psa-archives/fca/analyst-presentations
 STLAM,2019-07-31,Q2,company_calendar,claude-nhu,FCA Q2 2019 results; source: https://www.stellantis.com/en/fca-psa-archives/fca/analyst-presentations
