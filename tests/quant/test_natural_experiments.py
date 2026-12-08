@@ -38,6 +38,15 @@ def test_dates_cover_the_study_period(candidates):
     assert (candidates["date"] >= pd.Timestamp("2015-01-01")).sum() >= 15
 
 
+def test_out_of_period_rows_are_for_the_case_study_only(candidates):
+    """NE029 / NE030 (Nvidia 2026) load only on request; Q12 handles them."""
+    every = ne.load_candidates(study_period_only=False)
+    late = every[every["date"] > ne.STUDY_END]
+    assert set(late["event_id"]) == {"NE029", "NE030"}
+    assert late["notes"].str.contains("Q12").all()
+    assert set(candidates["event_id"]) == set(every["event_id"]) - set(late["event_id"])
+
+
 def test_both_kinds_of_shocks_are_present(candidates):
     assert candidates["wanted_by_company"].any()
     assert (~candidates["wanted_by_company"]).sum() >= 5  # not wanted by the company

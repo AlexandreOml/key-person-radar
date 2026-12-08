@@ -54,8 +54,17 @@ EXCLUSION_DAYS = 10
 OUTSIDE_UNIVERSE = frozenset({"MCD", "CMG", "UNH"})
 
 
-def load_candidates(path: str | Path = CANDIDATES_PATH) -> pd.DataFrame:
-    """Read and check the candidate list; `date` is the UTC day the news broke."""
+# Last day of the 2014-2025 study period. Later rows (NE029, NE030: Nvidia 2026) belong to
+# the out-of-period case study (Q12) and stay out of events, Q10 and lambda by default.
+STUDY_END = pd.Timestamp("2025-12-31")
+
+
+def load_candidates(path: str | Path = CANDIDATES_PATH, *,
+                    study_period_only: bool = True) -> pd.DataFrame:
+    """Read and check the candidate list; `date` is the UTC day the news broke.
+
+    Rows dated after ``STUDY_END`` are dropped unless `study_period_only` is False.
+    """
     df = pd.read_csv(path, dtype=str, keep_default_na=False)
     if tuple(df.columns) != COLUMNS:
         raise ValueError(f"{path}: columns must be {COLUMNS}, got {tuple(df.columns)}")
@@ -69,6 +78,8 @@ def load_candidates(path: str | Path = CANDIDATES_PATH) -> pd.DataFrame:
     df["wanted_by_company"] = flags.eq("true")
     if df["event_id"].duplicated().any():
         raise ValueError(f"{path}: duplicate event_id")
+    if study_period_only:
+        df = df[df["date"] <= STUDY_END].reset_index(drop=True)
     return df
 
 
