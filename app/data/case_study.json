@@ -334,6 +334,6 @@
     "raw": -0.39663687473776044
   },
   "expected_abs_car": null,
-  "verdict": "No model comparison yet: the end-2025 score is built on 2024-2025 data, the test split, which stays closed until the final test run (M12).",
+  "verdict": "not computed before the go for the final test run (M12): the end-2025 score is built on test-period data (2024 onwards)",
   "demo": false
 }

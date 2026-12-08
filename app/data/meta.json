@@ -1,7 +1,7 @@
 {
   "source": "pipeline results",
   "demo": false,
-  "exported_at": "2026-12-03",
+  "exported_at": "2026-12-09",
   "years": [
     2015,
     2023
@@ -9,42 +9,42 @@
   "checks": {
     "top10_control_group": 0,
     "mean_v_by_group": {
-      "control": 4.306,
-      "media": 7.012
+      "control": 4.457,
+      "media": 7.15
     },
-    "low_confidence_person_years": 391,
+    "low_confidence_person_years": 405,
     "high_v_low_pi": [
       "jack_dorsey",
       "michael_oleary"
     ]
   },
   "v_calibration": {
-    "lambda": 3.0177362869004716,
+    "lambda": 2.9491931936726976,
     "departures": 2
   },
   "hidden_from": "2024-01-01",
   "v_benchmark": {
-    "person_years": 391,
-    "spearman_v_volatility": 0.711,
-    "spearman_bench_volatility": 0.757,
-    "spearman_gap_volatility": -0.225,
-    "spearman_v_bench": 0.805,
-    "median_gap_pct": -0.04,
-    "gap_interval_excludes_zero": 86,
-    "gap_size_interval_excludes_zero": 65
+    "person_years": 405,
+    "spearman_v_volatility": 0.709,
+    "spearman_bench_volatility": 0.758,
+    "spearman_gap_volatility": -0.237,
+    "spearman_v_bench": 0.806,
+    "median_gap_pct": 0.13,
+    "gap_interval_excludes_zero": 97,
+    "gap_size_interval_excludes_zero": 72
   },
   "association": {
     "placebo": "random_dates",
     "window": "[0,2]",
-    "companies": 41,
-    "n_real": 1240,
-    "n_placebo": 978,
-    "real": 0.8434278094338225,
-    "placebo_mean": 0.7176209797969614,
-    "gap": 0.1258068296368611,
-    "gap_lo": 0.0416536080854905,
-    "gap_hi": 0.2085061408712301,
-    "p_two_sided": 0.0031457007735298,
+    "companies": 43,
+    "n_real": 1281,
+    "n_placebo": 1215,
+    "real": 0.8455904397273268,
+    "placebo_mean": 0.7276380266218051,
+    "gap": 0.1179524131055218,
+    "gap_lo": 0.0432409806351701,
+    "gap_hi": 0.200086217579104,
+    "p_two_sided": 0.0054029026500757,
     "source": "processed/validation/scar_robustness.csv"
   }
 }

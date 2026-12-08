@@ -29,10 +29,10 @@ def leaders() -> pd.DataFrame:
 
 
 def test_one_tile_per_leader_in_surname_order(leaders):
-    assert len(leaders) == leaders["person_id"].nunique() == 62
+    assert len(leaders) == leaders["person_id"].nunique() == 64  # with Armstrong, Pouyanne
     keys = leaders["person_name"].map(names.surname_key).tolist()
     assert keys == sorted(keys)
-    assert leaders["person_name"].iloc[0] == "Bernard Arnault"
+    assert leaders["person_name"].iloc[0] == "Brian Armstrong"  # Armstrong < Arnault
     assert not leaders["person_name"].str.contains(r"\(").any()  # suffixes cleaned
 
 
@@ -54,7 +54,7 @@ def test_answers_follow_the_definitions(leaders):
     assert (leaders["q_shocks"] == (leaders["n_shocks"] >= grid.MIN_SHOCKS)).all()
     median = leaders["vol_ann"].median()
     assert (leaders["q_volatile"] == (leaders["vol_ann"] > median)).all()
-    assert leaders["q_volatile"].sum() == 31  # half of 62, no tie at the median
+    assert leaders["q_volatile"].sum() == 32  # half of 64, no tie at the median
 
 
 def test_remaining_combines_answers_and_ruled_out(leaders):
@@ -106,20 +106,23 @@ def _texts(at) -> list[str]:
     return [m.value for m in at.markdown]
 
 
-def test_page_filters_with_the_question_answers():
+def test_page_filters_with_the_question_answers(leaders):
     from streamlit.testing.v1 import AppTest
 
     at = AppTest.from_file(PAGE, default_timeout=60).run()
     assert not at.exception
-    assert any("62 of 62 remain" in t for t in _texts(at))
-    assert sum(t.startswith("<div class=\"kpr-tile ") for t in _texts(at)) == 62
+    n = len(leaders)
+    both = int((leaders["q_founder"] & leaders["q_software"]).sum())
+    assert 0 < both < n
+    assert any(f"{n} of {n} remain" in t for t in _texts(at))
+    assert sum(t.startswith("<div class=\"kpr-tile ") for t in _texts(at)) == n
     at.session_state["q_founder"] = "Yes"
     at.session_state["q_software"] = "Yes"
     at.run()
-    assert any("6 of 62 remain" in t for t in _texts(at))
-    assert sum(t.startswith("<div class=\"kpr-tile dim") for t in _texts(at)) == 56
+    assert any(f"{both} of {n} remain" in t for t in _texts(at))
+    assert sum(t.startswith("<div class=\"kpr-tile dim") for t in _texts(at)) == n - both
     at.button(key="grid_reset").click().run()
-    assert any("62 of 62 remain" in t for t in _texts(at))
+    assert any(f"{n} of {n} remain" in t for t in _texts(at))
 
 
 def test_page_plays_a_game():
