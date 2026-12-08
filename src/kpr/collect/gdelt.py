@@ -78,9 +78,9 @@ mentions AS (
 SELECT
   person_id,
   day AS date,
-  COUNT(*) AS n_articles,
+  COUNT(DISTINCT url) AS n_articles,
   AVG(tone) AS tone_mean,
-  COUNTIF(tone < 0) / COUNT(tone) AS tone_neg_share,
+  SAFE_DIVIDE(COUNTIF(tone < 0), COUNT(tone)) AS tone_neg_share,
   STDDEV_SAMP(tone) AS tone_std
 FROM mentions
 GROUP BY person_id, day
@@ -136,24 +136,49 @@ def dry_run_bytes(sql: str) -> int:
     return int(job.total_bytes_processed)
 
 
+def year_query(year: int, pairs: list[tuple[str, str]]) -> str:
+    return build_query(pairs, max(f"{year}-01-01", GKG_START), f"{year + 1}-01-01")
+
+
+def year_cap(estimate: int, max_bytes: int) -> int:
+    """maximum_bytes_billed just above a year's dry-run estimate (never above `max_bytes`).
+
+    BigQuery bills whole megabytes (10 MB minimum per table), so the cap leaves 0.5 % plus
+    100 MB of room over the estimate: enough for the rounding, too little for a surprise.
+    """
+    return min(int(estimate * 1.005) + 100 * 1024**2, max_bytes)
+
+
+def dry_run_years(years: list[int], pairs: list[tuple[str, str]]) -> dict[int, int]:
+    """Exact bytes of each yearly query (dry runs are free and read nothing)."""
+    return {y: dry_run_bytes(year_query(y, pairs)) for y in years}
+
+
 def run_year(year: int, pairs: list[tuple[str, str]], max_bytes: int) -> pd.DataFrame:
+    """One real query for one year, unless the year is cached (one pass only, never rerun)."""
     path = raw_dir("gdelt") / f"{year}.parquet"
     if path.exists():
+        log.info("%d: cached, not queried again", year)
         return pd.read_parquet(path)
-    start = max(f"{year}-01-01", GKG_START)
-    sql = build_query(pairs, start, f"{year + 1}-01-01")
+    sql = year_query(year, pairs)
     estimate = dry_run_bytes(sql)
     if estimate > max_bytes:
         raise RuntimeError(f"{year}: dry run says {estimate / 1e9:.1f} GB > cap "
                            f"{max_bytes / 1e9:.1f} GB, not run")
+    cap = year_cap(estimate, max_bytes)
+    log.info("%d: dry run %.2f GB, maximum_bytes_billed %.2f GB", year, estimate / 1e9,
+             cap / 1e9)
     client, bq = _client()
-    job = client.query(sql, job_config=bq.QueryJobConfig(maximum_bytes_billed=max_bytes))
+    job = client.query(sql, job_config=bq.QueryJobConfig(maximum_bytes_billed=cap))
     df = job.result().to_dataframe()
     tmp = path.with_suffix(".tmp")
     df.to_parquet(tmp, index=False)
     os.replace(tmp, path)
     append_collection_log("gdelt", year=year, rows=len(df), bytes_estimated=estimate,
+                          bytes_cap=cap, bytes_processed=job.total_bytes_processed,
                           bytes_billed=job.total_bytes_billed, aliases=len(pairs))
+    log.info("%d: %d rows, %.2f GB processed, %.2f GB billed", year, len(df),
+             (job.total_bytes_processed or 0) / 1e9, (job.total_bytes_billed or 0) / 1e9)
     return df
 
 
@@ -308,6 +333,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="kpr.collect.gdelt")
     g = parser.add_mutually_exclusive_group(required=True)
     g.add_argument("--dry-run", metavar="YYYY-MM", help="estimate one month and extrapolate")
+    g.add_argument("--dry-run-years", action="store_true",
+                   help="exact dry run of every yearly query of the period (free), with the "
+                        "D5 rule on their sum")
     g.add_argument("--year", type=int, nargs="+", help="run the real query for these years")
     g.add_argument("--build", action="store_true", help="write gdelt_daily from raw/gdelt/")
     g.add_argument("--print-sql", metavar="YYYY-MM", help="print the query of one month")
@@ -344,6 +372,24 @@ def main(argv: list[str] | None = None) -> int:
         (raw_dir("gdelt") / f"dry_run_{month}.json").write_text(json.dumps(result, indent=2))
         append_collection_log("gdelt", **result)
         print(json.dumps(result, indent=2))
+        return 0
+
+    if args.dry_run_years:
+        years = list(range(pd.Timestamp(period_start).year, pd.Timestamp(period_end).year + 1))
+        per_year = dry_run_years(years, pairs)
+        total = sum(per_year.values())
+        quota = gp.get("free_quota_tib", 1.0) * TIB
+        result = {"bytes_per_year": per_year, "total_bytes": total, "free_quota_bytes": quota,
+                  "share_of_quota": total / quota, "aliases": len(pairs),
+                  "decision": decide(total, quota, gp["max_share_of_free_quota"]),
+                  "time": time.strftime("%Y-%m-%dT%H:%M:%S")}
+        (raw_dir("gdelt") / "dry_run_years.json").write_text(json.dumps(result, indent=2))
+        append_collection_log("gdelt", kind="dry_run_years", total_bytes=total,
+                              share_of_quota=total / quota)
+        for y, b in per_year.items():
+            print(f"{y}: {b / 1e9:8.2f} GB")
+        print(f"total: {total / 1e9:.2f} GB = {total / quota:.1%} of the free quota "
+              f"-> {result['decision']}")
         return 0
 
     if args.year:

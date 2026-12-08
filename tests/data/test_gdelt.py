@@ -43,3 +43,30 @@ def test_build_daily_fills_days_without_articles_and_hides_thin_tone():
     a = df[df.person_id == "a"].set_index("date")
     assert a["n_articles"].tolist() == [5, 0, 2]
     assert a["tone_mean"].iloc[0] == -1.0 and np.isnan(a["tone_mean"].iloc[2])
+
+
+def test_year_cap_is_just_above_the_estimate_and_never_above_the_ceiling():
+    from kpr.collect.gdelt import year_cap
+
+    est = 42_180_000_000
+    cap = year_cap(est, 200 * 10**9)
+    assert est < cap < est * 1.01  # room for BigQuery's MB rounding, nothing more
+    assert year_cap(est, 40 * 10**9) == 40 * 10**9
+
+
+def test_year_query_starts_at_the_first_gkg_day_and_divides_safely():
+    from kpr.collect.gdelt import year_query
+
+    sql = year_query(2015, [("p", "jane doe")])
+    assert "TIMESTAMP('2015-02-19')" in sql and "TIMESTAMP('2016-01-01')" in sql
+    assert "SAFE_DIVIDE" in sql and "COUNT(DISTINCT url)" in sql
+
+
+def test_a_cached_year_is_never_queried_again(tmp_path, monkeypatch):
+    import kpr.collect.gdelt as G
+
+    pd.DataFrame({"person_id": ["p"], "date": ["2019-01-01"], "n_articles": [3]}).to_parquet(
+        tmp_path / "2019.parquet")
+    monkeypatch.setattr(G, "raw_dir", lambda source: tmp_path)
+    monkeypatch.setattr(G, "dry_run_bytes", lambda sql: (_ for _ in ()).throw(AssertionError))
+    assert len(G.run_year(2019, [("p", "jane doe")], 10**9)) == 1
