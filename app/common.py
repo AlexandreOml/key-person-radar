@@ -15,6 +15,7 @@ import os
 from pathlib import Path
 
 import pandas as pd
+from names import clean_name
 
 # KPR_APP_DATA points the app to another export folder (tests, previews).
 DATA_DIR = Path(os.environ.get("KPR_APP_DATA") or Path(__file__).resolve().parent / "data")
@@ -100,6 +101,13 @@ def scores_with_names(scores: pd.DataFrame, entities: pd.DataFrame,
         key = ["person_id", "company_id", "year"]
         cols = [*APP_FILES["benchmark"], *(["vol_ann"] if "vol_ann" in benchmark else [])]
         out = out.merge(benchmark[cols], on=key, how="left")
+    return out
+
+
+def clean_entity_names(entities: pd.DataFrame) -> pd.DataFrame:
+    """Person names without Wikipedia disambiguation suffixes ("(businessman)")."""
+    out = entities.copy()
+    out["person_name"] = out["person_name"].map(clean_name)
     return out
 
 
@@ -292,6 +300,7 @@ def load_all() -> dict[str, pd.DataFrame]:
     except AppDataError as err:
         show_load_error(err)
     frames = hide_test_rows(frames, cached_meta())
+    frames["entities"] = clean_entity_names(frames["entities"])
     frames["scores_named"] = scores_with_names(
         frames["scores"], frames["entities"], frames["benchmark"])
     return frames
