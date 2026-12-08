@@ -1,0 +1,339 @@
+{
+  "version": 2,
+  "title": "Nvidia, November-December 2026",
+  "person_id": "jensen_huang",
+  "person_name": "Jensen Huang",
+  "company_id": "NVDA",
+  "reference": "^SPXEW",
+  "estimation_window": [
+    -250,
+    -30
+  ],
+  "period": [
+    "2026-11-01",
+    "2026-12-31"
+  ],
+  "prices": [
+    {
+      "date": "2026-11-02",
+      "close_adj": 201.73756408691406,
+      "ret": -0.012687649819045355
+    },
+    {
+      "date": "2026-11-03",
+      "close_adj": 206.3601837158203,
+      "ret": 0.022655441607952298
+    },
+    {
+      "date": "2026-11-04",
+      "close_adj": 199.81065368652344,
+      "ret": -0.03225292009734293
+    },
+    {
+      "date": "2026-11-05",
+      "close_adj": 181.3102264404297,
+      "ret": -0.09716066419725777
+    },
+    {
+      "date": "2026-11-06",
+      "close_adj": 186.34217834472656,
+      "ret": 0.02737512976561174
+    },
+    {
+      "date": "2026-11-09",
+      "close_adj": 178.3848876953125,
+      "ret": -0.04364114578589895
+    },
+    {
+      "date": "2026-11-10",
+      "close_adj": 168.62049865722656,
+      "ret": -0.05629288655557829
+    },
+    {
+      "date": "2026-11-11",
+      "close_adj": 173.45277404785156,
+      "ret": 0.02825474687117957
+    },
+    {
+      "date": "2026-11-12",
+      "close_adj": 165.9248046875,
+      "ret": -0.044370664727185094
+    },
+    {
+      "date": "2026-11-13",
+      "close_adj": 162.5901336669922,
+      "ret": -0.020302185200233858
+    },
+    {
+      "date": "2026-11-16",
+      "close_adj": 155.89083862304688,
+      "ret": -0.042076506825731386
+    },
+    {
+      "date": "2026-11-17",
+      "close_adj": 155.21192932128906,
+      "ret": -0.004364540913394777
+    },
+    {
+      "date": "2026-11-18",
+      "close_adj": 150.7191162109375,
+      "ret": -0.02937352194885623
+    },
+    {
+      "date": "2026-11-19",
+      "close_adj": 145.74705505371094,
+      "ret": -0.033545327466846686
+    },
+    {
+      "date": "2026-11-20",
+      "close_adj": 125.3296890258789,
+      "ret": -0.15092484218521474
+    },
+    {
+      "date": "2026-11-23",
+      "close_adj": 164.78662109375,
+      "ret": 0.2737036541184583
+    },
+    {
+      "date": "2026-11-24",
+      "close_adj": 155.13206481933594,
+      "ret": -0.060374646257029596
+    },
+    {
+      "date": "2026-11-25",
+      "close_adj": 149.06175231933594,
+      "ret": -0.03991612005626699
+    },
+    {
+      "date": "2026-11-27",
+      "close_adj": 150.24986267089844,
+      "ret": 0.007938994227869145
+    },
+    {
+      "date": "2026-11-30",
+      "close_adj": 152.30657958984375,
+      "ret": 0.01359580106621383
+    },
+    {
+      "date": "2026-12-01",
+      "close_adj": 156.4199981689453,
+      "ret": 0.026649224990342724
+    },
+    {
+      "date": "2026-12-02",
+      "close_adj": 151.72000122070312,
+      "ret": -0.030507960600990813
+    },
+    {
+      "date": "2026-12-03",
+      "close_adj": 150.57000732421875,
+      "ret": -0.007608583888229603
+    },
+    {
+      "date": "2026-12-04",
+      "close_adj": 138.80999755859375,
+      "ret": -0.08132206697932887
+    },
+    {
+      "date": "2026-12-07",
+      "close_adj": 130.8699951171875,
+      "ret": -0.05890164724191749
+    }
+  ],
+  "events": [
+    {
+      "event_id": "HC027",
+      "date_et": "2026-11-08",
+      "time_et": "12:00",
+      "timing": "non_trading_day",
+      "kind": "governance",
+      "role": "crisis",
+      "speaker_is_huang": true,
+      "event": "Huang memo admits affair; board opens an independent probe",
+      "summary": "After a first denial, Huang admits in a memo a relationship with a woman suspected of being a Chinese intelligence asset; the board opens an independent investigation (Wachtell). Date of the board statement from press reports; the exact hour is not known.",
+      "source_url": "https://investor.nvidia.com/news/press-release-details/2026/Statement-from-NVIDIA-Board-of-Directors/default.aspx",
+      "date_confidence": "approx",
+      "j0": "2026-11-09",
+      "session": "2026-11-09",
+      "ar": -0.0626854476341776,
+      "raw": -0.04364114578589895,
+      "same_day_as": []
+    },
+    {
+      "event_id": "HC028",
+      "date_et": "2026-11-11",
+      "time_et": "16:30",
+      "timing": "after_close",
+      "kind": "press_report",
+      "role": "competing_news",
+      "speaker_is_huang": false,
+      "event": "NYT reports a second relationship; board meets on his future",
+      "summary": "Not a Huang statement. NVDA falls 7-10 % after hours. Same reaction day as the resignation: the two cannot be separated.",
+      "source_url": "https://www.axios.com/2026/11/11/nvidia-jensen-huang-affair-shares",
+      "date_confidence": "verified",
+      "j0": "2026-11-12",
+      "session": "2026-11-12",
+      "ar": -0.037489249325700885,
+      "raw": -0.044370664727185094,
+      "same_day_as": [
+        "HC029"
+      ]
+    },
+    {
+      "event_id": "HC029",
+      "date_et": "2026-11-12",
+      "time_et": "08:00",
+      "timing": "pre_open",
+      "kind": "governance",
+      "role": "crisis",
+      "speaker_is_huang": true,
+      "event": "Huang resigns as CEO",
+      "summary": "Steps down after 33 years; CFO Colette Kress interim CEO, Harvey Jones first board chair (8-K).",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000082/nvidiaannouncesceotransiti.htm",
+      "date_confidence": "verified",
+      "j0": "2026-11-12",
+      "session": "2026-11-12",
+      "ar": -0.037489249325700885,
+      "raw": -0.044370664727185094,
+      "same_day_as": [
+        "HC028"
+      ]
+    },
+    {
+      "event_id": "HC030",
+      "date_et": "2026-11-17",
+      "time_et": "17:00",
+      "timing": "after_close",
+      "kind": "earnings_call",
+      "role": "control",
+      "speaker_is_huang": false,
+      "event": "Q3 FY2027 earnings call hosted without Huang",
+      "summary": "Not a Huang statement. Kress as interim CEO: revenue $115.8B (+103 %), FY2028 growth guidance raised to about 75 %. Strong company news while the key person is absent.",
+      "source_url": "https://www.fool.com/earnings/call-transcripts/2026/11/18/nvidia-nvda-q3-2027-earnings-call-transcript/",
+      "date_confidence": "verified",
+      "j0": "2026-11-18",
+      "session": "2026-11-18",
+      "ar": -0.029201156761885002,
+      "raw": -0.02937352194885623,
+      "same_day_as": []
+    },
+    {
+      "event_id": "HC031",
+      "date_et": "2026-11-23",
+      "time_et": "07:00",
+      "timing": "pre_open",
+      "kind": "governance",
+      "role": "crisis",
+      "speaker_is_huang": true,
+      "event": "Board reinstates Huang as CEO",
+      "summary": "Unanimous reinstatement; Huang 'honored to return'. NVDA about +31 %, best day since 2003. QQQ +7 % the same day, partly because NVDA is a large QQQ weight.",
+      "source_url": "https://nvidianews.nvidia.com/news/nvidia-board-reinstates-jensen-huang-as-president-ceo-and-board-director",
+      "date_confidence": "verified",
+      "j0": "2026-11-23",
+      "session": "2026-11-23",
+      "ar": 0.252515711101865,
+      "raw": 0.2737036541184583,
+      "same_day_as": []
+    },
+    {
+      "event_id": "HC032",
+      "date_et": "2026-11-24",
+      "time_et": "12:00",
+      "timing": "intraday",
+      "kind": "internal_meeting",
+      "role": "crisis",
+      "speaker_is_huang": true,
+      "event": "All-hands after the return",
+      "summary": "Says Nvidia does not need a succession plan; thanks Kress for the interim.",
+      "source_url": "https://www.cnbc.com/2026/11/24/jensen-huang-nvidia-employee-meeting.html",
+      "date_confidence": "verified",
+      "j0": "2026-11-24",
+      "session": "2026-11-24",
+      "ar": -0.06512468882058559,
+      "raw": -0.060374646257029596,
+      "same_day_as": []
+    },
+    {
+      "event_id": "HC033",
+      "date_et": "2026-12-01",
+      "time_et": "10:00",
+      "timing": "intraday",
+      "kind": "testimony",
+      "role": "crisis",
+      "speaker_is_huang": true,
+      "event": "Closed-door House interview (Foreign Affairs / China committee)",
+      "summary": "Per lawmakers, admits some chips were diverted to China while insisting on export-control compliance.",
+      "source_url": "https://www.cnbc.com/2026/12/02/jensen-huang-nvidia-chips-china-testimony.html",
+      "date_confidence": "verified",
+      "j0": "2026-12-01",
+      "session": "2026-12-01",
+      "ar": 0.023202651399218305,
+      "raw": 0.026649224990342724,
+      "same_day_as": []
+    },
+    {
+      "event_id": "HC034",
+      "date_et": "2026-12-02",
+      "time_et": "12:00",
+      "timing": "intraday",
+      "kind": "keynote",
+      "role": "crisis",
+      "speaker_is_huang": true,
+      "event": "Surprise appearance at GTC Washington D.C. 2026",
+      "summary": "Unannounced stage appearance during the hearings; NVDA -3 %.",
+      "source_url": "https://keyt.com/news/money-and-business/cnn-business-consumer/2026/12/02/jensen-huang-makes-surprise-appearance-at-nvidias-biggest-conference/",
+      "date_confidence": "verified",
+      "j0": "2026-12-02",
+      "session": "2026-12-02",
+      "ar": -0.03456839467466007,
+      "raw": -0.030507960600990813,
+      "same_day_as": []
+    },
+    {
+      "event_id": "HC035",
+      "date_et": "2026-12-03",
+      "time_et": "10:00",
+      "timing": "intraday",
+      "kind": "testimony",
+      "role": "crisis",
+      "speaker_is_huang": true,
+      "event": "Public Senate Banking Committee hearing",
+      "summary": "'Nvidia has complied with export control laws'; an heir named ten years ago 'would be precisely the wrong person today'.",
+      "source_url": "https://www.cnbc.com/2026/12/03/nvidia-ceo-jensen-huang-testimony-live-updates.html",
+      "date_confidence": "verified",
+      "j0": "2026-12-03",
+      "session": "2026-12-03",
+      "ar": -0.009813587020092232,
+      "raw": -0.007608583888229603,
+      "same_day_as": []
+    },
+    {
+      "event_id": "HC036",
+      "date_et": "2026-12-04",
+      "time_et": "09:00",
+      "timing": "pre_open",
+      "kind": "press_report",
+      "role": "competing_news",
+      "speaker_is_huang": false,
+      "event": "Report of a delayed 10-Q filing",
+      "summary": "Not a Huang statement. NVDA -7.8 %; governance concern rather than a Huang appearance.",
+      "source_url": "https://www.forbes.com/sites/maryroeloffs/2026/12/04/jensen-huang-loses-more-than-11-billion-as-nvidia-shares-fall-over-sec-reported-filing-delay/",
+      "date_confidence": "verified",
+      "j0": "2026-12-04",
+      "session": "2026-12-04",
+      "ar": -0.08088376806829693,
+      "raw": -0.08132206697932887,
+      "same_day_as": []
+    }
+  ],
+  "absence": {
+    "start": "2026-11-09",
+    "end": "2026-11-20",
+    "n_sessions": 10,
+    "car": -0.36661946222513236,
+    "raw": -0.39663687473776044
+  },
+  "expected_abs_car": null,
+  "verdict": "No model comparison yet: the end-2025 score is built on 2024-2025 data, the test split, which stays closed until the final test run (M12).",
+  "demo": false
+}

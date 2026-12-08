@@ -81,16 +81,11 @@ def test_meta_records_the_sanity_checks(exported):
     assert saved["checks"]["top10_control_group"] >= 1  # FAKE3 is a control company here
 
 
-def test_case_from_quant():
-    case = {"person": "jensen_huang", "company": "NVDA", "date": "2026-03-02",
-            "date_source": "highest attention z-score", "j0": "2026-03-02",
-            "cars": {"NVDA": {"car_0_2": -0.031}}, "news": {"earnings_dates": []},
-            "model": {"year": 2025, "sign": "negative", "expected_abs_car": 0.024},
-            "verdict": "consistent (actual is 1.3x the expected magnitude)"}
-    app_case = X.case_from_quant(case)
-    assert app_case["predicted_car"] == pytest.approx(-0.024)
-    assert app_case["actual_car"] == pytest.approx(-0.031)
-    assert "consistent" in app_case["story"] and app_case["demo"] is False
+def test_case_study_is_left_out_without_its_data(tmp_path):
+    assert X.app_case_study(tmp_path) is None
+    (tmp_path / "case_study.json").write_text("{}")
+    X.write_case_study(tmp_path, None)  # a stale case never stays next to real results
+    assert not (tmp_path / "case_study.json").exists()
 
 
 def test_fixture_export_needs_an_explicit_folder(monkeypatch):
