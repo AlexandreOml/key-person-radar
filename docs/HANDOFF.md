@@ -34,16 +34,35 @@ If by then everything is not merged and green, we keep `v0.4-fallback-sans-ton` 
 
 ## 3. What is blocked right now
 
-- **BigQuery real queries** wait for the user's approval **inside the data session** (its permission system
-  refused the first real query). Nothing has been queried yet; the quota is untouched. Only the user can
-  approve it there: no other session may run the queries in its place.
+- **BigQuery: one test year done (2022), the other ten wait for the user's go.** On 2026-12-08 at 23:44 the
+  user asked for a minimal test: `python -m kpr.collect.gdelt --year 2022` processed 23.66 GB (2.3 % of the
+  free quota), 18,674 person-days, 119 persons, cached in `raw/gdelt/2022.parquet` (never queried again).
+  Result: 120 of the 161 kept 2022 shocks have at least 3 GDELT articles that day, so a tone (today: 0).
+  Bug found: the cached file stores `date` as BigQuery's `dbdate` type and a plain `pd.read_parquet` fails in
+  a new process; data fixes it before the full run. Remaining years: about 384 GB (35 % of the quota).
 - **Memory on Martin's PC** (15 GB, under 1 GB free at times): quant's placebo / Q9 / SCAR rerun on the
   rebuilt panel was stopped. Close idle sessions and browser tabs, run one full `pytest` at a time, then tell
   quant "relance".
 - **Decisions still open for the user**: celebrity placebo group (appendix or removed), M12 GO (once, after
   the pipeline freeze), deployment on Streamlit Community Cloud.
 
-## 4. Rules (unchanged, see `CLAUDE.md` and `PARALLEL_SESSIONS.md`)
+## 4. Team split until the defense (Friday 2026-12-11)
+
+**Decision on Wednesday 2026-12-09 at 20:00, all three together:**
+- everything with tone merged and green: freeze (tag `v0.4-S4`), M12 on Thursday morning, S- / S+ in the results;
+- otherwise: back to `v0.4-fallback-sans-ton`, freeze, M12 on Thursday morning, tone as future work in the report.
+M12 runs once, only when all three agree.
+
+| Who | Tasks |
+| --- | --- |
+| **Martin** (PC and repo) | Keep the PC on until Thursday and check that the data, quant and ml sessions run; merge PRs if the planning session is stuck; Wednesday: freeze + tag, then M12 GO; deploy the app on Streamlit Community Cloud (`docs/deploy.md`) and test the link on 4G; animated README capture once the final numbers are in the app. |
+| **Nhu** (data, context, report) | Ask the supervisor for the report format and the defense time; check the 5 low-confidence mandates (Phong Le, Fernández, Blum, Auchincloss, Howle); source the Nvidia 2026 case (exact date, price drop, other news that day); report chapters Context, Data, Limitations, then final assembly and English proofreading; about 6 slides (question, Nvidia hook, data, limits); the 10 likely jury questions with answers (appendix C of the dossier). |
+| **Alexandre** (method, results, follow-up) | Follow the sessions on Wednesday and prepare the 20:00 decision; report chapters Method, Results, Validation (baselines, placebos, natural experiments); about 6 slides (method in one diagram, results vs baseline, app demo). |
+| **All three** | Thursday evening: timed rehearsal, each presents their part; everyone must be able to explain the whole project; the report is read by everyone by Thursday evening at the latest. |
+
+Merging rule for forks: rebase on the current `main` before merging (see #93 and #98).
+
+## 5. Rules (unchanged, see `CLAUDE.md` and `PARALLEL_SESSIONS.md`)
 
 - One branch and one PR per task from `origin/main`; only edit files your session owns.
 - Contracts frozen (`src/kpr/schemas.py`, `src/kpr/utils/io.py`, `src/kpr/cli.py`): contract PR only.
@@ -54,7 +73,7 @@ If by then everything is not merged and green, we keep `v0.4-fallback-sans-ton` 
 - A PR from a fork must be rebased on the current `main` first: #93 overwrote `config/earnings_manual.csv`
   with an old copy and dropped the Kering dates (restored by #98).
 
-## 5. How to resume
+## 6. How to resume
 
 ```powershell
 git clone https://github.com/MartinPosquier/key-person-radar.git
@@ -72,10 +91,9 @@ streamlit run app/Home.py
 Read in this order: `coordination/status/*.md` (each session's state), `coordination/inbox/` (open
 requests), the newest files of `decisions/`, then `docs/deploy.md`.
 
-## 6. Still to do for the defense (nobody owns these yet)
+## 7. Still to do for the defense
 
-- Final report in English (context, data, method, results, validation, limits). `docs/final/01-03`
-  (tasks D13, Q13, M14) give its base.
+- Final report in English (owners above). `docs/final/01-03` (tasks D13, Q13, M14) give its base.
 - About 12 slides: question, Nvidia hook, method in one diagram, results vs baseline, natural experiments,
   app demo, limits; plus the 10 likely jury questions (appendix C of the dossier).
 - README "Live app" link once the app is deployed, and an animated capture.
