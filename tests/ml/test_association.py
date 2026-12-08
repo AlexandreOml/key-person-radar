@@ -72,8 +72,9 @@ def test_home_sentence_reads_the_new_figures(tmp_path):
 def test_app_meta_holds_the_corrected_headline():
     a = common.load_meta()["association"]
     assert a["placebo"] == "random_dates" and a["window"] == "[0,2]"
-    assert round(a["placebo_mean"], 2) == 0.72 and round(a["gap"], 2) == 0.13
-    assert (round(a["gap_lo"], 2), round(a["gap_hi"], 2)) == (0.04, 0.21)
+    assert round(a["placebo_mean"], 2) == 0.73 and round(a["gap"], 2) == 0.12
+    assert (round(a["gap_lo"], 2), round(a["gap_hi"], 2)) == (0.04, 0.20)
+    assert a["companies"] == 43  # quant's final rerun (2026-12-09)
 
 
 def test_home_shows_the_corrected_headline():
@@ -82,7 +83,8 @@ def test_home_shows_the_corrected_headline():
     at = AppTest.from_file(str(APP_DIR / "Home.py"), default_timeout=60).run()
     assert not at.exception
     card = next(m.value for m in at.markdown if "What we found" in m.value)
-    assert "0.84 vs 0.72" in card and "0.04 to 0.21" in card and "0.74" not in card
+    assert "0.85 vs 0.73" in card and "0.04 to 0.20" in card and "p = 0.005" in card
+    assert "0.74" not in card and "celebrit" not in card.lower()  # no longer separates
 
 
 def test_fixture_runs_never_need_kpr_data_dir(monkeypatch, tmp_path):
