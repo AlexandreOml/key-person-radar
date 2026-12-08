@@ -11,6 +11,7 @@ from __future__ import annotations
 import html
 
 import pandas as pd
+from names import sort_by_surname
 
 COLORS = {
     "bg": "#0B0F14", "surface": "#121821", "surface2": "#1B232E", "border": "#232D3B",
@@ -155,7 +156,8 @@ def avatar(name: str, size: int = 72, centered: bool = True) -> str:
 
 
 def carousel_people(scores_named: pd.DataFrame) -> pd.DataFrame:
-    """One row per (person, company), latest year with data, in alphabetical order of name.
+    """One row per (person, company), latest year with data, in alphabetical order of surname
+    (same order as the leader grid).
 
     Never sorted by V: the carousel is not a ranking.
     """
@@ -163,8 +165,7 @@ def carousel_people(scores_named: pd.DataFrame) -> pd.DataFrame:
     if rows.empty:
         return rows
     latest = rows.loc[rows.groupby(["person_id", "company_id"])["year"].idxmax()]
-    return latest.sort_values(["person_name", "company_name"], key=lambda s: s.str.lower()
-                              ).reset_index(drop=True)
+    return sort_by_surname(latest, then=("company_name",)).reset_index(drop=True)
 
 
 def carousel_window(n: int, index: int) -> tuple[int, int, int]:

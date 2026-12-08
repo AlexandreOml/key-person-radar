@@ -1,7 +1,7 @@
 """Home page (Figma mockup): hook, person carousel, key figures, what we found, V vs volatility.
 
 V is a stock-level estimate and persons are not ranked: the carousel is in alphabetical order
-(user choice of 2026-12-02, decisions/ml/2026-12-02-v-and-volatility-benchmark.md).
+of surname (user choice of 2026-12-02, decisions/ml/2026-12-02-v-and-volatility-benchmark.md).
 
 Run: streamlit run app/Home.py
 """
@@ -36,7 +36,7 @@ page_header(
     f"{y0}–{y1}, and measure how their stock reacts when public attention on them spikes.",
 )
 
-# ---- carousel (alphabetical, never sorted by V) ----------------------------------------------
+# ---- carousel (by surname, never sorted by V) ------------------------------------------------
 people = carousel_people(scores)
 if len(people):
     i = st.session_state.get("carousel_i", 0) % len(people)
@@ -54,7 +54,7 @@ if len(people):
         st.session_state["person_id"] = front.person_id
         st.switch_page("pages/3_Person.py")
     html_block(dots_html(len(people), i))
-    st.caption("Carousel order is alphabetical by default, not a ranking.")
+    st.caption("Carousel order is alphabetical by surname, not a ranking.")
 
 # ---- key figures -----------------------------------------------------------------------------
 kept = int((~data["events"]["excluded"].astype(bool)).sum())
