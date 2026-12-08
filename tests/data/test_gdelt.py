@@ -88,14 +88,21 @@ def test_raw_year_with_bigquery_dbdate_reads_back_in_a_fresh_process(tmp_path):
     df.to_parquet(legacy, index=False)
     fixed = tmp_path / "2022.parquet"
     write_raw_year(df, fixed)
+    # The child ends with os._exit(0) after a marker: on Linux, pyarrow's threads can abort
+    # the teardown of a short-lived interpreter ("terminate called without an active
+    # exception", exit code -6) even though every check passed.
     code = (
-        "import sys, pandas as pd\n"
+        "import os, sys\n"
+        "import pyarrow as pa\n"
+        "pa.set_cpu_count(1); pa.set_io_thread_count(1)\n"
+        "import pandas as pd\n"
         "from kpr.collect.gdelt import read_raw_year\n"
         "a = read_raw_year(sys.argv[1]); b = pd.read_parquet(sys.argv[2])\n"
         "assert str(a['date'].dtype).startswith('datetime64'), a.dtypes\n"
         "assert str(b['date'].dtype).startswith('datetime64'), b.dtypes\n"
         "assert 'db_dtypes' not in sys.modules\n"
+        "print('DBDATE-READ-OK'); sys.stdout.flush(); os._exit(0)\n"
     )
     out = subprocess.run([sys.executable, "-c", code, str(legacy), str(fixed)],
                          capture_output=True, text=True)
-    assert out.returncode == 0, out.stderr
+    assert out.returncode == 0 and "DBDATE-READ-OK" in out.stdout, out.stderr
