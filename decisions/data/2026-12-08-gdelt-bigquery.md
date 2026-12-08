@@ -35,6 +35,6 @@ relayed by the planning session), one pass only this month
   but nobody asked and their aliases would have to be written by hand).
 - DR1 (GDELT DOC API) stopped: no DR1 process and no scheduled retry on this machine, and its
   cache has not changed since 2026-11-29 00:49.
-- Bytes processed and billed per year: to be filled in when the pass runs (also logged in
-  raw/gdelt/_collection_log.jsonl).
+- Outcome: the full pass was not run. Only 2022 was queried, as a feasibility test, and the
+  user then kept the remaining credits (decisions/data/2026-12-08-gdelt-2022-feasibility.md).
 Why: dossier §5.3 (the five economy rules), §6.4, task D5.

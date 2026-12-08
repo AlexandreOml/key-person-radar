@@ -1,10 +1,11 @@
 # Status: data
-Updated: 2026-12-08 21:40
-Current: nothing running. GDELT BigQuery pass NOT run: the user declined it on 2026-12-08
-  (asked in the data session). Code ready in main (#99): exact per-year dry run 407.40 GB
-  (37.1 % of the free quota), per-year byte caps, cached years never requeried. raw/gdelt is
-  empty, the December quota is untouched. To run it later (user's go only):
-  python -m kpr.collect.gdelt --year 2015 ... 2025, then --build, clean, panel.
+Updated: 2026-12-08 23:59
+Current: nothing running. The study stays on the version without tone (v0.4-fallback-sans-ton).
+  GDELT BigQuery: only 2022 was queried, as a feasibility test (23.66 GB, 2.3 % of the free
+  quota; raw/gdelt/2022.parquet, used by no table). User decision: no other year, credits
+  kept; gdelt_daily and the panel are not rebuilt. In 2022 GDELT would give a tone to 120 of
+  161 kept shocks and tone_rel to 54.8 % of person-sessions (from April). Code ready (#99,
+  #105) for a later pass. Details: decisions/data/2026-12-08-gdelt-2022-feasibility.md.
   DR1 (GDELT DOC API) stopped: no process, no scheduled retry.
 EARNINGS CSV (merged #93, #96, #98): Kering restored (49 dates), OR, RNO, SU, UBI, ULVR
   (AlexandreOml), BN, NESN, FCA (#96). The earnings table and the panel are NOT rebuilt with
@@ -33,7 +34,7 @@ Other tables (interim/): prices 170,550; market 6,029; vix 3,018; wiki_views 717
 Done: D1-D12, D14 merged; case files (#94); restore Kering (#98); BigQuery code (#99); DR1 config (#55) and network-error fix (#75); DR2 (#59);
   DR3 (#56, #58, #62, #63); views-filter exemption (#74); panel rebuild (#83); Kering
   earnings (#86); status (#88).
-Blocked: tone (GDELT) declined for now by the user; panel stays without tone_rel.
+Blocked: none. Tone (GDELT) kept as future work by the user's decision.
 Needs from others: planning: go or no-go for the earnings + panel rebuild with the new EU dates. quant: rewrite events on the rebuilt panel; choose the case's market index.
-Next: earnings + panel rebuild if asked; GDELT pass only with the user's go. Headlines for
+Next: earnings + panel rebuild if asked; GDELT only after the defense, with the user's go. Headlines for
   the new events (DR2 rerun) once quant rewrites events. D13 (docs/final/01) in week 4.
