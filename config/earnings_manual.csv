@@ -317,18 +317,55 @@ DBK,2025-01-30,Q4,yfinance,,"pre-filled from yfinance, to confirm"
 DBK,2025-04-29,Q1,yfinance,,"pre-filled from yfinance, to confirm"
 DBK,2025-07-24,Q2,yfinance,,"pre-filled from yfinance, to confirm"
 DBK,2025-10-29,Q3,yfinance,,"pre-filled from yfinance, to confirm"
-KER,,,manual,,2014: add every release of this year
-KER,,,manual,,2015: add every release of this year
-KER,,,manual,,2016: add every release of this year
-KER,,,manual,,2017: add every release of this year
-KER,,,manual,,2018: add every release of this year
-KER,,,manual,,2019: add every release of this year
-KER,,,manual,,2020: add every release of this year
-KER,,,manual,,2021: add every release of this year
-KER,,,manual,,2022: add every release of this year
-KER,,,manual,,2023: add every release of this year
-KER,,,manual,,2024: add every release of this year
-KER,,,manual,,2025: add every release of this year
+KER,2014-02-21,Q4,company_calendar,claude-data,Kering FY 2013 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/CNS/2014/02/FCCNS123535_20140221.pdf
+KER,2014-04-24,Q1,company_calendar,claude-data,Kering Q1 2014 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/CNS/2014/04/FCCNS125066_20140424.pdf
+KER,2014-07-30,Q2,company_calendar,claude-data,Kering H1 2014 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/CNS/2014/07/FCCNS127720_20140730.pdf
+KER,2014-10-23,Q3,company_calendar,claude-data,Kering Q3 2014 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/CNS/2014/10/FCCNS129757_20141023.pdf
+KER,2015-02-17,Q4,company_calendar,claude-data,Kering FY 2014 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2015/02/FCBWR083316_20150217.pdf
+KER,2015-04-21,Q1,company_calendar,claude-data,Kering Q1 2015 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2015/04/FCBWR084750_20150421.pdf
+KER,2015-07-27,Q2,company_calendar,claude-data,Kering H1 2015 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2015/07/FCBWR086906_20150727.pdf
+KER,2015-10-22,Q3,company_calendar,claude-data,Kering Q3 2015 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2015/10/FCBWR088693_20151022.pdf
+KER,2016-02-19,Q4,company_calendar,claude-data,Kering FY 2015 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2016/02/FCBWR091026_20160219.pdf
+KER,2016-04-21,Q1,company_calendar,claude-data,Kering Q1 2016 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2016/04/FCBWR092359_20160421.pdf
+KER,2016-07-28,Q2,company_calendar,claude-data,Kering H1 2016 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2016/07/FCBWR094658_20160728.pdf
+KER,2016-10-25,Q3,company_calendar,claude-data,Kering Q3 2016 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2016/10/FCBWR096419_20161025.pdf
+KER,2017-02-10,Q4,company_calendar,claude-data,Kering FY 2016 results; source: https://web.archive.org/web/20170617133708id_/http://www.kering.com/sites/default/files/kering_press_release_-_2016_full_year_results_-_10.02.2017.pdf
+KER,2017-04-25,Q1,company_calendar,claude-data,Kering Q1 2017 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2017/04/FCBWR100377_20170425.pdf
+KER,2017-07-27,Q2,company_calendar,claude-data,Kering H1 2017 results; source: https://web.archive.org/web/20180122202604id_/http://www.kering.com/sites/default/files/kering_press_release_-_2017_half-year_results_-_27.07.2017.pdf
+KER,2017-10-24,Q3,company_calendar,claude-data,Kering Q3 2017 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2017/10/FCBWR104910_20171024.pdf
+KER,2018-02-13,Q4,company_calendar,claude-data,Kering FY 2017 results; source: https://web.archive.org/web/20180923200348id_/http://www.kering.com/sites/default/files/press_release_-_2017_annual_results_-_02_13_2018.pdf
+KER,2018-04-24,Q1,company_calendar,claude-data,Kering Q1 2018 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2018/04/FCBWR109044_20180424.pdf
+KER,2018-07-26,Q2,company_calendar,claude-data,Kering H1 2018 results (results presentation); source: https://web.archive.org/web/20180826225620id_/http://www.kering.com/sites/default/files/20180726_h118results_vdef.pdf
+KER,2018-10-23,Q3,company_calendar,claude-data,Kering Q3 2018 revenue; source: https://web.archive.org/web/20181105101244id_/http://www.kering.com/sites/default/files/press_release/communique_-_chiffre_daffaires_du_troisieme_trimestre_2018_-_23_10_2018.pdf
+KER,2019-02-12,Q4,company_calendar,claude-data,Kering FY 2018 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2019/02/FCBWR115567_20190212.pdf
+KER,2019-04-17,Q1,company_calendar,claude-data,Kering Q1 2019 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2019/04/FCBWR117121_20190417.pdf
+KER,2019-07-25,Q2,company_calendar,claude-data,Kering H1 2019 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2019/07/FCBWR119577_20190725.pdf
+KER,2019-10-24,Q3,company_calendar,claude-data,Kering Q3 2019 revenue (filed with the AMF on 2019-10-25); source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2019/10/FCBWR121460_20191024.pdf
+KER,2020-02-12,Q4,company_calendar,claude-data,Kering FY 2019 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2020/02/FCBWR123516_20200212.pdf
+KER,2020-04-21,Q1,company_calendar,claude-data,Kering Q1 2020 revenue; source: https://web.archive.org/web/20200520182322/https://www.kering.com/fr/news/kering-demontre-sa-solidite-dans-un-trimestre-tres-affecte-par-lepidemie-de-covid-19
+KER,2020-07-28,Q2,company_calendar,claude-data,Kering H1 2020 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2020/07/FCBWR127457_20200728.pdf
+KER,2020-10-22,Q3,company_calendar,claude-data,Kering Q3 2020 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/BWR/2020/10/FCBWR129300_20201022.pdf
+KER,2021-02-17,Q4,company_calendar,claude-data,Kering FY 2020 results (AMF record); source: https://www.info-financiere.fr/api/explore/v2.1/catalog/datasets/flux-amf-new-prod/records?where=uin_idt_uin%3D%22116927_20210217%22
+KER,2021-04-20,Q1,company_calendar,claude-data,Kering Q1 2021 revenue (AMF record); source: https://www.info-financiere.fr/api/explore/v2.1/catalog/datasets/flux-amf-new-prod/records?where=uin_idt_uin%3D%22119525_20210420%22
+KER,2021-07-27,Q2,company_calendar,claude-data,Kering H1 2021 results (AMF record); source: https://www.info-financiere.fr/api/explore/v2.1/catalog/datasets/flux-amf-new-prod/records?where=uin_idt_uin%3D%22118396_20210727%22
+KER,2021-10-19,Q3,company_calendar,claude-data,Kering Q3 2021 revenue (AMF record); source: https://www.info-financiere.fr/api/explore/v2.1/catalog/datasets/flux-amf-new-prod/records?where=uin_idt_uin%3D%22113143_20211019%22
+KER,2022-02-17,Q4,company_calendar,claude-data,Kering FY 2021 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2022/02/FCMKW135387_20220217.pdf
+KER,2022-04-21,Q1,company_calendar,claude-data,Kering Q1 2022 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2022/04/FCMKW138204_20220421.pdf
+KER,2022-07-27,Q2,company_calendar,claude-data,Kering H1 2022 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2022/07/FCMKW136712_20220727.pdf
+KER,2022-10-20,Q3,company_calendar,claude-data,Kering Q3 2022 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2022/10/FCMKW132061_20221020.pdf
+KER,2023-02-15,Q4,company_calendar,claude-data,Kering FY 2022 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2023/02/FCMKW132751_20230215.pdf
+KER,2023-04-25,Q1,company_calendar,claude-data,Kering Q1 2023 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2023/04/FCMKW136047_20230425.pdf
+KER,2023-07-27,Q2,company_calendar,claude-data,Kering H1 2023 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2023/07/FCMKW131922_20230727.pdf
+KER,2023-10-24,Q3,company_calendar,claude-data,Kering Q3 2023 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2023/10/FCMKW135679_20231024.pdf
+KER,2024-02-08,Q4,company_calendar,claude-data,Kering FY 2023 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2024/02/FCMKW132660_20240208.pdf
+KER,2024-03-19,Q1,company_calendar,claude-data,Kering preliminary Q1 2024 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2024/03/FCMKW130088_20240319.pdf
+KER,2024-04-23,Q1,company_calendar,claude-data,Kering Q1 2024 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2024/04/FCMKW136369_20240423.pdf
+KER,2024-07-24,Q2,company_calendar,claude-data,Kering H1 2024 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2024/07/FCMKW133116_20240724.pdf
+KER,2024-10-23,Q3,company_calendar,claude-data,Kering Q3 2024 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2024/10/FCMKW139136_20241023.pdf
+KER,2025-02-11,Q4,company_calendar,claude-data,Kering FY 2024 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2025/02/FCMKW137788_20250211.pdf
+KER,2025-04-23,Q1,company_calendar,claude-data,Kering Q1 2025 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2025/04/FCMKW131885_20250423.pdf
+KER,2025-07-29,Q2,company_calendar,claude-data,Kering H1 2025 results; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2025/07/FCMKW130294_20250729.pdf
+KER,2025-10-22,Q3,company_calendar,claude-data,Kering Q3 2025 revenue; source: https://fr.ftp.opendatasoft.com/datadila/INFOFI/MKW/2025/10/FCMKW134506_20251022.pdf
 MC,2014-04-09,Q1,company_calendar,claude-data,Q1; source: https://www.lvmh.com/en/financial-calendar/2014-q1-revenue
 MC,2014-07-24,Q2,company_calendar,claude-data,Q2; source: https://www.lvmh.com/en/financial-calendar/2014-first-half-results
 MC,2014-10-14,Q3,company_calendar,claude-data,Q3; source: https://www.lvmh.com/en/financial-calendar/2014-q3-revenue
