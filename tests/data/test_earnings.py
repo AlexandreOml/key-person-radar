@@ -54,3 +54,14 @@ def test_incomplete_years_skips_the_first_partial_year():
 def test_calendar_quarter_handles_late_annual_results():
     d = pd.Series(pd.to_datetime(["2020-03-15", "2020-01-10", "2020-05-15", "2020-10-12"]))
     assert calendar_quarter(d).tolist() == ["Q4", "Q4", "Q1", "Q3"]
+
+
+def test_manual_csv_keeps_dated_kering_releases_every_year():
+    # Guard against merges that put the 12 empty KER rows back (PR #93 dropped the 49 dates
+    # of #86; decisions/data/2026-12-08-kering-earnings.md).
+    from kpr.collect.earnings import read_manual
+
+    ker = read_manual().query("company_id == 'KER'")
+    assert (ker["date"] != "").all(), "undated Kering placeholder rows are back"
+    years = ker["date"].str[:4].astype(int).value_counts()
+    assert sorted(years.index) == list(range(2014, 2026)) and (years >= 4).all()
