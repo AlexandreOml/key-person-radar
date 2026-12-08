@@ -155,8 +155,13 @@ def build_table(pages: pd.DataFrame, views: dict[tuple[str, str], pd.Series],
             local = pd.concat(parts, axis=1).sum(axis=1, min_count=1)
         else:
             local = pd.Series(0.0, index=days)
+        # A day has data only if a page that exists returned views for it. The 0.0 placeholders
+        # above (no page in that language) are not data: a page created late (Brian Niccol,
+        # 2024-08-13) must read missing before its creation, not zero (dossier §6.4).
+        en_has = en.notna() if "en" in langs else pd.Series(False, index=days)
+        local_has = local.notna() if local_langs else pd.Series(False, index=days)
         total = en.fillna(0.0) + local.fillna(0.0)
-        total[en.isna() & local.isna()] = float("nan")
+        total[~en_has & ~local_has] = float("nan")
         frames.append(pd.DataFrame({"page_id": page_id, "date": days, "views_en": en.values,
                                     "views_local": local.values, "views_total": total.values}))
     return pd.concat(frames, ignore_index=True)
