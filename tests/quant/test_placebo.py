@@ -121,8 +121,28 @@ def test_unrelated_people_stay_out_of_the_test_period(fx):
     every = P.E.detect_shocks(celeb, params)
     assert (every.date_utc.dt.year == 2021).any()
     out = P.unrelated_people(celeb, ["FAKE2"], np.random.default_rng(0), params)
-    assert len(out) and (out.date_utc <= pd.Timestamp("2020-12-31")).all()
-    assert len(out) == int((every.date_utc <= pd.Timestamp("2020-12-31")).sum())
+    cutoff = pd.Timestamp("2021-01-01") - pd.offsets.BDay(params["splits"]["gap_sessions"])
+    assert len(out) and (out.date_utc < cutoff).all()
+    assert len(out) == int(P.open_period(every.date_utc, params).sum())
+
+
+def test_open_period_closes_the_test_split_and_its_gap():
+    params = P.E.load_params()  # test starts 2024-01-01, gap 10 business days
+    days = pd.Series(pd.to_datetime(["2014-12-31", "2015-01-02", "2023-12-15", "2023-12-18",
+                                     "2023-12-29", "2024-03-01"]))
+    assert list(P.open_period(days, params)) == [False, True, True, False, False, False]
+
+
+def test_random_dates_stay_out_of_the_test_period(fx):
+    """Move the test split onto 2021: no fake shock may fall there or in the gap before."""
+    params = P.E.load_params({"splits": {"validation": ["2020-07-01", "2020-12-31"],
+                                         "test": ["2021-01-01", "2021-12-31"]}})
+    base = P.ES.select(fx["events"])
+    rd = P.random_dates(base, fx["panel"], np.random.default_rng(0), all_shocks=fx["events"],
+                        params=params)
+    assert len(rd) and P.open_period(rd.date_utc, params).all()
+    calm = P.calm_days(fx["panel"], fx["events"])
+    assert (calm.date.dt.year == 2021).any()  # the cut, not the panel, removes 2021
 
 
 def test_main_writes_only_with_out_dir(monkeypatch, tmp_path, capsys):

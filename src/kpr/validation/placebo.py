@@ -98,11 +98,31 @@ def calm_days(panel: pd.DataFrame, shocks: pd.DataFrame) -> pd.DataFrame:
     return calm[~near]
 
 
+def open_period(dates: pd.Series, params: Mapping) -> pd.Series:
+    """True for days a placebo may use: train and validation, minus the boundary gap.
+
+    A placebo day must not reach the test period (§9.5): it falls between the start of the
+    training split and `gap_sessions` business days before the test starts, the boundary
+    rule of the real events (``kpr.build.splits.boundary_gap``). So even CAR[0, 5] reads no
+    2024-2025 return.
+    """
+    sp = params["splits"]
+    d = pd.to_datetime(dates)
+    cutoff = pd.Timestamp(sp["test"][0]) - pd.offsets.BDay(sp["gap_sessions"])
+    return (d >= pd.Timestamp(sp["train"][0])) & (d < cutoff)
+
+
 def random_dates(events: pd.DataFrame, panel: pd.DataFrame, rng: np.random.Generator,
-                 all_shocks: pd.DataFrame | None = None) -> pd.DataFrame:
-    """Fake shocks: for each person, as many calm days as real kept events (same signs)."""
+                 all_shocks: pd.DataFrame | None = None,
+                 params: Mapping | None = None) -> pd.DataFrame:
+    """Fake shocks: for each person, as many calm days as real kept events (same signs).
+
+    Calm days are drawn in the open period only (``open_period``), never in the test split.
+    """
+    params = params or E.load_params()
     shocks = events if all_shocks is None else all_shocks
     calm = calm_days(panel, shocks)
+    calm = calm[open_period(calm["date"], params).to_numpy()]
     rows = []
     for pid, real in events.groupby("person_id"):
         pool = calm[calm["person_id"] == pid]
@@ -142,14 +162,11 @@ def unrelated_people(unrelated_panel: pd.DataFrame, companies: list[str],
                      rng: np.random.Generator, params: Mapping) -> pd.DataFrame:
     """Shocks of unrelated persons (§7.2 rule on their panel) put on random companies.
 
-    Only shocks dated in the train and validation periods are kept, like the other placebos:
-    the test split stays closed (§9.5).
+    Only shocks of the open period (``open_period``) are kept, like the other placebos: the
+    test split stays closed (§9.5).
     """
     shocks = E.detect_shocks(unrelated_panel, params)
-    sp = params["splits"]
-    open_period = shocks["date_utc"].between(pd.Timestamp(sp["train"][0]),
-                                             pd.Timestamp(sp["validation"][1]))
-    shocks = shocks[open_period].reset_index(drop=True)
+    shocks = shocks[open_period(shocks["date_utc"], params).to_numpy()].reset_index(drop=True)
     shocks["sign"] = E.sign_of(shocks["tone_rel"], params["tone_sign_threshold"]).to_numpy()
     shocks["company_id"] = [companies[i] for i in rng.integers(len(companies), size=len(shocks))]
     shocks["event_id"] = (shocks["person_id"] + "-" + shocks["date_utc"].dt.strftime("%Y%m%d")
@@ -170,7 +187,8 @@ def run_placebos(events: pd.DataFrame, panel: pd.DataFrame, prices: pd.DataFrame
     companies = sorted(prices["company_id"].unique())
 
     out = [
-        _with_cars("random_dates", random_dates(base, panel, rng, all_shocks=events),
+        _with_cars("random_dates",
+                   random_dates(base, panel, rng, all_shocks=events, params=params),
                    markets, prices, market, params),
         _with_cars("wrong_company", wrong_company(base, companies, sectors, rng),
                    markets, prices, market, params),
