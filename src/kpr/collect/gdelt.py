@@ -154,12 +154,32 @@ def dry_run_years(years: list[int], pairs: list[tuple[str, str]]) -> dict[int, i
     return {y: dry_run_bytes(year_query(y, pairs)) for y in years}
 
 
+def plain_dates(df: pd.DataFrame) -> pd.DataFrame:
+    """`date` as datetime64. BigQuery returns the db_dtypes extension type `dbdate`, which
+    pandas stores in the parquet metadata: a later reader without db_dtypes imported fails
+    ("data type 'dbdate' not understood")."""
+    return df.assign(date=pd.to_datetime(df["date"].astype(str)))
+
+
+def read_raw_year(path) -> pd.DataFrame:
+    """A cached yearly file, readable whether or not its metadata names `dbdate`."""
+    import pyarrow.parquet as pq
+
+    return plain_dates(pq.read_table(path).to_pandas(ignore_metadata=True))
+
+
+def write_raw_year(df: pd.DataFrame, path) -> None:
+    tmp = path.with_suffix(".tmp")
+    plain_dates(df).to_parquet(tmp, index=False)
+    os.replace(tmp, path)
+
+
 def run_year(year: int, pairs: list[tuple[str, str]], max_bytes: int) -> pd.DataFrame:
     """One real query for one year, unless the year is cached (one pass only, never rerun)."""
     path = raw_dir("gdelt") / f"{year}.parquet"
     if path.exists():
         log.info("%d: cached, not queried again", year)
-        return pd.read_parquet(path)
+        return read_raw_year(path)
     sql = year_query(year, pairs)
     estimate = dry_run_bytes(sql)
     if estimate > max_bytes:
@@ -170,10 +190,8 @@ def run_year(year: int, pairs: list[tuple[str, str]], max_bytes: int) -> pd.Data
              cap / 1e9)
     client, bq = _client()
     job = client.query(sql, job_config=bq.QueryJobConfig(maximum_bytes_billed=cap))
-    df = job.result().to_dataframe()
-    tmp = path.with_suffix(".tmp")
-    df.to_parquet(tmp, index=False)
-    os.replace(tmp, path)
+    df = plain_dates(job.result().to_dataframe())
+    write_raw_year(df, path)
     append_collection_log("gdelt", year=year, rows=len(df), bytes_estimated=estimate,
                           bytes_cap=cap, bytes_processed=job.total_bytes_processed,
                           bytes_billed=job.total_bytes_billed, aliases=len(pairs))
@@ -423,7 +441,7 @@ def main(argv: list[str] | None = None) -> int:
     person_ids = sorted({p["person_id"] for p in persons})
     files = sorted(raw_dir("gdelt").glob("[0-9][0-9][0-9][0-9].parquet"))
     if files:  # BigQuery route (task D5), if it was ever run
-        raw = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
+        raw = pd.concat([read_raw_year(f) for f in files], ignore_index=True)
         source = f"BigQuery GKG ({len(files)} yearly files)"
     else:  # FNSPID route chosen by the user on 2026-11-28, completed by the DOC API
         doc_start = params.get("news", {}).get("doc_api_start", "2024-01-01")
