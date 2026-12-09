@@ -1,9 +1,11 @@
-"""Methodology: plain explanation, sources, limits, disclaimer (dossier §12.2, §12.4)."""
+"""Methodology: plain explanation, placebo tests, limits, sources and the final documentation
+(docs/final/01-03 with their numbers, task M14; dossier §12.2, §12.4)."""
 
 from __future__ import annotations
 
 import streamlit as st
 from common import cached_meta, page_header, v_reading
+from final_docs import FILES, load_doc, load_numbers, placebo_reading, placebo_rows
 from ui import card, esc, html_block
 
 st.set_page_config(page_title="Methodology · Key-Person Risk Radar", layout="wide")
@@ -34,8 +36,8 @@ limits = [
     + (f" (Spearman {rho:.2f})" if rho is not None else "")
     + (f" and its scale rests on {calib['departures']} abrupt departures."
        if calib.get("departures") is not None else "."),
-    "No tone source for most shocks yet, so the reaction to bad and good news (S⁻ / S⁺) "
-    "cannot be separated.",
+    "No tone source: the reaction to bad and good news (S⁻ / S⁺) is not estimable in this "
+    "version. Measuring tone is future work.",
     "Chronological split: models learn on 2015–2021, are chosen on 2022–2023, and the test "
     "years 2024–2025 stay closed.",
     "Every V is an estimate with a wide interval (5th–95th bootstrap percentiles); scores "
@@ -52,16 +54,33 @@ st.markdown(
 1. An **abnormal return** is what a stock did beyond what the market as a whole did that
    day: if the market rose 1% and the stock fell 2%, the abnormal return is about -3%.
 2. We detect days when the public suddenly pays attention to a person (Wikipedia views and
-   press coverage far above their usual level), and measure the tone of that coverage.
+   press coverage far above their usual level). The tone of that coverage is not measured
+   yet: that is future work.
 3. We **remove earnings days**, because results move the stock for reasons that have
    nothing to do with the person.
-4. A model learns how the stock's abnormal return over three trading days responds to
-   these shocks, depending on their tone and context.
+4. A model learns how large the stock's abnormal return over three trading days is after
+   these shocks, depending on their context.
 5. From that model we derive S⁻ and S⁺ (reaction to a standard bad or good piece of news,
    on a fixed 0–10 scale, once tone data exists) and V, a stock-level estimate of the move
    on an extreme attention shock, shown next to what volatility alone would give.
 """
 )
+
+st.subheader("What the headline rests on: placebo tests")
+ml_numbers = load_numbers("ml")
+rows = placebo_rows(ml_numbers)
+if rows:
+    st.markdown(
+        "The headline compares, per company, the mean absolute standardised abnormal return "
+        "over J0 to J+2 after real attention shocks with the same measure on placebo days. "
+        "Three placebos, all on training and validation years only: random dates for the same "
+        "company, the real shock dates applied to a **wrong company**, and attention spikes of "
+        "**celebrities** unrelated to the company. Every figure is read from the quant "
+        "session's final table, not typed.")
+    st.dataframe(rows, hide_index=True, width="stretch")
+    st.caption(placebo_reading(rows))
+else:
+    st.info("Placebo results: to be completed.")
 
 st.subheader("How to read V")
 st.markdown(v_reading(meta))
@@ -91,6 +110,19 @@ digraph {
 }
 """
 )
+
+st.subheader("Full documentation")
+st.caption("How we sorted, split and interpreted the data. Every figure is filled from the "
+           "pipeline's own numbers; anything not written yet says \"to be completed\".")
+for tab, (name, area, _label) in zip(st.tabs([f[2] for f in FILES]), FILES, strict=True):
+    with tab:
+        text, missing = load_doc(name, area)
+        if text is None:
+            st.info("This part is to be completed.")
+            continue
+        if missing:
+            st.caption(f"{missing} figures of this part are still to be completed.")
+        st.markdown(text)
 
 st.subheader("Sources")
 st.markdown(
