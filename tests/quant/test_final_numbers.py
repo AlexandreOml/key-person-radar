@@ -115,12 +115,111 @@ def test_m12_run_date(tmp_path):
     assert F.m12_run_date(tmp_path) == "2026-12-20"
 
 
+def _scar_summary():
+    rows = []
+    for placebo in F.PLACEBO_KEYS:
+        for window in F.WINDOW_KEYS:
+            rows.append({"placebo": placebo, "window": window, "real_mean": 0.85,
+                         "placebo_mean": 0.73, "gap": 0.12, "gap_lo": 0.04, "gap_hi": 0.2,
+                         "p_wilcoxon": 0.005, "n_companies": 43, "n_real": 1281})
+    return pd.DataFrame(rows)
+
+
+def _q9():
+    variants = ("reference",) + F.Q9_VARIANTS
+    return pd.DataFrame({"variant": variants, "persons": 61,
+                         "spearman": np.linspace(1.0, 0.5, len(variants))})
+
+
+def _h5():
+    return pd.DataFrame(
+        {"year": [2023, 2023], "jensen_huang": [8.5, np.nan],
+         "jensen_huang_lo": [6.2, np.nan], "jensen_huang_hi": [12.3, np.nan],
+         "patrick_pouyanne": [5.9, np.nan], "patrick_pouyanne_lo": [4.4, np.nan],
+         "patrick_pouyanne_hi": [7.3, np.nan],
+         "verdict": ["intervals overlap: no conclusion", "not estimable"]},
+        index=["v_pct", "s_minus"])
+
+
+def _case():
+    cars = {"NVDA": {"index_id": "^SPXEW", "car_0_2": -0.094, "car_0_5": -0.135,
+                     "raw_0_2": -0.107}}
+    runs = [{"date": d, "j0": d, "cars": cars, "benchmarks": {"^GSPC": {"car_0_2": -0.056}}}
+            for d in F.CASE_RUNS]
+    windows = {"absence": {"^SPXEW": {"start": "2026-11-09", "end": "2026-11-20",
+                                      "car": -0.367, "raw": -0.397}},
+               "control": {"^SPXEW": {"ar": [0.007, -0.029], "car": -0.022}},
+               "control_day": "2026-11-17"}
+    return {"company": "NVDA", "cars": cars, "runs": runs, "windows": windows,
+            "verdict": "not computed before the go for the final test run (M12)"}
+
+
+def _validation():
+    return {"scar": _scar_summary(), "q9_car": _q9(), "q9_scar": _q9(),
+            "h2": pd.DataFrame({"n": [0]}, index=["s_minus_vs_s_plus"]), "h5": _h5(),
+            "case": _case()}
+
+
+def test_scar_numbers():
+    out = F.scar_numbers(_scar_summary())
+    assert out["scar_up_02_p"] == 0.005 and out["scar_rd_05_gap_hi"] == 0.2
+    assert out["scar_n_real"] == 1281 and len(out) == 9 * 7 + 1
+
+
+def test_q9_and_hypotheses_numbers():
+    q9 = F.q9_numbers(_q9(), None)
+    assert q9["q9_car_z_wiki_2_5"] < 1 and q9["q9_car_min"] == 0.5
+    assert q9["q9_car_n_persons"] == 61 and not any(k.startswith("q9_scar") for k in q9)
+    h = F.hypotheses_numbers(pd.DataFrame({"n": [0]}), _h5())
+    assert h["h2_n"] == 0 and h["h5_huang_v_hi"] == 12.3
+    assert h["h5_verdict"].startswith("intervals overlap") and h["h5_s_verdict"] == "not estimable"
+
+
+def test_case_numbers_in_percent():
+    out = F.case_numbers(_case())
+    assert out["case_resign_car_0_2_pct"] == -9.4 and out["case_memo_gspc_car_0_2_pct"] == -5.6
+    assert out["case_absence_car_pct"] == -36.7 and out["case_control_ar1_pct"] == -2.9
+    assert F.case_numbers(None) == {} and F.case_numbers({"company": "NVDA"}) == {}
+
+
+def test_test_period_stays_closed(fx, tmp_path):
+    cands = NE.load_candidates()
+    late = cands[pd.to_datetime(cands["date"]) >= "2024-01-01"].event_id.iloc[0]
+    early = cands[pd.to_datetime(cands["date"]) < "2024-01-01"].event_id.iloc[0]
+    cars = pd.DataFrame({"event_id": [late, early], "car_0_2": [0.1, -0.05],
+                         "car_0_5": [0.2, -0.07]})
+    out = F.compute(fx["events"], groups={}, regions={}, candidates=cands,
+                    candidate_car=cars, decisions_dir=tmp_path)
+    assert out["test_opened_on"] == F.PENDING and out["test_period"] == "2024-2025"
+    rows = {r["event_id"]: r for r in out["natural_experiments"]}
+    assert rows[late]["car_0_2"] is None and rows[late]["car_withheld"]
+    assert rows[early]["car_0_2"] == -0.05 and not rows[early]["car_withheld"]
+    assert out["n_natural_car_withheld"] == int((pd.to_datetime(cands["date"])
+                                                 >= "2024-01-01").sum())
+    assert out["event_study_splits"] == ["train", "validation"]
+    after = F.compute(fx["events"], groups={}, regions={}, candidates=cands,
+                      candidate_car=cars, decisions_dir=tmp_path, include_test=True)
+    assert {r["event_id"]: r for r in after["natural_experiments"]}[late]["car_0_2"] == 0.1
+
+
+def test_read_validation_and_display(tmp_path, monkeypatch):
+    monkeypatch.delenv("KPR_USE_FIXTURES", raising=False)
+    assert F.read_validation(tmp_path) == {"scar": None, "q9_car": None, "q9_scar": None,
+                                           "h2": None, "h5": None, "case": None}
+    _scar_summary().to_csv(tmp_path / "scar_robustness.csv", index=False)
+    (tmp_path / "case_nvidia.json").write_text(json.dumps(_case()), encoding="utf-8")
+    got = F.read_validation(tmp_path)
+    assert len(got["scar"]) == 9 and got["case"]["company"] == "NVDA"
+    assert F.display({"a": 0.123456, "b": 3, "c": "x"}) == {"a": 0.1235, "b": 3, "c": "x"}
+
+
 def test_compute_covers_every_placeholder_of_file_02(fx, tmp_path):
     cands = NE.load_candidates()
     cars = pd.DataFrame({"event_id": [cands.event_id.iloc[0]], "car_0_2": [-0.05],
                          "car_0_5": [-0.07]})
     out = F.compute(fx["events"], groups={}, regions={"FAKE1": "US"}, vix=fx["vix"],
-                    candidates=cands, candidate_car=cars, decisions_dir=tmp_path)
+                    candidates=cands, candidate_car=cars, decisions_dir=tmp_path,
+                    validation=_validation())
     json.dumps(out)
     placeholders = set(re.findall(r"\{\{(\w+)\}\}", DOC.read_text(encoding="utf-8")))
     missing = {p for p in placeholders if p not in out and not p.startswith("param_")}
