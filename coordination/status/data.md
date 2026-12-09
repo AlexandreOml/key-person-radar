@@ -1,5 +1,5 @@
 # Status: data
-Updated: 2026-12-09 00:10
+Updated: 2026-12-09 01:05
 Current: nothing running. The study stays on the version without tone (v0.4-fallback-sans-ton).
   GDELT BigQuery: only 2022 was queried, as a feasibility test (23.66 GB, 2.3 % of the free
   quota; raw/gdelt/2022.parquet, used by no table). User decision: no other year, credits
@@ -7,6 +7,10 @@ Current: nothing running. The study stays on the version without tone (v0.4-fall
   161 kept shocks and tone_rel to 54.8 % of person-sessions (from April). Code ready (#99,
   #105) for a later pass. Details: decisions/data/2026-12-08-gdelt-2022-feasibility.md.
   DR1 (GDELT DOC API) stopped: no process, no scheduled retry.
+FINAL DOCS (D13, 2026-12-09): docs/final/01_data_collection_and_sorting.md filled, every
+  figure a placeholder from docs/final/numbers/data.json (scripts/data_final_numbers.py, 100
+  placeholders, rerun after any rebuild). Test period: row counts only.
+
 EARNINGS + PANEL REBUILT (2026-12-08 23:59, last data step before the freeze): earnings
   2,807 dates for 60 companies (new EU dates of #93, #96, Kering #98); panel 133,806 rows,
   70 persons, 44 companies, only earnings_window changed (+162 sessions). Quant reruns the
