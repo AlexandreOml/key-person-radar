@@ -18,6 +18,12 @@ section 2.5 and a ``_meta`` block.
   single test run (task M12), and nobody should read test-period CARs before that.
 - Split sizes and comparability (§9.5): kept events per split, share of negative shocks,
   share of US companies and mean VIX on J0.
+- Validation outputs of quant, read from processed/validation/ when they exist: the SCAR
+  comparison with the placebos (``scar_numbers``), the Q9 rank stability (``q9_numbers``),
+  H2 and H5 (``hypotheses_numbers``) and the Nvidia 2026 case (``case_numbers``).
+- The test split stays closed until the user's go for the single test run (M12): no
+  test-period outcome is written. ``test_opened_on`` reads "pending M12", and the CAR of a
+  natural experiment dated in the test period is withheld (``car_withheld``).
 
 Usage: ``python scripts/quant_final_numbers.py [--include-test] [--out PATH]``.
 """
@@ -53,6 +59,12 @@ FUNNEL = (("earnings", "earnings"), ("company", "company_dominant"),
 SIGN_KEYS = {"negative": "neg", "neutral": "neu", "positive": "pos"}
 SPLIT_KEYS = {"train": "train", "validation": "val", "test": "test"}
 N_CV_FOLDS = 4
+PENDING = "pending M12"
+PLACEBO_KEYS = {"random_dates": "rd", "unrelated_people": "up", "wrong_company": "wc"}
+WINDOW_KEYS = {"[0,1]": "01", "[0,2]": "02", "[0,5]": "05"}
+Q9_VARIANTS = ("z_wiki_2.5", "z_wiki_4", "window_0_1", "window_0_5", "window_m1_1",
+               "market_adjusted", "ff3", "earnings_0", "earnings_2", "earnings_none")
+CASE_RUNS = {"2026-11-12": "resign", "2026-11-23": "reinstate", "2026-11-08": "memo"}
 
 
 def _num(x):
@@ -210,23 +222,134 @@ def comparability(events: pd.DataFrame, regions: Mapping[str, str],
 
 
 def natural_experiment_rows(candidates: pd.DataFrame, cars: pd.DataFrame | None,
-                            universe_ids: Sequence[str]) -> tuple[list[dict], dict]:
-    """Section 2.5: one row per candidate with its real CAR, and counts."""
+                            universe_ids: Sequence[str], test_start: str | None = None,
+                            include_test: bool = False) -> tuple[list[dict], dict]:
+    """Section 2.5: one row per candidate with its real CAR, and counts.
+
+    The CAR of a candidate dated on or after `test_start` is a test-period return: it is
+    withheld (None, ``car_withheld`` true) unless `include_test` is set (after M12).
+    """
     table = candidates.copy()
     if cars is not None and len(cars):
         table = table.merge(cars[["event_id", "car_0_2", "car_0_5"]], on="event_id", how="left")
     else:
         table["car_0_2"] = table["car_0_5"] = np.nan
     table["in_universe"] = table["company_id"].isin(set(universe_ids))
+    table["withheld"] = False
+    if test_start is not None and not include_test:
+        table["withheld"] = pd.to_datetime(table["date"]) >= pd.Timestamp(test_start)
+        table.loc[table["withheld"], ["car_0_2", "car_0_5"]] = np.nan
     rows = [{"event_id": r.event_id, "person_name": r.person_name, "company_id": r.company_id,
              "date": pd.Timestamp(r.date).date().isoformat(), "kind": r.kind,
              "wanted_by_company": _num(r.wanted_by_company), "in_universe": bool(r.in_universe),
-             "car_0_2": _num(r.car_0_2), "car_0_5": _num(r.car_0_5)}
+             "car_0_2": _num(r.car_0_2), "car_0_5": _num(r.car_0_5),
+             "car_withheld": bool(r.withheld)}
             for r in table.itertuples(index=False)]
     counts = {"n_natural_candidates": len(table),
               "n_natural_outside_universe": int((~table["in_universe"]).sum()),
-              "n_natural_with_car": int(table["car_0_2"].notna().sum())}
+              "n_natural_with_car": int(table["car_0_2"].notna().sum()),
+              "n_natural_car_withheld": int(table["withheld"].sum())}
     return rows, counts
+
+
+def scar_numbers(summary: pd.DataFrame) -> dict:
+    """scar_<placebo>_<window>_*: real vs placebo mean |SCAR| per company (scar_robustness.csv).
+
+    Placebo keys rd (random dates), up (unrelated people), wc (wrong company); windows 01, 02,
+    05. Values: real, placebo, gap, gap_lo, gap_hi (95 % company bootstrap), p (two-sided
+    paired Wilcoxon), n_companies. scar_n_real is the number of real events at [0, 2].
+    """
+    out = {}
+    for row in summary.itertuples(index=False):
+        p, w = PLACEBO_KEYS.get(row.placebo), WINDOW_KEYS.get(row.window)
+        if p is None or w is None:
+            continue
+        key = f"scar_{p}_{w}"
+        out.update({f"{key}_real": row.real_mean, f"{key}_placebo": row.placebo_mean,
+                    f"{key}_gap": row.gap, f"{key}_gap_lo": row.gap_lo,
+                    f"{key}_gap_hi": row.gap_hi, f"{key}_p": row.p_wilcoxon,
+                    f"{key}_n_companies": row.n_companies})
+        if p == "rd" and w == "02":
+            out["scar_n_real"] = row.n_real
+    return out
+
+
+def q9_numbers(car_table: pd.DataFrame | None, scar_table: pd.DataFrame | None) -> dict:
+    """q9_<car|scar>_<variant>: Spearman of the person ranking with the reference (Q9)."""
+    out = {}
+    for label, table in (("car", car_table), ("scar", scar_table)):
+        if table is None:
+            continue
+        t = table.set_index("variant")
+        for v in Q9_VARIANTS:
+            if v in t.index:
+                out[f"q9_{label}_{v.replace('.', '_')}"] = t.loc[v, "spearman"]
+        rho = t.loc[t.index.isin(Q9_VARIANTS), "spearman"].dropna()
+        out[f"q9_{label}_min"] = rho.min() if len(rho) else None
+        out[f"q9_{label}_max"] = rho.max() if len(rho) else None
+        if "persons" in t.columns and "reference" in t.index:
+            out[f"q9_{label}_n_persons"] = t.loc["reference", "persons"]
+    return out
+
+
+def hypotheses_numbers(h2: pd.DataFrame | None, h5: pd.DataFrame | None) -> dict:
+    """h2_n (persons with both S- and S+) and the H5 comparison on V (hypotheses_*.csv)."""
+    out = {}
+    if h2 is not None and len(h2):
+        out["h2_n"] = h2["n"].iloc[0]
+    if h5 is not None and "v_pct" in h5.index:
+        r = h5.loc["v_pct"]
+        out.update({"h5_year": r["year"], "h5_huang_v": r["jensen_huang"],
+                    "h5_huang_v_lo": r["jensen_huang_lo"], "h5_huang_v_hi": r["jensen_huang_hi"],
+                    "h5_pouyanne_v": r["patrick_pouyanne"],
+                    "h5_pouyanne_v_lo": r["patrick_pouyanne_lo"],
+                    "h5_pouyanne_v_hi": r["patrick_pouyanne_hi"], "h5_verdict": r["verdict"]})
+    if h5 is not None:
+        s_rows = h5.loc[h5.index.isin(["s_minus", "s_plus"]), "verdict"]
+        out["h5_s_verdict"] = s_rows.iloc[0] if len(s_rows) else None
+    return out
+
+
+def case_numbers(case: Mapping | None) -> dict:
+    """case_*: the Nvidia 2026 case (case_nvidia.json of ``--crisis-runs``), in %."""
+    if not case or "runs" not in case:
+        return {}
+    company = case["company"]
+    out = {"case_index": case["cars"][company].get("index_id")}
+    for run in case["runs"]:
+        key = CASE_RUNS.get(run["date"])
+        if key is None:
+            continue
+        cars = run["cars"][company]
+        out.update({f"case_{key}_j0": run["j0"],
+                    f"case_{key}_car_0_2_pct": _pct(cars.get("car_0_2")),
+                    f"case_{key}_car_0_5_pct": _pct(cars.get("car_0_5")),
+                    f"case_{key}_raw_0_2_pct": _pct(cars.get("raw_0_2")),
+                    f"case_{key}_gspc_car_0_2_pct": _pct(
+                        run.get("benchmarks", {}).get("^GSPC", {}).get("car_0_2"))})
+    w = case.get("windows", {})
+    ref = out["case_index"]
+    absence = w.get("absence", {}).get(ref, {})
+    control = w.get("control", {}).get(ref, {})
+    out.update({"case_absence_start": absence.get("start"), "case_absence_end": absence.get("end"),
+                "case_absence_car_pct": _pct(absence.get("car")),
+                "case_absence_raw_pct": _pct(absence.get("raw")),
+                "case_control_day": w.get("control_day"),
+                "case_control_ar0_pct": _pct((control.get("ar") or [None])[0]),
+                "case_control_ar1_pct": _pct((control.get("ar") or [None, None])[-1]),
+                "case_control_car_pct": _pct(control.get("car")),
+                "case_verdict": case.get("verdict")})
+    return out
+
+
+def _pct(x) -> float | None:
+    x = _num(x)
+    return None if x is None else round(100 * x, 1)
+
+
+def display(numbers: Mapping) -> dict:
+    """Round floats to 4 decimals for the rendered pages (the computation keeps full floats)."""
+    return {k: (round(v, 4) if isinstance(v, float) else v) for k, v in numbers.items()}
 
 
 def m12_run_date(decisions_dir: Path | None = None) -> str | None:
@@ -250,7 +373,7 @@ def compute(events: pd.DataFrame, *, params: Mapping | None = None,
             groups: Mapping[str, str] | None = None, regions: Mapping[str, str] | None = None,
             vix: pd.DataFrame | None = None, candidates: pd.DataFrame | None = None,
             candidate_car: pd.DataFrame | None = None, include_test: bool = False,
-            decisions_dir: Path | None = None) -> dict:
+            decisions_dir: Path | None = None, validation: Mapping | None = None) -> dict:
     """All numbers of file 02 as one JSON-ready dict."""
     params = params or E.load_params()
     groups = ES.company_groups() if groups is None else groups
@@ -264,12 +387,42 @@ def compute(events: pd.DataFrame, *, params: Mapping | None = None,
     out.update(split_numbers(events))
     out.update(cv_fold_numbers(events, params))
     out.update(comparability(events, regions, vix))
-    out["test_opened_on"] = m12_run_date(decisions_dir)
+    out["test_opened_on"] = m12_run_date(decisions_dir) or PENDING
+    out["test_period"] = f"{params['splits']['test'][0][:4]}-{params['splits']['test'][1][:4]}"
+    validation = validation or {}
+    if validation.get("scar") is not None:
+        out.update(scar_numbers(validation["scar"]))
+    out.update(q9_numbers(validation.get("q9_car"), validation.get("q9_scar")))
+    out.update(hypotheses_numbers(validation.get("h2"), validation.get("h5")))
+    out.update(case_numbers(validation.get("case")))
     if candidates is not None:
-        rows, counts = natural_experiment_rows(candidates, candidate_car, list(regions))
+        rows, counts = natural_experiment_rows(candidates, candidate_car, list(regions),
+                                               params["splits"]["test"][0], include_test)
         out.update(counts)
         out["natural_experiments"] = rows
     return {k: _num(v) for k, v in out.items()}
+
+
+def read_validation(folder: Path | None = None) -> dict:
+    """quant's validation outputs (processed/validation/), each None when missing."""
+    from kpr.utils.io import data_dir, use_fixtures
+
+    if folder is None:
+        if use_fixtures():
+            return {}
+        folder = data_dir() / "processed" / "validation"
+
+    def csv(name, **kw):
+        path = folder / name
+        return pd.read_csv(path, **kw) if path.exists() else None
+
+    case_path = folder / "case_nvidia.json"
+    return {"scar": csv("scar_robustness.csv"),
+            "q9_car": csv("robustness.csv"), "q9_scar": csv("robustness_scar/robustness.csv"),
+            "h2": csv("hypotheses_h2.csv", index_col=0),
+            "h5": csv("hypotheses_h5.csv", index_col=0),
+            "case": json.loads(case_path.read_text(encoding="utf-8"))
+            if case_path.exists() else None}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -295,10 +448,10 @@ def main(argv: list[str] | None = None) -> int:
     except FileNotFoundError:
         vix = None
     numbers = compute(events, vix=vix, candidates=candidates, candidate_car=cars,
-                      include_test=args.include_test)
+                      include_test=args.include_test, validation=read_validation())
     numbers["_meta"] = {"generated_on": date.today().isoformat(), "fixtures": use_fixtures(),
                         "script": "scripts/quant_final_numbers.py"}
-    text = json.dumps(numbers, indent=2, ensure_ascii=False)
+    text = json.dumps(display(numbers), indent=2, ensure_ascii=False)
 
     out = args.out
     if out is None and use_fixtures():
