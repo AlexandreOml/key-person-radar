@@ -401,9 +401,10 @@ def confidence_badge(n_events: int) -> str:
 def page_header(title: str, subtitle: str | None = None) -> None:
     """Theme, the mandatory disclaimer (amber pill), title, and a banner on demo data."""
     import streamlit as st
-    from ui import apply_theme, html_block, pill
+    from ui import apply_theme, brand_html, html_block, pill
 
     apply_theme()
+    html_block(brand_html())
     html_block(pill(DISCLAIMER, "amber"))
     st.title(title)
     if subtitle:

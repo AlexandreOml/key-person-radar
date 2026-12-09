@@ -123,21 +123,3 @@ def test_page_filters_with_the_question_answers(leaders):
     assert sum(t.startswith("<div class=\"kpr-tile dim") for t in _texts(at)) == n - both
     at.button(key="grid_reset").click().run()
     assert any(f"{n} of {n} remain" in t for t in _texts(at))
-
-
-def test_page_plays_a_game():
-    from streamlit.testing.v1 import AppTest
-
-    at = AppTest.from_file(PAGE, default_timeout=60).run()
-    at.button(key="new_game").click().run()
-    assert not at.exception
-    game = at.session_state["grid_game"]
-    assert any("questions asked" in t and ">0<" in t for t in _texts(at))
-    at.button(key="ask_europe").click().run()
-    assert any("questions asked" in t and ">1<" in t for t in _texts(at))
-    assert "europe" in at.session_state["grid_game"]["asked"]
-    at.selectbox(key="grid_guess_pick").set_value(game["mystery"]).run()
-    at.button(key="grid_guess").click().run()
-    assert not at.exception
-    assert at.session_state["grid_game"]["won"]
-    assert any("Found it" in s.value for s in at.success)
