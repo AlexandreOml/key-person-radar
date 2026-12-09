@@ -5,8 +5,9 @@ only, never V or anything derived from it (user request of 2026-12-08). Tiles ar
 order of surname, never sorted by a score. Choices behind each question:
 decisions/ml/2026-12-08-leader-grid-questions.md.
 
-The page is light while the rest of the app stays dark: LIGHT_CSS redefines the colour variables
-of ui.CSS for this page only (Streamlit drops a page's style blocks when another page opens).
+The whole app is now light (redesign of 2026-12-09); LIGHT_CSS keeps the extra rules of this
+page and reuses the palette of ui.COLORS, for this page only (Streamlit drops a page's style
+blocks when another page opens).
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ from dataclasses import dataclass
 
 import pandas as pd
 from names import clean_name, sort_by_surname
-from ui import esc, initials
+from ui import esc, face_html
 
 # Sectors counted as "tech" (sector labels of config/universe.yaml).
 TECH_SECTORS = frozenset({"Software", "Semiconductors", "Interactive Media",
@@ -142,8 +143,10 @@ def questions_asked(game: dict) -> int:
 
 def tile_html(row, state: str) -> str:
     """A leader tile: initials, name, company. state: "neutral", "hit" (still possible),
-    "dim" (ruled out) or "found" (the mystery leader, once guessed). No photo."""
-    return (f'<div class="kpr-tile {state}"><div class="ini">{esc(initials(row.person_name))}'
+    "dim" (ruled out) or "found" (the mystery leader, once guessed). Photo when the team has
+    added one in app/assets/people/, generative portrait otherwise."""
+    face = face_html(row.person_name, getattr(row, "person_id", None))
+    return (f'<div class="kpr-tile {state}"><div class="ini">{face}'
             f'</div><div class="nm">{esc(row.person_name)}</div>'
             f'<div class="co">{esc(row.company_name)}</div></div>')
 
@@ -161,22 +164,20 @@ def stat_html(value: int, label: str, teal: bool = False) -> str:
             f'<div class="l">{esc(label)}</div></div>')
 
 
-LIGHT = {"bg": "#FFFFFF", "surface": "#F8FAFC", "surface2": "#FFFFFF", "border": "#E2E8F0",
-         "text": "#0F172A", "muted": "#64748B", "teal": "#0D9488", "teal_soft": "#CCFBF1",
-         "chip": "#F1F5F9", "faint": "#94A3B8", "amber": "#B45309", "amber_soft": "#FEF3C7"}
+LIGHT = {"bg": "#F5EFEE", "surface": "#FFFFFF", "surface2": "#FFFFFF", "border": "#E8E2E1",
+         "text": "#1A1718", "muted": "#6F6869", "teal": "#7A1F2B", "teal_soft": "#F4E6E4",
+         "chip": "#F3EFEE", "faint": "#A69FA0", "amber": "#8A5A12", "amber_soft": "#F6EEDF"}
 
 LIGHT_CSS = """
 <style>
 :root {{ --bg:{bg}; --surface:{surface}; --surface2:{surface2}; --border:{border};
   --text:{text}; --muted:{muted}; --teal:{teal}; --teal-dark:{teal_soft}; --amber:{amber}; }}
-.stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {{ background:{bg}; }}
 [data-testid="stHeader"] *, [data-testid="stToolbar"] * {{ color:{text}; }}
 [data-testid="stSidebar"] {{ background:{surface}; border-right:1px solid {border}; }}
 [data-testid="stSidebar"] span, [data-testid="stSidebar"] a {{ color:{muted}; }}
 [data-testid="stSidebarNav"] a[aria-current="page"] {{ background:{teal_soft}; }}
 [data-testid="stSidebarNav"] a[aria-current="page"] span {{ color:{teal}; font-weight:600; }}
 [data-testid="stSidebarNav"] a:hover {{ background:{chip}; }}
-h1 {{ font-size:2.75rem !important; font-weight:700 !important; color:{text} !important; }}
 .kpr-pill.amber {{ color:{amber}; background:{amber_soft}; border-color:{amber_soft}; }}
 .kpr-eyebrow {{ color:{teal}; font-size:11px; font-weight:600; letter-spacing:.06em; }}
 .kpr-remain {{ color:{teal}; font-weight:600; font-size:14px; }}
@@ -238,16 +239,24 @@ h1 {{ font-size:2.75rem !important; font-weight:700 !important; color:{text} !im
 .st-key-grid_game [data-testid="stMarkdownContainer"],
 .st-key-grid_questions [data-testid="stMarkdownContainer"] {{ margin-bottom:0; }}
 [data-testid="stButtonGroup"] label {{ display:none; }}
-[class*="st-key-tile_"]:hover .kpr-tile {{ box-shadow:0 6px 16px rgba(15,23,42,.10); }}
-.kpr-tile {{ height:140px; box-sizing:border-box; border-radius:14px; padding:14px 8px 10px;
+[class*="st-key-tile_"]:hover .kpr-tile {{ box-shadow:0 10px 22px rgba(26,23,24,.10);
+  transform:translateY(-3px); }}
+.kpr-tile {{ height:140px; box-sizing:border-box; border-radius:4px; padding:14px 8px 10px;
   display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center;
-  background:#fff; border:1px solid {border}; transition:opacity .25s, background .25s; }}
+  background:#fff; border:1px solid {border}; transition:opacity .25s, background .25s,
+  transform .22s cubic-bezier(.2,.7,.2,1), box-shadow .22s ease; }}
 .kpr-tile .ini {{ width:48px; height:48px; flex:none; border-radius:999px; display:flex;
-  align-items:center; justify-content:center; font-weight:700; font-size:16px;
+  align-items:center; justify-content:center; font-family:var(--serif); font-weight:500;
+  font-size:17px;
   background:{teal_soft}; color:{teal}; }}
-.kpr-tile .nm {{ font-weight:600; font-size:12px; color:{text}; line-height:1.25; }}
+.kpr-tile .ini {{ overflow:hidden; }}
+.kpr-tile .ini img, .kpr-tile .ini svg {{ width:100%; height:100%; object-fit:cover;
+  border-radius:999px; }}
+.kpr-tile.dim .ini img, .kpr-tile.dim .ini svg {{ filter:grayscale(1); opacity:.6; }}
+.kpr-tile .nm {{ font-family:var(--serif); font-weight:500; font-size:13px; color:{text};
+  line-height:1.25; }}
 .kpr-tile .co {{ font-size:11px; color:{muted}; line-height:1.25; }}
-.kpr-tile.hit {{ border:2px solid {teal}; box-shadow:0 6px 16px rgba(13,148,135,.18); }}
+.kpr-tile.hit {{ border:2px solid {teal}; box-shadow:0 6px 16px rgba(122,31,43,.15); }}
 .kpr-tile.found {{ border:2px solid {teal}; background:{teal_soft}; }}
 .kpr-tile.dim {{ opacity:.55; background:{chip}; }}
 .kpr-tile.dim .ini {{ background:{border}; color:{faint}; }}
